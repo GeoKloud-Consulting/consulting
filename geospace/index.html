@@ -1,0 +1,1198 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#06152b">
+
+<title>GeoSpace Defender | GeoKloud Consulting</title>
+<meta name="description" content="Play GeoSpace Defender, an interactive space shooter by GeoKloud Consulting. Defend Earth against incoming threats.">
+
+<style>
+:root {
+  --navy: #06152b;
+  --panel: #0c2341;
+  --blue: #168cf0;
+  --cyan: #50d9ff;
+  --white: #f3f8ff;
+  --muted: #91a9c5;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--navy);
+  color: var(--white);
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 17px 5%;
+  border-bottom: 1px solid rgba(80,217,255,.15);
+  background: #081c35;
+}
+
+.brand {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.brand span {
+  color: var(--cyan);
+}
+
+header a {
+  color: var(--cyan);
+  text-decoration: none;
+  font-size: 13px;
+}
+
+main {
+  width: min(1100px, 94%);
+  margin: 30px auto;
+}
+
+.intro {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.intro h1 {
+  font-size: clamp(27px, 5vw, 43px);
+  letter-spacing: 2px;
+  margin-bottom: 9px;
+}
+
+.intro h1 span {
+  color: var(--cyan);
+}
+
+.intro p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.game-panel {
+  background: #091c35;
+  border: 1px solid rgba(80,217,255,.2);
+  border-radius: 14px;
+  padding: 13px;
+  box-shadow: 0 15px 60px rgba(0,0,0,.3);
+}
+
+.hud {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
+  margin-bottom: 12px;
+}
+
+.hud-item {
+  background: var(--panel);
+  border: 1px solid rgba(80,217,255,.12);
+  padding: 11px 8px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.hud-item small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 5px;
+}
+
+.hud-item strong {
+  font-size: 18px;
+  color: var(--cyan);
+}
+
+.canvas-wrap {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #030b19;
+  border: 1px solid rgba(80,217,255,.2);
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: min(68vh, 610px);
+  min-height: 380px;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(3,11,25,.82);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 20px;
+  z-index: 2;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.overlay-content {
+  max-width: 420px;
+}
+
+.overlay h2 {
+  color: var(--cyan);
+  font-size: clamp(25px, 5vw, 37px);
+  margin-bottom: 13px;
+}
+
+.overlay p {
+  color: #c1d1e5;
+  font-size: 14px;
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+
+.primary-btn {
+  border: none;
+  border-radius: 7px;
+  background: var(--blue);
+  color: white;
+  padding: 13px 26px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.primary-btn:hover {
+  background: #36a7ff;
+  transform: translateY(-2px);
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 13px 2px 2px;
+}
+
+.control-info {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.game-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.secondary-btn {
+  background: #173655;
+  color: white;
+  border: 1px solid rgba(80,217,255,.2);
+  border-radius: 6px;
+  padding: 10px 15px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.secondary-btn:hover {
+  background: #20517e;
+}
+
+.mobile-controls {
+  display: none;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+  margin-top: 12px;
+  user-select: none;
+}
+
+.mobile-controls button {
+  padding: 15px 5px;
+  background: #123253;
+  color: white;
+  border: 1px solid rgba(80,217,255,.3);
+  border-radius: 8px;
+  font-size: 20px;
+  touch-action: none;
+}
+
+.mobile-controls .fire {
+  background: #075e9b;
+  color: white;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.instructions {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.info-card {
+  background: var(--panel);
+  border: 1px solid rgba(80,217,255,.12);
+  border-radius: 9px;
+  padding: 17px;
+}
+
+.info-card h3 {
+  font-size: 14px;
+  color: var(--cyan);
+  margin-bottom: 8px;
+}
+
+.info-card p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+footer {
+  text-align: center;
+  padding: 30px 15px;
+  color: #718ba9;
+  font-size: 11px;
+}
+
+@media(max-width:650px) {
+  header {
+    padding: 15px 4%;
+  }
+
+  .brand {
+    font-size: 15px;
+  }
+
+  main {
+    margin: 22px auto;
+  }
+
+  .hud {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  canvas {
+    min-height: 420px;
+    height: 58vh;
+  }
+
+  .mobile-controls {
+    display: grid;
+  }
+
+  .instructions {
+    grid-template-columns: 1fr;
+  }
+
+  .controls {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">GEO<span>KLOUD</span> | SPACE DEFENDER</div>
+  <a href="https://geokloudconsulting.com/">← GeoKloud Home</a>
+</header>
+
+<main>
+
+  <section class="intro">
+    <h1>DEFEND <span>EARTH.</span></h1>
+    <p>
+      An interstellar defence mission by GeoKloud Consulting.
+      Destroy incoming threats and protect our planet.
+    </p>
+  </section>
+
+  <section class="game-panel">
+
+    <div class="hud">
+      <div class="hud-item">
+        <small>Score</small>
+        <strong id="score">0</strong>
+      </div>
+
+      <div class="hud-item">
+        <small>Lives</small>
+        <strong id="lives">3</strong>
+      </div>
+
+      <div class="hud-item">
+        <small>Level</small>
+        <strong id="level">1</strong>
+      </div>
+
+      <div class="hud-item">
+        <small>Threats</small>
+        <strong id="threats">0</strong>
+      </div>
+    </div>
+
+    <div class="canvas-wrap">
+
+      <canvas id="gameCanvas"></canvas>
+
+      <div class="overlay" id="overlay">
+        <div class="overlay-content">
+          <h2 id="overlayTitle">GEOSPACE DEFENDER</h2>
+
+          <p id="overlayText">
+            Earth is under attack.
+            Take control of your spacecraft, destroy incoming threats
+            and defend our planet.
+
+            <br><br>
+            Move with WASD or arrow keys.
+            Press SPACE to fire.
+          </p>
+
+          <button class="primary-btn" id="startBtn">
+            START MISSION
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="controls">
+
+      <div class="control-info">
+        DESKTOP: WASD / ARROW KEYS to move · SPACE to shoot
+        <br>
+        MOBILE: Use the controls below
+      </div>
+
+      <div class="game-actions">
+        <button class="secondary-btn" id="pauseBtn">
+          PAUSE
+        </button>
+
+        <button class="secondary-btn" id="restartBtn">
+          RESTART
+        </button>
+      </div>
+
+    </div>
+
+    <div class="mobile-controls">
+      <button data-move="left">◀</button>
+      <button data-move="up">▲</button>
+      <button data-move="right">▶</button>
+      <button data-move="down">▼</button>
+      <button class="fire" id="mobileFire">FIRE</button>
+      <button data-move="down">▼</button>
+    </div>
+
+  </section>
+
+  <section class="instructions">
+
+    <div class="info-card">
+      <h3>01 / PILOT</h3>
+      <p>Navigate your spacecraft through the battlefield. Avoid enemy attacks and incoming asteroids.</p>
+    </div>
+
+    <div class="info-card">
+      <h3>02 / DEFEND</h3>
+      <p>Fire your laser weapons to destroy enemy spacecraft and incoming space debris.</p>
+    </div>
+
+    <div class="info-card">
+      <h3>03 / SURVIVE</h3>
+      <p>Earn points, survive enemy waves and progress through increasingly difficult levels.</p>
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  © 2026 GeoKloud Consulting. All rights reserved.
+  <br><br>
+  GEOSPATIAL INTELLIGENCE · TECHNOLOGY · INNOVATION
+</footer>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+const $ = id => document.getElementById(id);
+
+let W = 0;
+let H = 0;
+
+let running = false;
+let gameOver = false;
+let animationId = null;
+
+let score = 0;
+let lives = 3;
+let level = 1;
+let threats = 0;
+
+let lastTime = 0;
+let enemyTimer = 0;
+let asteroidTimer = 0;
+let shotTimer = 0;
+let invulnerable = 0;
+
+let bullets = [];
+let enemies = [];
+let asteroids = [];
+let particles = [];
+let stars = [];
+
+const keys = {};
+
+const player = {
+  x: 0,
+  y: 0,
+  width: 30,
+  height: 38,
+  speed: 340
+};
+
+function resizeCanvas() {
+  const rect = canvas.getBoundingClientRect();
+  const oldW = W;
+  const oldH = H;
+
+  W = Math.max(1, rect.width);
+  H = Math.max(1, rect.height);
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  if (!oldW) {
+    player.x = W / 2;
+    player.y = H - 75;
+  } else {
+    player.x = player.x / oldW * W;
+    player.y = player.y / oldH * H;
+  }
+
+  createStars();
+}
+
+function createStars() {
+  stars = [];
+
+  for (let i = 0; i < 95; i++) {
+    stars.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      size: Math.random() * 1.8 + .3,
+      speed: Math.random() * 35 + 12,
+      alpha: Math.random() * .7 + .2
+    });
+  }
+}
+
+window.addEventListener("resize", resizeCanvas);
+
+resizeCanvas();
+
+function updateHUD() {
+  $("score").textContent = score.toLocaleString();
+  $("lives").textContent = lives;
+  $("level").textContent = level;
+  $("threats").textContent = threats;
+}
+
+function drawStars(dt) {
+  for (const star of stars) {
+    star.y += star.speed * dt;
+
+    if (star.y > H) {
+      star.y = 0;
+      star.x = Math.random() * W;
+    }
+
+    ctx.globalAlpha = star.alpha;
+    ctx.fillStyle = "#d5ecff";
+
+    ctx.beginPath();
+    ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.globalAlpha = 1;
+}
+
+function drawEarth() {
+  const x = W - 30;
+  const y = H * .25;
+  const r = Math.min(W, H) * .115;
+
+  ctx.save();
+
+  const glow = ctx.createRadialGradient(x, y, r * .6, x, y, r * 2.2);
+  glow.addColorStop(0, "rgba(22,140,240,.15)");
+  glow.addColorStop(1, "rgba(22,140,240,0)");
+
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(x, y, r * 2.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  const earth = ctx.createRadialGradient(
+    x - r * .35, y - r * .4, r * .1,
+    x, y, r
+  );
+
+  earth.addColorStop(0, "#5dd9ff");
+  earth.addColorStop(.5, "#1373b9");
+  earth.addColorStop(1, "#071b46");
+
+  ctx.fillStyle = earth;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.clip();
+
+  ctx.fillStyle = "#2dba91";
+
+  ctx.beginPath();
+  ctx.ellipse(x - r * .2, y - r * .15, r * .35, r * .2, -.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.ellipse(x + r * .25, y + r * .3, r * .2, r * .35, .5, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+
+  ctx.strokeStyle = "rgba(80,217,255,.35)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(x, y, r * 1.35, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawPlayer() {
+  ctx.save();
+
+  ctx.translate(player.x, player.y);
+
+  if (invulnerable > 0 && Math.floor(invulnerable * 12) % 2 === 0) {
+    ctx.globalAlpha = .35;
+  }
+
+  ctx.shadowBlur = 18;
+  ctx.shadowColor = "#50d9ff";
+
+  // Engine flame
+  ctx.fillStyle = "#ff9d36";
+  ctx.beginPath();
+  ctx.moveTo(-7, 14);
+  ctx.lineTo(0, 29 + Math.random() * 8);
+  ctx.lineTo(7, 14);
+  ctx.closePath();
+  ctx.fill();
+
+  // Spacecraft
+  ctx.shadowColor = "#50d9ff";
+  ctx.fillStyle = "#dff7ff";
+
+  ctx.beginPath();
+  ctx.moveTo(0, -21);
+  ctx.lineTo(17, 16);
+  ctx.lineTo(5, 11);
+  ctx.lineTo(0, 17);
+  ctx.lineTo(-5, 11);
+  ctx.lineTo(-17, 16);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = "#168cf0";
+  ctx.beginPath();
+  ctx.moveTo(0, -12);
+  ctx.lineTo(5, 8);
+  ctx.lineTo(-5, 8);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawEnemies() {
+  for (const e of enemies) {
+    ctx.save();
+    ctx.translate(e.x, e.y);
+
+    ctx.shadowBlur = 14;
+    ctx.shadowColor = "#ff435e";
+
+    ctx.fillStyle = "#ff405d";
+    ctx.beginPath();
+    ctx.moveTo(-15, -10);
+    ctx.lineTo(0, 11);
+    ctx.lineTo(15, -10);
+    ctx.lineTo(7, -6);
+    ctx.lineTo(0, -16);
+    ctx.lineTo(-7, -6);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#ffd4da";
+    ctx.fillRect(-3, -5, 6, 4);
+
+    ctx.restore();
+  }
+}
+
+function drawAsteroids() {
+  for (const a of asteroids) {
+    ctx.save();
+    ctx.translate(a.x, a.y);
+    ctx.rotate(a.rotation);
+
+    ctx.fillStyle = "#8996a9";
+    ctx.strokeStyle = "#c5d0dd";
+    ctx.lineWidth = 1.5;
+
+    ctx.beginPath();
+
+    for (let i = 0; i < 9; i++) {
+      const angle = i / 9 * Math.PI * 2;
+      const r = a.radius * (.78 + Math.sin(i * 12 + a.radius) * .17);
+
+      const x = Math.cos(angle) * r;
+      const y = Math.sin(angle) * r;
+
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+  }
+}
+
+function drawBullets() {
+  ctx.save();
+  ctx.shadowBlur = 13;
+  ctx.shadowColor = "#50d9ff";
+  ctx.fillStyle = "#50d9ff";
+
+  for (const b of bullets) {
+    ctx.fillRect(b.x - 2, b.y - 10, 4, 15);
+  }
+
+  ctx.restore();
+}
+
+function drawParticles() {
+  for (const p of particles) {
+    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+    ctx.fillStyle = p.color;
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.globalAlpha = 1;
+}
+
+function fire() {
+  if (!running || shotTimer > 0) return;
+
+  bullets.push({
+    x: player.x,
+    y: player.y - 18,
+    speed: 650
+  });
+
+  shotTimer = .19;
+}
+
+function spawnEnemy() {
+  enemies.push({
+    x: 25 + Math.random() * (W - 50),
+    y: -25,
+    speed: 95 + level * 17 + Math.random() * 35,
+    radius: 15,
+    drift: (Math.random() - .5) * 75
+  });
+}
+
+function spawnAsteroid() {
+  const radius = 13 + Math.random() * 13;
+
+  asteroids.push({
+    x: radius + Math.random() * (W - radius * 2),
+    y: -radius,
+    radius,
+    speed: 90 + level * 12 + Math.random() * 40,
+    rotation: Math.random() * 6,
+    spin: (Math.random() - .5) * 2
+  });
+}
+
+function explosion(x, y, color = "#50d9ff") {
+  for (let i = 0; i < 16; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = Math.random() * 180 + 35;
+
+    particles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      size: Math.random() * 3 + 1,
+      life: .55 + Math.random() * .5,
+      maxLife: 1.05,
+      color
+    });
+  }
+}
+
+function collision(a, b, radius) {
+  const dx = a.x - b.x;
+  const dy = a.y - b.y;
+
+  return dx * dx + dy * dy < radius * radius;
+}
+
+function damagePlayer() {
+  if (invulnerable > 0 || !running) return;
+
+  lives--;
+  invulnerable = 1.5;
+
+  explosion(player.x, player.y, "#ff526b");
+
+  if (lives <= 0) {
+    endGame();
+  }
+
+  updateHUD();
+}
+
+function update(dt) {
+  if (!running) return;
+
+  dt = Math.min(dt, .04);
+
+  shotTimer = Math.max(0, shotTimer - dt);
+  invulnerable = Math.max(0, invulnerable - dt);
+
+  // Player movement
+  let dx = 0;
+  let dy = 0;
+
+  if (keys.ArrowLeft || keys.KeyA) dx--;
+  if (keys.ArrowRight || keys.KeyD) dx++;
+  if (keys.ArrowUp || keys.KeyW) dy--;
+  if (keys.ArrowDown || keys.KeyS) dy++;
+
+  const magnitude = Math.hypot(dx, dy) || 1;
+
+  player.x += dx / magnitude * player.speed * dt;
+  player.y += dy / magnitude * player.speed * dt;
+
+  player.x = Math.max(20, Math.min(W - 20, player.x));
+  player.y = Math.max(25, Math.min(H - 20, player.y));
+
+  if (keys.Space || keys.PointerFire) {
+    fire();
+  }
+
+  // Spawn incoming threats
+  enemyTimer -= dt;
+  asteroidTimer -= dt;
+
+  if (enemyTimer <= 0) {
+    spawnEnemy();
+    enemyTimer = Math.max(.35, 1.25 - level * .075);
+  }
+
+  if (asteroidTimer <= 0) {
+    spawnAsteroid();
+    asteroidTimer = Math.max(.5, 1.7 - level * .06);
+  }
+
+  // Bullets
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    const b = bullets[i];
+    b.y -= b.speed * dt;
+
+    if (b.y < -20) bullets.splice(i, 1);
+  }
+
+  // Enemies
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    const e = enemies[i];
+
+    e.y += e.speed * dt;
+    e.x += e.drift * dt;
+
+    if (e.x < 15 || e.x > W - 15) e.drift *= -1;
+
+    if (e.y > H + 20) {
+      enemies.splice(i, 1);
+      threats++;
+      damagePlayer();
+      continue;
+    }
+
+    if (collision(e, player, 26)) {
+      enemies.splice(i, 1);
+      explosion(e.x, e.y, "#ff526b");
+      damagePlayer();
+      continue;
+    }
+
+    // Bullet collision
+    for (let j = bullets.length - 1; j >= 0; j--) {
+      if (collision(e, bullets[j], 21)) {
+        explosion(e.x, e.y);
+        enemies.splice(i, 1);
+        bullets.splice(j, 1);
+
+        score += 100;
+        break;
+      }
+    }
+  }
+
+  // Asteroids
+  for (let i = asteroids.length - 1; i >= 0; i--) {
+    const a = asteroids[i];
+
+    a.y += a.speed * dt;
+    a.rotation += a.spin * dt;
+
+    if (a.y > H + a.radius) {
+      asteroids.splice(i, 1);
+      threats++;
+      damagePlayer();
+      continue;
+    }
+
+    if (collision(a, player, a.radius + 15)) {
+      explosion(a.x, a.y, "#c2ccd8");
+      asteroids.splice(i, 1);
+      damagePlayer();
+      continue;
+    }
+
+    for (let j = bullets.length - 1; j >= 0; j--) {
+      if (collision(a, bullets[j], a.radius + 4)) {
+        explosion(a.x, a.y, "#c2ccd8");
+        asteroids.splice(i, 1);
+        bullets.splice(j, 1);
+
+        score += 50;
+        break;
+      }
+    }
+  }
+
+  // Particles
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+
+    p.vx *= .98;
+    p.vy *= .98;
+    p.life -= dt;
+
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+
+  // Difficulty progression
+  const nextLevel = 1 + Math.floor(score / 1000);
+
+  if (nextLevel > level) {
+    level = nextLevel;
+  }
+
+  updateHUD();
+}
+
+function render(dt) {
+  ctx.clearRect(0, 0, W, H);
+
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, "#07162c");
+  bg.addColorStop(1, "#020918");
+
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  drawStars(dt);
+  drawEarth();
+  drawBullets();
+  drawEnemies();
+  drawAsteroids();
+  drawParticles();
+
+  if (lives > 0) drawPlayer();
+
+  // Subtle targeting grid
+  ctx.strokeStyle = "rgba(80,217,255,.035)";
+  ctx.lineWidth = 1;
+
+  for (let x = 0; x < W; x += 60) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, H);
+    ctx.stroke();
+  }
+
+  for (let y = 0; y < H; y += 60) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(W, y);
+    ctx.stroke();
+  }
+}
+
+function loop(timestamp) {
+  if (!running) return;
+
+  const dt = Math.min((timestamp - lastTime) / 1000 || 0, .04);
+  lastTime = timestamp;
+
+  update(dt);
+  render(dt);
+
+  if (running) {
+    animationId = requestAnimationFrame(loop);
+  }
+}
+
+function startGame() {
+  score = 0;
+  lives = 3;
+  level = 1;
+  threats = 0;
+
+  bullets = [];
+  enemies = [];
+  asteroids = [];
+  particles = [];
+
+  enemyTimer = .5;
+  asteroidTimer = 1;
+  shotTimer = 0;
+  invulnerable = 0;
+
+  player.x = W / 2;
+  player.y = H - 75;
+
+  gameOver = false;
+  running = true;
+
+  updateHUD();
+
+  $("overlay").classList.add("hidden");
+  $("pauseBtn").textContent = "PAUSE";
+
+  lastTime = performance.now();
+
+  cancelAnimationFrame(animationId);
+  animationId = requestAnimationFrame(loop);
+}
+
+function pauseGame() {
+  if (!running) return;
+
+  running = false;
+  cancelAnimationFrame(animationId);
+
+  $("overlayTitle").textContent = "MISSION PAUSED";
+  $("overlayText").textContent = "Your mission is on hold. Resume when you're ready.";
+  $("startBtn").textContent = "RESUME MISSION";
+
+  $("overlay").classList.remove("hidden");
+  $("pauseBtn").textContent = "RESUME";
+}
+
+function endGame() {
+  running = false;
+  gameOver = true;
+
+  cancelAnimationFrame(animationId);
+
+  $("overlayTitle").textContent = "MISSION FAILED";
+  $("overlayText").textContent =
+    `Earth's defence has been breached. Your final score is ${score.toLocaleString()}. Try again and defend the planet!`;
+
+  $("startBtn").textContent = "PLAY AGAIN";
+  $("overlay").classList.remove("hidden");
+  $("pauseBtn").textContent = "PAUSE";
+}
+
+$("startBtn").addEventListener("click", () => {
+  if (gameOver) {
+    startGame();
+  } else if (!running) {
+    startGame();
+  }
+});
+
+$("pauseBtn").addEventListener("click", () => {
+  if (running) {
+    pauseGame();
+  } else if (!gameOver) {
+    startGame();
+  }
+});
+
+$("restartBtn").addEventListener("click", startGame);
+
+// Keyboard controls
+window.addEventListener("keydown", e => {
+  const code = e.code;
+
+  if ([
+    "ArrowUp", "ArrowDown", "ArrowLeft",
+    "ArrowRight", "Space"
+  ].includes(code)) {
+    e.preventDefault();
+  }
+
+  keys[code] = true;
+
+  if (code === "Escape" && running) {
+    pauseGame();
+  }
+});
+
+window.addEventListener("keyup", e => {
+  keys[e.code] = false;
+});
+
+window.addEventListener("blur", () => {
+  for (const key in keys) keys[key] = false;
+  if (running) pauseGame();
+});
+
+// Mobile movement controls
+document.querySelectorAll("[data-move]").forEach(button => {
+  const direction = button.dataset.move;
+
+  const keyMap = {
+    left: "ArrowLeft",
+    right: "ArrowRight",
+    up: "ArrowUp",
+    down: "ArrowDown"
+  };
+
+  button.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    keys[keyMap[direction]] = true;
+  });
+
+  ["pointerup", "pointerleave", "pointercancel"].forEach(event => {
+    button.addEventListener(event, () => {
+      keys[keyMap[direction]] = false;
+    });
+  });
+});
+
+// Mobile firing
+const mobileFire = $("mobileFire");
+
+mobileFire.addEventListener("pointerdown", e => {
+  e.preventDefault();
+  keys.PointerFire = true;
+});
+
+["pointerup", "pointerleave", "pointercancel"].forEach(event => {
+  mobileFire.addEventListener(event, () => {
+    keys.PointerFire = false;
+  });
+});
+
+// Touch / mouse positioning
+let dragging = false;
+
+canvas.addEventListener("pointerdown", e => {
+  if (!running) return;
+
+  dragging = true;
+
+  if (e.pointerType !== "mouse") {
+    canvas.setPointerCapture(e.pointerId);
+  }
+});
+
+canvas.addEventListener("pointermove", e => {
+  if (!dragging || !running) return;
+
+  const rect = canvas.getBoundingClientRect();
+
+  player.x = Math.max(
+    20,
+    Math.min(W - 20, e.clientX - rect.left)
+  );
+
+  player.y = Math.max(
+    25,
+    Math.min(H - 20, e.clientY - rect.top)
+  );
+});
+
+["pointerup", "pointercancel", "pointerleave"].forEach(event => {
+  canvas.addEventListener(event, () => {
+    dragging = false;
+  });
+});
+
+// Initial display
+render(0);
+updateHUD();
+
+</script>
+
+</body>
+</html>
