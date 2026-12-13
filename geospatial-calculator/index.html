@@ -1,0 +1,598 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="GeoKloud Geospatial Calculator: interactive GIS tools for coordinate conversion, distance, area, buffering, bearings and spatial data export.">
+<meta name="theme-color" content="#071b35">
+<title>Geospatial Calculator | GeoKloud Consulting</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css">
+
+<style>
+:root {
+  --navy: #071b35;
+  --navy2: #102b4c;
+  --blue: #1687d9;
+  --cyan: #35c2d1;
+  --light: #f3f7fb;
+  --text: #172b43;
+  --muted: #6b7d90;
+  --border: #dce5ee;
+  --white: #fff;
+  --shadow: 0 8px 28px rgba(7,27,53,.08);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--light);
+  color: var(--text);
+  font-family: Inter, Arial, sans-serif;
+}
+header {
+  background: var(--navy);
+  color: white;
+  padding: 16px 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.brand { display:flex; align-items:center; gap:12px; }
+.brand img { width:42px; height:42px; object-fit:contain; }
+.brand strong { font-size:17px; letter-spacing:.3px; }
+.brand small { display:block; color:#a9c1d9; margin-top:4px; }
+header a { color:white; text-decoration:none; font-size:14px; }
+.hero {
+  padding: 34px 5% 28px;
+  background: linear-gradient(115deg,var(--navy),var(--navy2));
+  color:white;
+}
+.hero h1 { margin:0 0 9px; font-size:clamp(25px,4vw,36px); }
+.hero p { margin:0; color:#c2d5e8; line-height:1.6; max-width:760px; }
+main { max-width:1500px; margin:auto; padding:24px; }
+.toolbar {
+  display:flex; flex-wrap:wrap; align-items:center;
+  justify-content:space-between; gap:12px; margin-bottom:18px;
+}
+.status { color:var(--muted); font-size:13px; }
+.workspace {
+  display:grid; grid-template-columns: minmax(300px,390px) 1fr;
+  gap:18px; align-items:start;
+}
+.panel, .map-card {
+  background:white; border:1px solid var(--border);
+  border-radius:13px; box-shadow:var(--shadow);
+}
+.panel { padding:18px; }
+.panel h2 { font-size:17px; margin:0 0 14px; color:var(--navy); }
+.tool-section { padding:15px 0; border-top:1px solid var(--border); }
+.tool-section:first-of-type { border-top:0; padding-top:0; }
+.tool-section h3 { font-size:14px; margin:0 0 12px; }
+label { display:block; font-size:12px; font-weight:600; margin:10px 0 6px; color:#53677c; }
+input, select {
+  width:100%; padding:10px 11px; border:1px solid var(--border);
+  border-radius:7px; background:white; color:var(--text); font-size:14px;
+}
+input:focus, select:focus { outline:2px solid #b9ddf8; border-color:var(--blue); }
+button {
+  border:0; padding:10px 13px; border-radius:7px;
+  background:var(--blue); color:white; font-weight:600;
+  cursor:pointer; font-size:13px;
+}
+button:hover { filter:brightness(.94); }
+button.secondary { background:#eaf2f9; color:var(--navy); }
+button.dark { background:var(--navy); }
+button.danger { background:#b83b43; }
+.button-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.result {
+  background:#f0f6fb; border-left:3px solid var(--blue);
+  padding:11px; margin-top:11px; border-radius:5px;
+  font-size:13px; line-height:1.6; overflow-wrap:anywhere;
+}
+.result strong { color:var(--navy); }
+.map-card { overflow:hidden; }
+.map-heading {
+  padding:14px 17px; display:flex; align-items:center;
+  justify-content:space-between; gap:10px; border-bottom:1px solid var(--border);
+}
+.map-heading strong { color:var(--navy); font-size:14px; }
+#map { width:100%; height:690px; background:#e6edf3; }
+.map-footer {
+  padding:10px 15px; display:flex; justify-content:space-between;
+  flex-wrap:wrap; gap:8px; color:var(--muted); font-size:12px;
+}
+.note { color:var(--muted); font-size:12px; line-height:1.5; }
+footer {
+  padding:22px 5%; text-align:center; color:#718398;
+  font-size:12px; border-top:1px solid var(--border); margin-top:28px;
+}
+@media(max-width:950px) {
+  .workspace { grid-template-columns:1fr; }
+  #map { height:550px; }
+}
+@media(max-width:600px) {
+  main { padding:13px; }
+  header { padding:13px 4%; }
+  .hero { padding:26px 5%; }
+  #map { height:440px; }
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="brand">
+    <img src="/logo.png" alt="GeoKloud Consulting logo"
+         onerror="this.style.display='none'">
+    <div>
+      <strong>GeoKloud Consulting</strong>
+      <small>Geospatial Intelligence & Technology</small>
+    </div>
+  </div>
+  <a href="/">← Consulting homepage</a>
+</header>
+
+<section class="hero">
+  <h1>Geospatial Calculator</h1>
+  <p>A practical GIS workspace for coordinate transformation, spatial measurement,
+     geographic analysis and data export.</p>
+</section>
+
+<main>
+  <div class="toolbar">
+    <div class="status">GeoKloud GIS Utilities · Version 1.0</div>
+    <div class="button-row" style="margin:0">
+      <button class="secondary" id="exportGeoJSON">Export GeoJSON</button>
+      <button class="secondary" id="exportCSV">Export Coordinates CSV</button>
+      <button class="danger" id="clearMap">Clear map</button>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <aside class="panel">
+      <h2>Geospatial tools</h2>
+
+      <section class="tool-section">
+        <h3>01 · Coordinate converter</h3>
+        <label for="lat">Latitude (decimal degrees)</label>
+        <input id="lat" type="number" step="any" placeholder="e.g. 9.0765">
+        <label for="lon">Longitude (decimal degrees)</label>
+        <input id="lon" type="number" step="any" placeholder="e.g. 7.3986">
+        <div class="button-row">
+          <button id="convertCoords">Convert coordinates</button>
+          <button class="secondary" id="showPoint">Show on map</button>
+        </div>
+        <div class="result" id="coordResult" aria-live="polite">Enter coordinates to begin.</div>
+      </section>
+
+      <section class="tool-section">
+        <h3>02 · Distance and bearing</h3>
+        <label for="lat1">Start latitude</label>
+        <input id="lat1" type="number" step="any" placeholder="Latitude 1">
+        <label for="lon1">Start longitude</label>
+        <input id="lon1" type="number" step="any" placeholder="Longitude 1">
+        <label for="lat2">End latitude</label>
+        <input id="lat2" type="number" step="any" placeholder="Latitude 2">
+        <label for="lon2">End longitude</label>
+        <input id="lon2" type="number" step="any" placeholder="Longitude 2">
+        <button id="calculateDistance" style="margin-top:12px">Calculate distance</button>
+        <div class="result" id="distanceResult" aria-live="polite">Enter two coordinate pairs.</div>
+      </section>
+
+      <section class="tool-section">
+        <h3>03 · Area and perimeter</h3>
+        <p class="note">Draw a polygon using the polygon tool on the map. Its area and perimeter will be calculated automatically.</p>
+        <div class="result" id="areaResult" aria-live="polite">No polygon selected.</div>
+      </section>
+
+      <section class="tool-section">
+        <h3>04 · Buffer analysis</h3>
+        <label for="bufferDistance">Buffer distance</label>
+        <input id="bufferDistance" type="number" min="0" step="any" value="500">
+        <label for="bufferUnit">Distance unit</label>
+        <select id="bufferUnit">
+          <option value="meters">Metres</option>
+          <option value="kilometers">Kilometres</option>
+          <option value="miles">Miles</option>
+        </select>
+        <button id="createBuffer" style="margin-top:12px">Buffer selected feature</button>
+        <p class="note">Draw or select a point or line on the map before buffering.</p>
+      </section>
+
+      <section class="tool-section">
+        <h3>05 · Raster ground coverage</h3>
+        <label for="pixelWidth">Raster width (pixels)</label>
+        <input id="pixelWidth" type="number" min="1" placeholder="e.g. 1000">
+        <label for="pixelHeight">Raster height (pixels)</label>
+        <input id="pixelHeight" type="number" min="1" placeholder="e.g. 1000">
+        <label for="resolution">Pixel resolution (metres)</label>
+        <input id="resolution" type="number" min="0" step="any" placeholder="e.g. 10">
+        <button id="calculateRaster" style="margin-top:12px">Calculate coverage</button>
+        <div class="result" id="rasterResult" aria-live="polite">Enter raster dimensions and resolution.</div>
+      </section>
+
+      <section class="tool-section">
+        <h3>06 · Map location search</h3>
+        <label for="placeSearch">Place or location</label>
+        <input id="placeSearch" placeholder="e.g. Abuja, Nigeria">
+        <button id="searchPlace" style="margin-top:12px">Find location</button>
+        <div class="result" id="searchResult" aria-live="polite">Search for a place to zoom to it.</div>
+      </section>
+
+      <section class="tool-section">
+        <h3>07 · Map data</h3>
+        <p class="note">Use the drawing toolbar on the map to create points, lines and polygons. Select a feature to inspect its geometry.</p>
+        <div class="result" id="featureResult" aria-live="polite">No feature selected.</div>
+      </section>
+
+      <p class="note">Calculations use geographic coordinates and spherical/geodesic approximations where applicable. Verify results and CRS assumptions before professional or engineering use.</p>
+    </aside>
+
+    <section class="map-card">
+      <div class="map-heading">
+        <strong>Interactive GIS map</strong>
+        <span class="note">Draw · Measure · Explore</span>
+      </div>
+      <div id="map" aria-label="Interactive geospatial map"></div>
+      <div class="map-footer">
+        <span id="mapCoordinates">Move over the map to inspect coordinates.</span>
+        <span>Map data © OpenStreetMap contributors</span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  © <span id="year"></span> GeoKloud Consulting · Geospatial Calculator
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.11.0/proj4.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+$("year").textContent = new Date().getFullYear();
+
+const map = L.map("map").setView([9.0579, 7.4951], 6);
+
+const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 19,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+}).addTo(map);
+
+const imagery = L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+  { attribution: "Tiles &copy; Esri" }
+);
+
+L.control.layers(
+  { "OpenStreetMap": osm, "Satellite imagery": imagery },
+  null,
+  { collapsed: true }
+).addTo(map);
+
+const drawnItems = new L.FeatureGroup().addTo(map);
+
+const drawControl = new L.Control.Draw({
+  position: "topleft",
+  draw: {
+    polygon: { allowIntersection: false, showArea: true },
+    polyline: true,
+    rectangle: true,
+    circle: false,
+    circlemarker: false,
+    marker: true
+  },
+  edit: { featureGroup: drawnItems }
+});
+map.addControl(drawControl);
+
+let selectedLayer = null;
+let highlightedLayer = null;
+
+function formatNumber(value, digits=3) {
+  return Number(value).toLocaleString(undefined, {
+    maximumFractionDigits: digits
+  });
+}
+
+function validCoordinate(lat, lon) {
+  return Number.isFinite(lat) && Number.isFinite(lon) &&
+    lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180;
+}
+
+function dms(value, isLatitude) {
+  const direction = isLatitude
+    ? (value >= 0 ? "N" : "S")
+    : (value >= 0 ? "E" : "W");
+  const absolute = Math.abs(value);
+  const degrees = Math.floor(absolute);
+  const minutesFloat = (absolute - degrees) * 60;
+  const minutes = Math.floor(minutesFloat);
+  const seconds = (minutesFloat - minutes) * 60;
+  return `${degrees}° ${minutes}' ${seconds.toFixed(2)}" ${direction}`;
+}
+
+function utmZone(lon) {
+  return Math.min(60, Math.max(1, Math.floor((lon + 180) / 6) + 1));
+}
+
+function toUTM(lat, lon) {
+  const zone = utmZone(lon);
+  const north = lat >= 0;
+  const epsg = `+proj=utm +zone=${zone} ${north ? "" : "+south "}+datum=WGS84 +units=m +no_defs`;
+  const result = proj4("EPSG:4326", epsg, [lon, lat]);
+  return { zone, hemisphere: north ? "N" : "S", easting: result[0], northing: result[1] };
+}
+
+function getFeature(layer) {
+  return layer.toGeoJSON();
+}
+
+function getFeatureCentre(layer) {
+  if (layer.getLatLng) return layer.getLatLng();
+  if (layer.getBounds) return layer.getBounds().getCenter();
+  return null;
+}
+
+function selectFeature(layer) {
+  selectedLayer = layer;
+  const feature = getFeature(layer);
+  const geometry = feature.geometry;
+  let description = `Geometry: ${geometry.type}`;
+
+  if (geometry.type === "Polygon" || geometry.type === "MultiPolygon") {
+    const area = turf.area(feature);
+    const perimeter = turf.length(turf.polygonToLine(feature), { units: "kilometers" });
+    description += `<br>Area: ${formatNumber(area, 2)} m²`;
+    description += `<br>Area: ${formatNumber(area / 10000, 4)} ha`;
+    description += `<br>Area: ${formatNumber(area / 1e6, 6)} km²`;
+    description += `<br>Perimeter: ${formatNumber(perimeter, 4)} km`;
+    $("areaResult").innerHTML = `<strong>Polygon measurement</strong><br>
+      Area: ${formatNumber(area, 2)} m²<br>
+      ${formatNumber(area / 10000, 4)} hectares<br>
+      ${formatNumber(area / 1e6, 6)} km²<br>
+      Perimeter: ${formatNumber(perimeter, 4)} km`;
+  } else if (geometry.type === "LineString" || geometry.type === "MultiLineString") {
+    const length = turf.length(feature, { units: "kilometers" });
+    description += `<br>Length: ${formatNumber(length, 4)} km`;
+  } else if (geometry.type === "Point") {
+    const [lon, lat] = geometry.coordinates;
+    description += `<br>Latitude: ${formatNumber(lat, 6)}`;
+    description += `<br>Longitude: ${formatNumber(lon, 6)}`;
+  }
+
+  $("featureResult").innerHTML = description;
+}
+
+map.on(L.Draw.Event.CREATED, event => {
+  const layer = event.layer;
+  drawnItems.addLayer(layer);
+  selectFeature(layer);
+  if (layer.getBounds) map.fitBounds(layer.getBounds(), { padding: [25,25] });
+  else if (layer.getLatLng) map.setView(layer.getLatLng(), 13);
+});
+
+map.on(L.Draw.Event.EDITED, event => {
+  event.layers.eachLayer(layer => selectFeature(layer));
+});
+
+map.on("click", event => {
+  if (event.originalEvent.target.closest(".leaflet-control")) return;
+});
+
+drawnItems.on("click", event => selectFeature(event.layer));
+
+map.on("mousemove", event => {
+  $("mapCoordinates").textContent =
+    `Lat: ${event.latlng.lat.toFixed(6)} · Lon: ${event.latlng.lng.toFixed(6)}`;
+});
+
+$("convertCoords").addEventListener("click", () => {
+  const lat = Number($("lat").value);
+  const lon = Number($("lon").value);
+
+  if (!validCoordinate(lat, lon)) {
+    $("coordResult").textContent = "Please enter valid latitude and longitude values.";
+    return;
+  }
+
+  const utm = toUTM(lat, lon);
+  $("coordResult").innerHTML = `
+    <strong>Coordinate conversion</strong><br>
+    Decimal: ${lat.toFixed(6)}, ${lon.toFixed(6)}<br>
+    Latitude DMS: ${dms(lat, true)}<br>
+    Longitude DMS: ${dms(lon, false)}<br>
+    UTM zone: ${utm.zone}${utm.hemisphere}<br>
+    Easting: ${formatNumber(utm.easting, 3)} m<br>
+    Northing: ${formatNumber(utm.northing, 3)} m`;
+});
+
+$("showPoint").addEventListener("click", () => {
+  const lat = Number($("lat").value);
+  const lon = Number($("lon").value);
+  if (!validCoordinate(lat, lon)) {
+    $("coordResult").textContent = "Enter valid coordinates first.";
+    return;
+  }
+  const marker = L.marker([lat, lon]).bindPopup(
+    `Latitude: ${lat.toFixed(6)}<br>Longitude: ${lon.toFixed(6)}`
+  );
+  drawnItems.addLayer(marker);
+  selectFeature(marker);
+  map.setView([lat, lon], 13);
+  marker.openPopup();
+});
+
+function haversine(lat1, lon1, lat2, lon2) {
+  const R = 6371008.8;
+  const rad = d => d * Math.PI / 180;
+  const dLat = rad(lat2 - lat1);
+  const dLon = rad(lon2 - lon1);
+  const a = Math.sin(dLat/2)**2 +
+    Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon/2)**2;
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function bearing(lat1, lon1, lat2, lon2) {
+  const rad = d => d * Math.PI / 180;
+  const y = Math.sin(rad(lon2-lon1)) * Math.cos(rad(lat2));
+  const x = Math.cos(rad(lat1))*Math.sin(rad(lat2)) -
+    Math.sin(rad(lat1))*Math.cos(rad(lat2))*Math.cos(rad(lon2-lon1));
+  return (Math.atan2(y,x) * 180 / Math.PI + 360) % 360;
+}
+
+function compass(degrees) {
+  return ["N","NE","E","SE","S","SW","W","NW"][
+    Math.round(degrees / 45) % 8
+  ];
+}
+
+$("calculateDistance").addEventListener("click", () => {
+  const a = ["lat1","lon1","lat2","lon2"].map(id => Number($(id).value));
+  const [lat1,lon1,lat2,lon2] = a;
+
+  if (!validCoordinate(lat1,lon1) || !validCoordinate(lat2,lon2)) {
+    $("distanceResult").textContent = "Enter two valid coordinate pairs.";
+    return;
+  }
+
+  const metres = haversine(lat1,lon1,lat2,lon2);
+  const direction = bearing(lat1,lon1,lat2,lon2);
+  $("distanceResult").innerHTML = `
+    <strong>Distance and direction</strong><br>
+    Distance: ${formatNumber(metres,2)} metres<br>
+    Kilometres: ${formatNumber(metres/1000,5)} km<br>
+    Miles: ${formatNumber(metres/1609.344,5)} mi<br>
+    Initial bearing: ${formatNumber(direction,2)}° (${compass(direction)})`;
+
+  const line = L.polyline([[lat1,lon1],[lat2,lon2]], {
+    color:"#1687d9", weight:4
+  }).bindPopup(`Distance: ${formatNumber(metres/1000,4)} km`);
+  drawnItems.addLayer(line);
+  selectFeature(line);
+  map.fitBounds(line.getBounds(), { padding:[30,30] });
+});
+
+$("createBuffer").addEventListener("click", () => {
+  if (!selectedLayer) {
+    $("featureResult").textContent = "Draw or select a feature first.";
+    return;
+  }
+  const distance = Number($("bufferDistance").value);
+  const unit = $("bufferUnit").value;
+  if (!Number.isFinite(distance) || distance <= 0) {
+    $("featureResult").textContent = "Enter a buffer distance greater than zero.";
+    return;
+  }
+
+  try {
+    const feature = getFeature(selectedLayer);
+    const buffered = turf.buffer(feature, distance, { units: unit, steps: 64 });
+    if (!buffered) throw new Error("Buffer could not be created.");
+    const bufferLayer = L.geoJSON(buffered, {
+      style: { color:"#d97706", weight:2, fillColor:"#f59e0b", fillOpacity:.2 }
+    });
+    drawnItems.addLayer(bufferLayer);
+    selectFeature(bufferLayer);
+    map.fitBounds(bufferLayer.getBounds(), { padding:[25,25] });
+  } catch (error) {
+    $("featureResult").textContent = `Buffer error: ${error.message}`;
+  }
+});
+
+$("calculateRaster").addEventListener("click", () => {
+  const width = Number($("pixelWidth").value);
+  const height = Number($("pixelHeight").value);
+  const resolution = Number($("resolution").value);
+
+  if (![width,height,resolution].every(Number.isFinite) ||
+      width <= 0 || height <= 0 || resolution <= 0) {
+    $("rasterResult").textContent = "Enter positive raster dimensions and resolution.";
+    return;
+  }
+
+  const area = width * height * resolution * resolution;
+  $("rasterResult").innerHTML = `
+    <strong>Raster ground coverage</strong><br>
+    Pixel count: ${formatNumber(width*height,0)}<br>
+    Ground width: ${formatNumber(width*resolution,2)} m<br>
+    Ground height: ${formatNumber(height*resolution,2)} m<br>
+    Coverage: ${formatNumber(area,2)} m²<br>
+    Coverage: ${formatNumber(area/10000,4)} hectares<br>
+    Coverage: ${formatNumber(area/1e6,6)} km²`;
+});
+
+$("searchPlace").addEventListener("click", async () => {
+  const query = $("placeSearch").value.trim();
+  if (!query) {
+    $("searchResult").textContent = "Enter a place name.";
+    return;
+  }
+  $("searchResult").textContent = "Searching…";
+  try {
+    const url = "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" +
+      encodeURIComponent(query);
+    const response = await fetch(url, { headers: { "Accept":"application/json" } });
+    if (!response.ok) throw new Error("Location service unavailable.");
+    const results = await response.json();
+    if (!results.length) throw new Error("No matching location found.");
+    const place = results[0];
+    const lat = Number(place.lat), lon = Number(place.lon);
+    map.setView([lat,lon], 13);
+    L.marker([lat,lon]).addTo(drawnItems).bindPopup(place.display_name).openPopup();
+    $("searchResult").textContent = place.display_name;
+  } catch (error) {
+    $("searchResult").textContent = error.message;
+  }
+});
+
+function downloadFile(content, filename, mime) {
+  const blob = new Blob([content], { type:mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+$("exportGeoJSON").addEventListener("click", () => {
+  const data = drawnItems.toGeoJSON();
+  downloadFile(JSON.stringify(data,null,2), "geokloud-spatial-data.geojson",
+    "application/geo+json");
+});
+
+$("exportCSV").addEventListener("click", () => {
+  const rows = [["feature_type","latitude","longitude"]];
+  drawnItems.eachLayer(layer => {
+    const feature = layer.toGeoJSON();
+    const walk = coords => {
+      if (typeof coords[0] === "number" && typeof coords[1] === "number") {
+        rows.push([feature.geometry.type, coords[1], coords[0]]);
+      } else coords.forEach(walk);
+    };
+    walk(feature.geometry.coordinates);
+  });
+  const csv = rows.map(row => row.map(value =>
+    `"${String(value).replace(/"/g,'""')}"`
+  ).join(",")).join("\n");
+  downloadFile(csv, "geokloud-coordinates.csv", "text/csv;charset=utf-8");
+});
+
+$("clearMap").addEventListener("click", () => {
+  drawnItems.clearLayers();
+  selectedLayer = null;
+  $("featureResult").textContent = "No feature selected.";
+  $("areaResult").textContent = "No polygon selected.";
+});
+</script>
+</body>
+</html>
