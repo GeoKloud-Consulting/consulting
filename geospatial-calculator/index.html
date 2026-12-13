@@ -163,6 +163,87 @@ footer {
   .hero { padding:26px 5%; }
   #map { height:440px; }
 }
+
+
+.gps-panel {
+  padding: 20px;
+  border-top: 1px solid var(--border);
+  background: #fff;
+}
+
+.gps-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.gps-heading h3 {
+  margin: 0 0 5px;
+  color: var(--navy);
+  font-size: 16px;
+}
+
+.gps-status {
+  background: #edf1f5;
+  color: var(--muted);
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.gps-status.active {
+  background: #e3f7eb;
+  color: #168348;
+}
+
+.gps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.gps-item {
+  background: var(--light);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 13px;
+  min-width: 0;
+}
+
+.gps-item label {
+  margin: 0 0 7px;
+}
+
+.gps-item strong {
+  display: block;
+  color: var(--navy);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.gps-meta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media(max-width:600px) {
+  .gps-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .gps-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
 </style>
 </head>
 
@@ -292,6 +373,59 @@ footer {
       <div class="map-footer">
         <span id="mapCoordinates">Move over the map to inspect coordinates.</span>
         <span>Map data © OpenStreetMap contributors</span>
+
+<div class="gps-panel">
+  <div class="gps-heading">
+    <div>
+      <h3>GPS & Live Location</h3>
+      <p class="note">Monitor your device's geographic position and GPS accuracy.</p>
+    </div>
+    <span id="gpsStatus" class="gps-status">GPS inactive</span>
+  </div>
+
+  <div class="gps-grid">
+    <div class="gps-item">
+      <label>Latitude</label>
+      <strong id="gpsLat">—</strong>
+    </div>
+    <div class="gps-item">
+      <label>Longitude</label>
+      <strong id="gpsLon">—</strong>
+    </div>
+    <div class="gps-item">
+      <label>Accuracy</label>
+      <strong id="gpsAccuracy">—</strong>
+    </div>
+    <div class="gps-item">
+      <label>Altitude</label>
+      <strong id="gpsAltitude">—</strong>
+    </div>
+    <div class="gps-item">
+      <label>Speed</label>
+      <strong id="gpsSpeed">—</strong>
+    </div>
+    <div class="gps-item">
+      <label>Heading</label>
+      <strong id="gpsHeading">—</strong>
+    </div>
+  </div>
+
+  <div class="gps-meta">
+    <span>Last update: <strong id="gpsTime">Not available</strong></span>
+    <span id="gpsSource">Waiting for GPS permission</span>
+  </div>
+
+  <div class="button-row">
+    <button id="startGPS">Start Live GPS</button>
+    <button id="locateGPS" class="secondary">Locate Me</button>
+    <button id="stopGPS" class="danger">Stop Tracking</button>
+  </div>
+
+  <div id="gpsMessage" class="result">
+    Allow location access to begin GPS monitoring.
+  </div>
+</div>
+
       </div>
     </section>
   </div>
@@ -740,6 +874,150 @@ $("clearMap").addEventListener("click", () => {
   $("featureResult").textContent = "No feature selected.";
   $("areaResult").textContent = "No polygon selected.";
 });
+
+
+let gpsWatchId = null;
+let gpsMarker = null;
+let gpsAccuracyCircle = null;
+
+function updateGPS(position) {
+  const coords = position.coords;
+
+  const lat = coords.latitude;
+  const lon = coords.longitude;
+  const accuracy = coords.accuracy;
+
+  $("gpsLat").textContent = lat.toFixed(7);
+  $("gpsLon").textContent = lon.toFixed(7);
+  $("gpsAccuracy").textContent = `± ${formatNumber(accuracy, 2)} m`;
+
+  $("gpsAltitude").textContent =
+    coords.altitude === null
+      ? "Unavailable"
+      : `${formatNumber(coords.altitude, 2)} m`;
+
+  $("gpsSpeed").textContent =
+    coords.speed === null
+      ? "Unavailable"
+      : `${formatNumber(coords.speed * 3.6, 2)} km/h`;
+
+  $("gpsHeading").textContent =
+    coords.heading === null
+      ? "Unavailable"
+      : `${formatNumber(coords.heading, 2)}°`;
+
+  $("gpsTime").textContent =
+    new Date(position.timestamp).toLocaleTimeString();
+
+  $("gpsSource").textContent =
+    `Reported accuracy: ${formatNumber(accuracy, 2)} metres`;
+
+  $("gpsStatus").textContent = "GPS active";
+  $("gpsStatus").classList.add("active");
+
+  const location = [lat, lon];
+
+  if (!gpsMarker) {
+    gpsMarker = L.marker(location)
+      .addTo(map)
+      .bindPopup("Your Current GPS Location");
+  } else {
+    gpsMarker.setLatLng(location);
+  }
+
+  if (!gpsAccuracyCircle) {
+    gpsAccuracyCircle = L.circle(location, {
+      radius: accuracy,
+      color: "#1687d9",
+      fillColor: "#1687d9",
+      fillOpacity: 0.12,
+      weight: 2
+    }).addTo(map);
+  } else {
+    gpsAccuracyCircle.setLatLng(location);
+    gpsAccuracyCircle.setRadius(accuracy);
+  }
+
+  $("gpsMessage").textContent =
+    `Location updated. Reported accuracy: ± ${formatNumber(accuracy, 2)} metres.`;
+}
+
+function gpsError(error) {
+  const messages = {
+    1: "Location permission denied. Allow location access in your browser.",
+    2: "Your current location is unavailable. Check your GPS or device settings.",
+    3: "GPS request timed out. Please try again."
+  };
+
+  $("gpsMessage").textContent =
+    messages[error.code] || "An unknown GPS error occurred.";
+}
+
+function startGPS() {
+  if (!navigator.geolocation) {
+    $("gpsMessage").textContent =
+      "Your browser does not support geolocation.";
+    return;
+  }
+
+  if (gpsWatchId !== null) {
+    navigator.geolocation.clearWatch(gpsWatchId);
+  }
+
+  $("gpsMessage").textContent = "Acquiring GPS position...";
+
+  gpsWatchId = navigator.geolocation.watchPosition(
+    updateGPS,
+    gpsError,
+    {
+      enableHighAccuracy: true,
+      timeout: 20000,
+      maximumAge: 0
+    }
+  );
+}
+
+$("startGPS").addEventListener("click", startGPS);
+
+$("locateGPS").addEventListener("click", () => {
+  if (!navigator.geolocation) {
+    $("gpsMessage").textContent =
+      "Geolocation is not supported by this browser.";
+    return;
+  }
+
+  $("gpsMessage").textContent = "Finding your location...";
+
+  navigator.geolocation.getCurrentPosition(
+    position => {
+      updateGPS(position);
+      map.setView(
+        [position.coords.latitude, position.coords.longitude],
+        17
+      );
+      gpsMarker.openPopup();
+    },
+    gpsError,
+    {
+      enableHighAccuracy: true,
+      timeout: 20000,
+      maximumAge: 0
+    }
+  );
+});
+
+$("stopGPS").addEventListener("click", () => {
+  if (gpsWatchId !== null) {
+    navigator.geolocation.clearWatch(gpsWatchId);
+    gpsWatchId = null;
+  }
+
+  $("gpsStatus").textContent = "GPS stopped";
+  $("gpsStatus").classList.remove("active");
+  $("gpsMessage").textContent =
+    "Live tracking stopped. The last recorded position remains on the map.";
+});
+
 </script>
 </body>
 </html>
