@@ -12,6 +12,40 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css">
 
 <style>
+    .tool-section {
+  border-top: 1px solid var(--border);
+  padding: 0;
+}
+
+.tool-section summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 16px 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--navy);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tool-section summary::-webkit-details-marker {
+  display: none;
+}
+
+.tool-section summary::after {
+  content: "+";
+  font-size: 20px;
+  color: var(--blue);
+}
+
+.tool-section[open] summary::after {
+  content: "−";
+}
+
+.tool-section[open] {
+  padding-bottom: 15px;
+}
 :root {
   --navy: #071b35;
   --navy2: #102b4c;
@@ -68,9 +102,19 @@ main { max-width:1500px; margin:auto; padding:24px; }
 }
 .panel { padding:18px; }
 .panel h2 { font-size:17px; margin:0 0 14px; color:var(--navy); }
-.tool-section { padding:15px 0; border-top:1px solid var(--border); }
-.tool-section:first-of-type { border-top:0; padding-top:0; }
-.tool-section h3 { font-size:14px; margin:0 0 12px; }
+.tool-section {
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+
+.tool-section:first-of-type {
+  border-top: 0;
+}
+
+.tool-section h3 {
+  font-size: 14px;
+  margin: 0 0 12px;
+}
 label { display:block; font-size:12px; font-weight:600; margin:10px 0 6px; color:#53677c; }
 input, select {
   width:100%; padding:10px 11px; border:1px solid var(--border);
@@ -152,84 +196,92 @@ footer {
   </div>
 
   <div class="workspace">
-    <aside class="panel">
-      <h2>Geospatial tools</h2>
+    
+<aside class="panel">
+  <h2>Geospatial tools</h2>
 
-      <section class="tool-section">
-        <h3>01 · Coordinate converter</h3>
-        <label for="lat">Latitude (decimal degrees)</label>
-        <input id="lat" type="number" step="any" placeholder="e.g. 9.0765">
-        <label for="lon">Longitude (decimal degrees)</label>
-        <input id="lon" type="number" step="any" placeholder="e.g. 7.3986">
-        <div class="button-row">
-          <button id="convertCoords">Convert coordinates</button>
-          <button class="secondary" id="showPoint">Show on map</button>
-        </div>
-        <div class="result" id="coordResult" aria-live="polite">Enter coordinates to begin.</div>
-      </section>
+  <details class="tool-section">
+    <summary>01 · Coordinate Converter</summary>
+    <label for="lat">Latitude (decimal degrees)</label>
+    <input id="lat" type="number" step="any" placeholder="e.g. 9.0765">
+    <label for="lon">Longitude (decimal degrees)</label>
+    <input id="lon" type="number" step="any" placeholder="e.g. 7.3986">
+    <div class="button-row">
+      <button id="convertCoords">Convert coordinates</button>
+      <button class="secondary" id="showPoint">Show on map</button>
+    </div>
+    <div class="result" id="coordResult">Enter coordinates to begin.</div>
+  </details>
 
-      <section class="tool-section">
-        <h3>02 · Distance and bearing</h3>
-        <label for="lat1">Start latitude</label>
-        <input id="lat1" type="number" step="any" placeholder="Latitude 1">
-        <label for="lon1">Start longitude</label>
-        <input id="lon1" type="number" step="any" placeholder="Longitude 1">
-        <label for="lat2">End latitude</label>
-        <input id="lat2" type="number" step="any" placeholder="Latitude 2">
-        <label for="lon2">End longitude</label>
-        <input id="lon2" type="number" step="any" placeholder="Longitude 2">
-        <button id="calculateDistance" style="margin-top:12px">Calculate distance</button>
-        <div class="result" id="distanceResult" aria-live="polite">Enter two coordinate pairs.</div>
-      </section>
+ 
+<details class="tool-section">
+  <summary>02 · Distance & Bearing</summary>
 
-      <section class="tool-section">
-        <h3>03 · Area and perimeter</h3>
-        <p class="note">Draw a polygon using the polygon tool on the map. Its area and perimeter will be calculated automatically.</p>
-        <div class="result" id="areaResult" aria-live="polite">No polygon selected.</div>
-      </section>
+  <p class="note">Select the buttons below, then click the map to place your start and destination markers.</p>
 
-      <section class="tool-section">
-        <h3>04 · Buffer analysis</h3>
-        <label for="bufferDistance">Buffer distance</label>
-        <input id="bufferDistance" type="number" min="0" step="any" value="500">
-        <label for="bufferUnit">Distance unit</label>
-        <select id="bufferUnit">
-          <option value="meters">Metres</option>
-          <option value="kilometers">Kilometres</option>
-          <option value="miles">Miles</option>
-        </select>
-        <button id="createBuffer" style="margin-top:12px">Buffer selected feature</button>
-        <p class="note">Draw or select a point or line on the map before buffering.</p>
-      </section>
+  <div class="button-row">
+    <button id="setStart">Add Start Marker</button>
+    <button id="setEnd" class="secondary">Add Destination Marker</button>
+  </div>
 
-      <section class="tool-section">
-        <h3>05 · Raster ground coverage</h3>
-        <label for="pixelWidth">Raster width (pixels)</label>
-        <input id="pixelWidth" type="number" min="1" placeholder="e.g. 1000">
-        <label for="pixelHeight">Raster height (pixels)</label>
-        <input id="pixelHeight" type="number" min="1" placeholder="e.g. 1000">
-        <label for="resolution">Pixel resolution (metres)</label>
-        <input id="resolution" type="number" min="0" step="any" placeholder="e.g. 10">
-        <button id="calculateRaster" style="margin-top:12px">Calculate coverage</button>
-        <div class="result" id="rasterResult" aria-live="polite">Enter raster dimensions and resolution.</div>
-      </section>
+  <div class="result" id="startResult">Start: Not selected</div>
+  <div class="result" id="endResult">Destination: Not selected</div>
 
-      <section class="tool-section">
-        <h3>06 · Map location search</h3>
-        <label for="placeSearch">Place or location</label>
-        <input id="placeSearch" placeholder="e.g. Abuja, Nigeria">
-        <button id="searchPlace" style="margin-top:12px">Find location</button>
-        <div class="result" id="searchResult" aria-live="polite">Search for a place to zoom to it.</div>
-      </section>
+  <button id="calculateDistance" style="margin-top:12px">Calculate Distance & Bearing</button>
 
-      <section class="tool-section">
-        <h3>07 · Map data</h3>
-        <p class="note">Use the drawing toolbar on the map to create points, lines and polygons. Select a feature to inspect its geometry.</p>
-        <div class="result" id="featureResult" aria-live="polite">No feature selected.</div>
-      </section>
+  <div class="result" id="distanceResult">Select two points on the map.</div>
 
-      <p class="note">Calculations use geographic coordinates and spherical/geodesic approximations where applicable. Verify results and CRS assumptions before professional or engineering use.</p>
-    </aside>
+  <button id="resetDistance" class="secondary" style="margin-top:10px">Reset points</button>
+</details>
+
+
+  <details class="tool-section">
+    <summary>03 · Area & Perimeter</summary>
+    <p class="note">Draw a polygon on the map to calculate its area and perimeter.</p>
+    <div class="result" id="areaResult">No polygon selected.</div>
+  </details>
+
+  <details class="tool-section">
+    <summary>04 · Buffer Analysis</summary>
+    <label for="bufferDistance">Buffer distance</label>
+    <input id="bufferDistance" type="number" min="0" value="500">
+    <label for="bufferUnit">Distance unit</label>
+    <select id="bufferUnit">
+      <option value="meters">Metres</option>
+      <option value="kilometers">Kilometres</option>
+      <option value="miles">Miles</option>
+    </select>
+    <button id="createBuffer" style="margin-top:12px">Create buffer</button>
+  </details>
+
+  <details class="tool-section">
+    <summary>05 · Raster Ground Coverage</summary>
+    <label for="pixelWidth">Raster width (pixels)</label>
+    <input id="pixelWidth" type="number" min="1">
+    <label for="pixelHeight">Raster height (pixels)</label>
+    <input id="pixelHeight" type="number" min="1">
+    <label for="resolution">Pixel resolution (metres)</label>
+    <input id="resolution" type="number" min="0">
+    <button id="calculateRaster" style="margin-top:12px">Calculate coverage</button>
+    <div class="result" id="rasterResult">Enter raster dimensions and resolution.</div>
+  </details>
+
+  <details class="tool-section">
+    <summary>06 · Location Search</summary>
+    <label for="placeSearch">Place or location</label>
+    <input id="placeSearch" placeholder="e.g. Abuja, Nigeria">
+    <button id="searchPlace" style="margin-top:12px">Find location</button>
+    <div class="result" id="searchResult">Search for a place.</div>
+  </details>
+
+  <details class="tool-section">
+    <summary>07 · Map Data & Export</summary>
+    <p class="note">Draw points, lines and polygons on the interactive map. Select a feature to inspect it.</p>
+    <div class="result" id="featureResult">No feature selected.</div>
+  </details>
+
+  <p class="note">Verify CRS assumptions and calculations before professional use.</p>
+</aside>
 
     <section class="map-card">
       <div class="map-heading">
@@ -431,6 +483,91 @@ $("showPoint").addEventListener("click", () => {
   marker.openPopup();
 });
 
+
+let startPoint = null;
+let endPoint = null;
+let startMarker = null;
+let endMarker = null;
+let selectingPoint = null;
+
+$("setStart").addEventListener("click", () => {
+  selectingPoint = "start";
+  $("startResult").textContent = "Click the map to place your start marker.";
+});
+
+$("setEnd").addEventListener("click", () => {
+  selectingPoint = "end";
+  $("endResult").textContent = "Click the map to place your destination marker.";
+});
+
+map.on("click", event => {
+  if (!selectingPoint) return;
+
+  const point = event.latlng;
+
+  if (selectingPoint === "start") {
+    startPoint = point;
+
+    if (startMarker) map.removeLayer(startMarker);
+
+    startMarker = L.marker(point, {
+      draggable: true
+    }).addTo(map).bindPopup("Start Point");
+
+    startMarker.on("dragend", () => {
+      startPoint = startMarker.getLatLng();
+      updateDistancePoints();
+    });
+  }
+
+  if (selectingPoint === "end") {
+    endPoint = point;
+
+    if (endMarker) map.removeLayer(endMarker);
+
+    endMarker = L.marker(point, {
+      draggable: true
+    }).addTo(map).bindPopup("Destination");
+
+    endMarker.on("dragend", () => {
+      endPoint = endMarker.getLatLng();
+      updateDistancePoints();
+    });
+  }
+
+  selectingPoint = null;
+  updateDistancePoints();
+});
+
+function updateDistancePoints() {
+  $("startResult").textContent = startPoint
+    ? `Start: ${startPoint.lat.toFixed(6)}, ${startPoint.lng.toFixed(6)}`
+    : "Start: Not selected";
+
+  $("endResult").textContent = endPoint
+    ? `Destination: ${endPoint.lat.toFixed(6)}, ${endPoint.lng.toFixed(6)}`
+    : "Destination: Not selected";
+}
+
+$("resetDistance").addEventListener("click", () => {
+  if (startMarker) map.removeLayer(startMarker);
+  if (endMarker) map.removeLayer(endMarker);
+
+  startPoint = null;
+  endPoint = null;
+  startMarker = null;
+  endMarker = null;
+  selectingPoint = null;
+
+  if (distanceLine) {
+    map.removeLayer(distanceLine);
+    distanceLine = null;
+  }
+
+  updateDistancePoints();
+  $("distanceResult").textContent = "Select two points on the map.";
+});
+
 function haversine(lat1, lon1, lat2, lon2) {
   const R = 6371008.8;
   const rad = d => d * Math.PI / 180;
@@ -455,30 +592,40 @@ function compass(degrees) {
   ];
 }
 
-$("calculateDistance").addEventListener("click", () => {
-  const a = ["lat1","lon1","lat2","lon2"].map(id => Number($(id).value));
-  const [lat1,lon1,lat2,lon2] = a;
 
-  if (!validCoordinate(lat1,lon1) || !validCoordinate(lat2,lon2)) {
-    $("distanceResult").textContent = "Enter two valid coordinate pairs.";
+let distanceLine = null;
+
+$("calculateDistance").addEventListener("click", () => {
+  if (!startPoint || !endPoint) {
+    $("distanceResult").textContent =
+      "Please select both start and destination markers.";
     return;
   }
 
-  const metres = haversine(lat1,lon1,lat2,lon2);
-  const direction = bearing(lat1,lon1,lat2,lon2);
-  $("distanceResult").innerHTML = `
-    <strong>Distance and direction</strong><br>
-    Distance: ${formatNumber(metres,2)} metres<br>
-    Kilometres: ${formatNumber(metres/1000,5)} km<br>
-    Miles: ${formatNumber(metres/1609.344,5)} mi<br>
-    Initial bearing: ${formatNumber(direction,2)}° (${compass(direction)})`;
+  const lat1 = startPoint.lat;
+  const lon1 = startPoint.lng;
+  const lat2 = endPoint.lat;
+  const lon2 = endPoint.lng;
 
-  const line = L.polyline([[lat1,lon1],[lat2,lon2]], {
-    color:"#1687d9", weight:4
-  }).bindPopup(`Distance: ${formatNumber(metres/1000,4)} km`);
-  drawnItems.addLayer(line);
-  selectFeature(line);
-  map.fitBounds(line.getBounds(), { padding:[30,30] });
+  const metres = haversine(lat1, lon1, lat2, lon2);
+  const direction = bearing(lat1, lon1, lat2, lon2);
+
+  if (distanceLine) map.removeLayer(distanceLine);
+
+  distanceLine = L.polyline(
+    [[lat1, lon1], [lat2, lon2]],
+    { color: "#1687d9", weight: 4, dashArray: "8, 8" }
+  ).addTo(map);
+
+  $("distanceResult").innerHTML = `
+    <strong>Distance and bearing</strong><br>
+    Distance: ${formatNumber(metres, 2)} metres<br>
+    Kilometres: ${formatNumber(metres / 1000, 5)} km<br>
+    Miles: ${formatNumber(metres / 1609.344, 5)} mi<br>
+    Initial bearing: ${formatNumber(direction, 2)}° (${compass(direction)})
+  `;
+
+  map.fitBounds(distanceLine.getBounds(), { padding: [40, 40] });
 });
 
 $("createBuffer").addEventListener("click", () => {
