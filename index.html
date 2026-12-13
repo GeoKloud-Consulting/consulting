@@ -132,6 +132,35 @@
   transform: translateY(-3px);
 }
 
+.action-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.action-buttons .button-secondary {
+  margin-top: 0;
+}
+
+.button-game {
+  display: inline-block;
+  background: #123c65;
+  color: #ffffff;
+  border: 1px solid #64b5ff;
+  padding: 14px 28px;
+  border-radius: 7px;
+  text-decoration: none;
+  font-weight: bold;
+  transition: .25s;
+}
+
+.button-game:hover {
+  background: #1b5689;
+  transform: translateY(-3px);
+}
     .footer {
       margin-top: 65px;
       color: #8198b1;
@@ -171,16 +200,23 @@
     </p>
 
     <a class="button"
-       href="https://academy.geokloudconsulting.com/">
-      Explore GeoKloud Academy →
-    </a>
+   href="https://academy.geokloudconsulting.com/">
+  Explore GeoKloud Academy →
+</a>
 
-    <br>
+<div class="action-buttons">
 
-   <a class="button-secondary"
+  <a class="button-secondary"
      href="https://geokloudconsulting.com/geospatial-calculator/">
     Open Geospatial Calculator →
-   </a>
+  </a>
+
+ <a class="button-game"
+   href="https://geokloudconsulting.com/geospace/">
+  Play GeoSpace Defender →
+</a>
+
+</div>
 
     <div class="footer">
       © 2026 GeoKloud Consulting. All rights reserved.
