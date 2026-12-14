@@ -1,0 +1,18 @@
+{
+  "name": "geospace-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-08",
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "APP_ORIGIN": "https://geokloudconsulting.com"
+  },
+  "d1_databases": [
+    {
+      "binding": "geospace_payments",
+      "database_name": "geospace-payments",
+      "database_id": "2bace171-cc6d-4d46-b16c-20aa858e8608"
+    }
+  ]
+}

@@ -314,6 +314,101 @@ footer {
     flex-direction: column;
   }
 }
+
+/* GEO SPACE UPGRADE SHOP */
+.upgrade-shop {
+  margin: 35px 0;
+  padding: 28px;
+  background: rgba(10, 25, 48, 0.85);
+  border: 1px solid rgba(0, 212, 255, 0.25);
+  border-radius: 16px;
+  text-align: center;
+}
+
+.shop-heading h2 {
+  color: #00d4ff;
+  margin-bottom: 8px;
+}
+
+.shop-heading p {
+  color: #b8c7d9;
+  margin-bottom: 25px;
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.shop-card {
+  padding: 24px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.shop-icon {
+  font-size: 36px;
+}
+
+.shop-card h3 {
+  color: #fff;
+  margin: 0;
+}
+
+.shop-card p {
+  color: #b8c7d9;
+  min-height: 48px;
+}
+
+.shop-price {
+  color: #00d4ff;
+  font-size: 24px;
+}
+
+.shop-card small {
+  color: #b8c7d9;
+}
+
+.shop-buy,
+.shop-claim {
+  width: 100%;
+  max-width: 260px;
+}
+
+.shop-claim {
+  padding: 12px;
+}
+
+.shop-buy:disabled,
+.shop-claim:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.shop-status {
+  margin-top: 22px;
+  color: #00d4ff;
+}
+
+.shop-note {
+  color: #8495aa;
+}
+
+@media (max-width: 650px) {
+  .upgrade-shop {
+    padding: 18px;
+  }
+
+  .shop-grid {
+    grid-template-columns: 1fr;
+  }
+}
 </style>
 </head>
 
@@ -413,6 +508,47 @@ footer {
       <button data-move="down">▼</button>
     </div>
 
+    <!-- GEO SPACE UPGRADE SHOP -->
+    <section class="upgrade-shop" id="upgradeShop">
+
+      <div class="shop-heading">
+        <h2>MISSION UPGRADES</h2>
+        <p>Purchase additional capabilities to strengthen your spacecraft.</p>
+      </div>
+
+      <div class="shop-grid">
+
+        <div class="shop-card">
+          <div class="shop-icon">⚡</div>
+          <h3>Speed Boost</h3>
+          <p>Double your spacecraft movement speed for 2 minutes.</p>
+          <strong class="shop-price">₦2,750</strong>
+          <small>Available: <span id="speedCredits">0</span></small>
+          <button class="primary-btn shop-buy" id="buySpeedBtn">BUY SPEED BOOST</button>
+          <button class="secondary-btn shop-claim" id="activateSpeedBtn" disabled>ACTIVATE BOOST</button>
+        </div>
+
+        <div class="shop-card">
+          <div class="shop-icon">❤️</div>
+          <h3>Extra Lives</h3>
+          <p>Receive 10 additional spacecraft lives.</p>
+          <strong class="shop-price">₦2,750</strong>
+          <small>Available: <span id="lifeCredits">0</span></small>
+          <button class="primary-btn shop-buy" id="buyLivesBtn">BUY EXTRA LIVES</button>
+          <button class="secondary-btn shop-claim" id="claimLivesBtn" disabled>CLAIM 10 LIVES</button>
+        </div>
+
+      </div>
+
+      <p class="shop-status" id="shopStatus" role="status">
+        Connecting to the upgrade store...
+      </p>
+
+      <small class="shop-note">Secure payments powered by Paystack.</small>
+
+    </section>
+    <!-- END GEO SPACE UPGRADE SHOP -->
+
   </section>
 
   <section class="instructions">
@@ -448,6 +584,216 @@ const ctx = canvas.getContext("2d");
 
 const $ = id => document.getElementById(id);
 
+const API_BASE = "https://geospace-api.geokloudconsulting.workers.dev";
+const PLAYER_TOKEN_KEY = "geospace_player_token";
+
+let playerToken =
+  localStorage.getItem(PLAYER_TOKEN_KEY) ||
+  sessionStorage.getItem(PLAYER_TOKEN_KEY);
+
+if (playerToken) {
+  localStorage.setItem(PLAYER_TOKEN_KEY, playerToken);
+  sessionStorage.removeItem(PLAYER_TOKEN_KEY);
+}
+let speedBoostRemaining = 0;
+const BASE_PLAYER_SPEED = 340;
+
+async function apiRequest(path, options = {}) {
+  const response = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(playerToken
+        ? { Authorization: `Bearer ${playerToken}` }
+        : {}),
+      ...(options.headers || {})
+    }
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || data.error || "API request failed.");
+  }
+
+  return data;
+}
+
+async function registerPlayer() {
+  if (playerToken && playerToken !== "undefined") return;
+
+  const data = await apiRequest("/api/player/register", {
+    method: "POST",
+    body: JSON.stringify({})
+  });
+
+  if (!data.success || !data.player_token) {
+    throw new Error("Player registration failed. No valid token received.");
+  }
+
+  playerToken = data.player_token;
+
+  localStorage.setItem(PLAYER_TOKEN_KEY, playerToken);
+}
+
+async function loadEntitlements() {
+  const data = await apiRequest("/api/entitlements");
+  const entitlements = data.entitlements;
+
+  $("speedCredits").textContent = entitlements.speed_boosts;
+  $("lifeCredits").textContent = entitlements.extra_lives;
+
+  $("activateSpeedBtn").disabled = entitlements.speed_boosts < 1;
+  $("claimLivesBtn").disabled = entitlements.extra_lives < 1;
+}
+async function verifyPaymentReturn() {
+  const params = new URLSearchParams(window.location.search);
+  const reference = params.get("reference");
+
+  if (!reference) return;
+
+  try {
+    $("shopStatus").textContent = "Verifying your Paystack payment...";
+
+    await registerPlayer();
+
+    const result = await apiRequest(
+      `/api/payments/verify/${encodeURIComponent(reference)}`
+    );
+
+    if (result.success && result.status === "paid") {
+      $("shopStatus").textContent =
+        "Payment confirmed! Your upgrade is now available.";
+
+      await loadEntitlements();
+    } else {
+      $("shopStatus").textContent =
+        "Payment is not yet confirmed. Please refresh shortly.";
+    }
+
+  } catch (error) {
+    console.error("Payment verification:", error);
+    $("shopStatus").textContent =
+      "Unable to verify payment. Please refresh and try again.";
+  } finally {
+    params.delete("reference");
+    params.delete("trxref");
+
+    const cleanUrl =
+      window.location.pathname +
+      (params.toString() ? `?${params.toString()}` : "") +
+      window.location.hash;
+
+    window.history.replaceState({}, document.title, cleanUrl);
+  }
+}
+async function buyUpgrade(product) {
+  const button = product === "speed_boost"
+    ? $("buySpeedBtn")
+    : $("buyLivesBtn");
+
+  try {
+    button.disabled = true;
+    $("shopStatus").textContent = "Initializing secure payment...";
+
+    await registerPlayer();
+
+    const data = await apiRequest("/api/payments/initialize", {
+      method: "POST",
+      body: JSON.stringify({ product })
+    });
+
+    if (!data.authorization_url) {
+      throw new Error("Payment checkout URL was not returned.");
+    }
+
+    window.location.href = data.authorization_url;
+
+  } catch (error) {
+    console.error("Payment initialization:", error);
+    $("shopStatus").textContent = error.message;
+    button.disabled = false;
+  }
+}
+
+$("buySpeedBtn").addEventListener("click", () => {
+  buyUpgrade("speed_boost");
+});
+
+$("buyLivesBtn").addEventListener("click", () => {
+  buyUpgrade("extra_lives");
+});
+
+
+async function claimExtraLives() {
+  try {
+    $("claimLivesBtn").disabled = true;
+    $("shopStatus").textContent = "Claiming extra lives...";
+
+    const data = await apiRequest("/api/entitlements/claim-extra-lives", {
+      method: "POST"
+    });
+
+    // The backend trigger has already updated the saved game state.
+    const stateData = await apiRequest("/api/game/state");
+
+    if (stateData.success && stateData.game_state) {
+      const state = stateData.game_state;
+
+      lives = state.current_lives;
+      pendingExtraLives = state.banked_lives;
+    }
+
+    updateHUD();
+    await loadEntitlements();
+
+    $("shopStatus").textContent =
+      `${data.lives_granted} extra lives claimed successfully!`;
+
+  } catch (error) {
+    console.error("Extra lives:", error);
+    $("shopStatus").textContent = error.message;
+    await loadEntitlements().catch(console.error);
+  } finally {
+    $("claimLivesBtn").disabled = false;
+  }
+}
+
+
+async function activateSpeedBoost() {
+  try {
+    $("activateSpeedBtn").disabled = true;
+    $("shopStatus").textContent = "Activating speed boost...";
+
+    const data = await apiRequest("/api/entitlements/activate-speed-boost", {
+      method: "POST"
+    });
+
+    // Use the backend's authoritative remaining boost time.
+    speedBoostRemaining = data.remaining_seconds;
+
+    player.speed = speedBoostRemaining > 0
+      ? BASE_PLAYER_SPEED * data.speed_multiplier
+      : BASE_PLAYER_SPEED;
+
+    await loadEntitlements();
+
+    $("shopStatus").textContent =
+      `Speed boost active: ${Math.ceil(speedBoostRemaining)} seconds remaining.`;
+
+  } catch (error) {
+    console.error("Speed boost:", error);
+    $("shopStatus").textContent = error.message;
+    await loadEntitlements().catch(console.error);
+  } finally {
+    $("activateSpeedBtn").disabled = false;
+  }
+}
+
+$("claimLivesBtn").addEventListener("click", claimExtraLives);
+
+$("activateSpeedBtn").addEventListener("click", activateSpeedBoost);
+
 let W = 0;
 let H = 0;
 
@@ -455,8 +801,15 @@ let running = false;
 let gameOver = false;
 let animationId = null;
 
+// Automatic game-save tracking
+let lastAutosaveAt = 0;
+let autosaveInProgress = false;
+let gameSaveQueue = Promise.resolve();
+
 let score = 0;
 let lives = 3;
+let pendingExtraLives = 0;
+let gameStarted = false;
 let level = 1;
 let threats = 0;
 
@@ -531,6 +884,105 @@ function updateHUD() {
   $("lives").textContent = lives;
   $("level").textContent = level;
   $("threats").textContent = threats;
+}
+
+async function saveGameState(status = running ? "active" : "paused") {
+  if (!playerToken) return;
+
+  // Capture the current game state when the save is requested.
+  const data = {
+    current_lives: lives,
+    game_status: status,
+    score: score,
+    level: level,
+    threats: threats,
+    speed_boost_remaining_seconds: Math.max(
+      0,
+      Math.ceil(speedBoostRemaining)
+    )
+  };
+
+  // Queue saves in request order.
+  const saveOperation = gameSaveQueue
+    .catch(() => {})
+    .then(() => apiRequest("/api/game/state", {
+      method: "POST",
+      body: JSON.stringify(data)
+    }));
+
+  gameSaveQueue = saveOperation;
+
+  try {
+    await saveOperation;
+  } catch (error) {
+    console.error("Game save failed:", error);
+    throw error;
+  }
+}
+
+async function autosaveGameState(timestamp) {
+  if (!running || autosaveInProgress) return;
+
+  // Save every 10 seconds.
+  if (timestamp - lastAutosaveAt < 10000) return;
+
+  autosaveInProgress = true;
+
+  try {
+    await saveGameState("active");
+    lastAutosaveAt = timestamp;
+  } catch (error) {
+    console.error("Automatic save failed:", error);
+  } finally {
+    autosaveInProgress = false;
+  }
+}
+
+async function restoreGameState() {
+  const data = await apiRequest("/api/game/state");
+
+  if (!data.success || !data.game_state) return;
+
+  const state = data.game_state;
+
+  lives = Number(state.current_lives);
+  pendingExtraLives = Number(state.banked_lives);
+  score = Number(state.score);
+  level = Number(state.level);
+  threats = Number(state.threats);
+
+  speedBoostRemaining = Number(state.speed_boost_remaining || 0);
+
+  player.speed = speedBoostRemaining > 0
+    ? BASE_PLAYER_SPEED * 2
+    : BASE_PLAYER_SPEED;
+
+  gameStarted = ["active", "paused"].includes(state.game_status);
+  gameOver = state.game_status === "game_over";
+  running = false;
+
+  updateHUD();
+
+  if (gameOver) {
+    $("overlayTitle").textContent = "MISSION FAILED";
+    $("overlayText").textContent =
+      `Your previous mission ended with a score of ${score.toLocaleString()}. Start a new mission to defend Earth again.`;
+
+    $("startBtn").textContent = "PLAY AGAIN";
+    $("overlay").classList.remove("hidden");
+
+  } else if (gameStarted) {
+    // Recover interrupted missions as paused missions.
+    await saveGameState("paused");
+
+    $("overlayTitle").textContent = "MISSION PAUSED";
+    $("overlayText").textContent =
+      `Your previous mission has been restored. Score: ${score.toLocaleString()}. Resume when ready.`;
+
+    $("startBtn").textContent = "RESUME MISSION";
+    $("pauseBtn").textContent = "RESUME";
+    $("overlay").classList.remove("hidden");
+  }
 }
 
 function drawStars(dt) {
@@ -820,7 +1272,19 @@ function update(dt) {
 
   shotTimer = Math.max(0, shotTimer - dt);
   invulnerable = Math.max(0, invulnerable - dt);
+// Speed boost countdown
+if (speedBoostRemaining > 0) {
+  speedBoostRemaining = Math.max(0, speedBoostRemaining - dt);
 
+  player.speed = speedBoostRemaining > 0
+    ? BASE_PLAYER_SPEED * 2
+    : BASE_PLAYER_SPEED;
+
+  $("shopStatus").textContent =
+    speedBoostRemaining > 0
+      ? `Speed boost active: ${Math.ceil(speedBoostRemaining)} seconds remaining.`
+      : "Speed boost expired. Normal speed restored.";
+}
   // Player movement
   let dx = 0;
   let dy = 0;
@@ -1002,6 +1466,10 @@ function loop(timestamp) {
   lastTime = timestamp;
 
   update(dt);
+
+  // Save progress periodically without blocking gameplay.
+  autosaveGameState(timestamp);
+
   render(dt);
 
   if (running) {
@@ -1009,12 +1477,8 @@ function loop(timestamp) {
   }
 }
 
-function startGame() {
-  score = 0;
-  lives = 3;
-  level = 1;
-  threats = 0;
 
+function prepareBattlefield() {
   bullets = [];
   enemies = [];
   asteroids = [];
@@ -1027,9 +1491,17 @@ function startGame() {
 
   player.x = W / 2;
   player.y = H - 75;
+}
 
+function launchMission(resetBattlefield = true) {
+  gameStarted = true;
   gameOver = false;
   running = true;
+
+  // Only reset the battlefield for a genuinely new mission.
+  if (resetBattlefield) {
+    prepareBattlefield();
+  }
 
   updateHUD();
 
@@ -1042,21 +1514,84 @@ function startGame() {
   animationId = requestAnimationFrame(loop);
 }
 
-function pauseGame() {
+async function startGame() {
+  try {
+    $("startBtn").disabled = true;
+    $("overlayText").textContent = "Preparing a new mission...";
+
+    const data = await apiRequest("/api/game/start", {
+      method: "POST",
+      body: JSON.stringify({})
+    });
+
+    if (!data.success || !data.game_state) {
+      throw new Error("Unable to start a new mission.");
+    }
+
+    const state = data.game_state;
+
+    score = Number(state.score);
+    lives = Number(state.current_lives);
+    pendingExtraLives = Number(state.banked_lives);
+    level = Number(state.level);
+    threats = Number(state.threats);
+    speedBoostRemaining = Number(
+      state.speed_boost_remaining || 0
+    );
+
+    player.speed = speedBoostRemaining > 0
+      ? BASE_PLAYER_SPEED * 2
+      : BASE_PLAYER_SPEED;
+
+    launchMission();
+
+  } catch (error) {
+    console.error("New mission:", error);
+    $("overlayText").textContent = error.message;
+  } finally {
+    $("startBtn").disabled = false;
+  }
+}
+
+function resumeGame() {
+  if (running || gameOver || !gameStarted) return;
+
+  launchMission(false);
+
+  saveGameState("active").catch(error => {
+    console.error("Resume save failed:", error);
+  });
+}
+
+
+async function pauseGame() {
   if (!running) return;
 
   running = false;
   cancelAnimationFrame(animationId);
 
   $("overlayTitle").textContent = "MISSION PAUSED";
-  $("overlayText").textContent = "Your mission is on hold. Resume when you're ready.";
+  $("overlayText").textContent = "Saving your mission progress...";
   $("startBtn").textContent = "RESUME MISSION";
 
   $("overlay").classList.remove("hidden");
   $("pauseBtn").textContent = "RESUME";
+
+  try {
+    await saveGameState("paused");
+
+    $("overlayText").textContent =
+      "Your mission progress has been saved. Resume when you're ready.";
+  } catch (error) {
+    console.error("Pause save failed:", error);
+
+    $("overlayText").textContent =
+      "Unable to confirm your saved progress. Check your connection before leaving.";
+  }
 }
 
-function endGame() {
+
+async function endGame() {
   running = false;
   gameOver = true;
 
@@ -1064,17 +1599,29 @@ function endGame() {
 
   $("overlayTitle").textContent = "MISSION FAILED";
   $("overlayText").textContent =
-    `Earth's defence has been breached. Your final score is ${score.toLocaleString()}. Try again and defend the planet!`;
+    `Earth's defence has been breached. Your final score is ${score.toLocaleString()}. Saving mission...`;
 
   $("startBtn").textContent = "PLAY AGAIN";
   $("overlay").classList.remove("hidden");
   $("pauseBtn").textContent = "PAUSE";
+
+  try {
+    await saveGameState("game_over");
+
+    $("overlayText").textContent =
+      `Earth's defence has been breached. Your final score is ${score.toLocaleString()}. Your mission has been saved.`;
+  } catch (error) {
+    console.error("Game-over save failed:", error);
+
+    $("overlayText").textContent =
+      `Final score: ${score.toLocaleString()}. Unable to confirm the server save.`;
+  }
 }
 
 $("startBtn").addEventListener("click", () => {
-  if (gameOver) {
-    startGame();
-  } else if (!running) {
+  if (gameStarted && !gameOver) {
+    resumeGame();
+  } else {
     startGame();
   }
 });
@@ -1082,8 +1629,8 @@ $("startBtn").addEventListener("click", () => {
 $("pauseBtn").addEventListener("click", () => {
   if (running) {
     pauseGame();
-  } else if (!gameOver) {
-    startGame();
+  } else if (gameStarted && !gameOver) {
+    resumeGame();
   }
 });
 
@@ -1192,7 +1739,33 @@ canvas.addEventListener("pointermove", e => {
 render(0);
 updateHUD();
 
+
+async function bootGame() {
+  try {
+    $("startBtn").disabled = true;
+
+    await registerPlayer();
+    await verifyPaymentReturn();
+    await loadEntitlements();
+    await restoreGameState();
+
+  } catch (error) {
+    console.error("Game initialization failed:", error);
+
+    $("overlayTitle").textContent = "CONNECTION ERROR";
+    $("overlayText").textContent =
+      "Unable to load your player account or saved mission. Please check your connection and refresh.";
+
+    $("overlay").classList.remove("hidden");
+  } finally {
+    $("startBtn").disabled = false;
+  }
+}
+
+bootGame();
+
 </script>
 
 </body>
 </html>
+
