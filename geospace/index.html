@@ -638,6 +638,16 @@ async function registerPlayer() {
 
 async function loadEntitlements() {
   const data = await apiRequest("/api/entitlements");
+
+  if (
+    !data.success ||
+    !data.entitlements ||
+    typeof data.entitlements.speed_boosts !== "number" ||
+    typeof data.entitlements.extra_lives !== "number"
+  ) {
+    throw new Error("Invalid entitlement response from upgrade store.");
+  }
+
   const entitlements = data.entitlements;
 
   $("speedCredits").textContent = entitlements.speed_boosts;
@@ -645,6 +655,9 @@ async function loadEntitlements() {
 
   $("activateSpeedBtn").disabled = entitlements.speed_boosts < 1;
   $("claimLivesBtn").disabled = entitlements.extra_lives < 1;
+
+  $("shopStatus").textContent =
+    "Upgrade store connected. Choose an upgrade to continue.";
 }
 async function verifyPaymentReturn() {
   const params = new URLSearchParams(window.location.search);
