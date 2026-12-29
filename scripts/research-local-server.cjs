@@ -71,6 +71,6 @@ function createServer({fetchImpl=fetch, model=process.env.GK_RESEARCH_MODEL || '
 if(require.main===module){
   const port=Number(process.env.PORT||8000);
   const server=createServer();
-  server.listen(port,'127.0.0.1',()=>console.log('GeoKloud local research workspace: http://127.0.0.1:'+port+'/research/paper.html'));
+  server.listen(port,'127.0.0.1',()=>console.log('GeoKloud local research workspace: http://127.0.0.1:'+port+'/research/index.html'));
 }
 module.exports={createServer};

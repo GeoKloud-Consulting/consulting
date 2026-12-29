@@ -73,6 +73,8 @@ Export.image.toDrive({image:result.clip(area),description:'GeoKloud_${kind.repla
 `;
 }
 if(typeof module==='object'){module.exports={workflow,rainRows};return;}
+root.GKEnvironment={workflow};
+if(!document.getElementById("analysis"))return;
 const $=id=>document.getElementById(id),status=$('analysis-status'),links=$('scene-links');
 const today=new Date().toISOString().slice(0,10);
 $('year').max=today.slice(0,4);$('year').value=String(+today.slice(0,4)-1);

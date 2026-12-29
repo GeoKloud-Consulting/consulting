@@ -18,3 +18,10 @@
 .page-intro h1{overflow-wrap:anywhere}
 .suite-grid [hidden]{display:none!important}
 @media(max-width:480px){.page-intro h1{font-size:2rem}}
+.method-card{padding:16px 18px;margin:16px 0;background:#f3f8fc;border-left:3px solid #197eb4;color:#123759;border-radius:0 8px 8px 0}
+.method-card p{margin:.45rem 0 0;font-size:.92rem}
+.method-card p:empty{display:none}
+.script-output .actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:.7rem}
+.script-output .actions button{margin:0}
+.script-output pre{max-height:60vh}
+@media(min-width:900px) and (min-height:640px){.script-output{position:sticky;top:6rem}}

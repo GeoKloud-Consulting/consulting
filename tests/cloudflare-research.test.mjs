@@ -7,7 +7,7 @@ const origin='https://pilot.example';
 function setup(){
  let state,calls=0;
  const quota=new DailyQuota({blockConcurrencyWhile:fn=>fn(),storage:{get:async()=>state,put:async(_,value)=>{state=value;}}});
- const env={QUOTA:{getByName:()=>({fetch:(u,i)=>quota.fetch(new Request(u,i))})},AI:{run:async(model,opts)=>{
+ const env={ENABLE_PAPER_WRITER:'true',QUOTA:{getByName:()=>({fetch:(u,i)=>quota.fetch(new Request(u,i))})},AI:{run:async(model,opts)=>{
    assert.equal(model,'@cf/openai/gpt-oss-120b');
    assert.equal(opts.max_tokens,3200);
    calls++;
@@ -38,4 +38,13 @@ test('evidence-only package has no paper when generation fails',async()=>{
  const data=Buffer.from(exporter.pack({...run,mode:'Evidence only'},'',study));
  assert.ok(data.includes('sources.csv')&&data.includes('downloads.csv'));
  assert.ok(!data.includes('paper.docx')&&!data.includes('paper.md'));
+});
+
+test('paused writer redirects to discovery and cannot consume hosted quota by default',async()=>{
+ const {env,calls,send}=setup();
+ delete env.ENABLE_PAPER_WRITER;
+ const redirect=await api.fetch(new Request(origin+'/research/paper.html'),env);
+ assert.equal(redirect.headers.get('Location'),origin+'/research/discovery.html');
+ assert.equal((await send()).status,503);
+ assert.equal(calls(),0);
 });

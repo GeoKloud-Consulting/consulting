@@ -40,12 +40,13 @@ export default {
   async fetch(req,env){
     const url=new URL(req.url),p=url.pathname;
     if(!p.startsWith('/api/')){
-      if(p==='/'||p==='/research'||p==='/research/')return Response.redirect(url.origin+'/research/'+(p==='/'?'paper.html':'index.html'),302);
+      if(p==='/'||p==='/research'||p==='/research/')return Response.redirect(url.origin+'/research/index.html',302);
       if(/^\/opportunities\/?$/.test(p))return Response.redirect(url.origin+'/'+p.split('/')[1]+'/index.html',302);
+      if(p==='/research/paper.html')return Response.redirect(url.origin+'/research/discovery.html',302);
       if(p.startsWith('/geospatial-calculator/'))return Response.redirect('https://geokloudconsulting.com/geospatial-calculator/',302);
       return env.ASSETS.fetch(req);
     }
-    const ready=Boolean(env.AI?.run && env.QUOTA?.getByName);
+    const ready=env.ENABLE_PAPER_WRITER==='true' && Boolean(env.AI?.run && env.QUOTA?.getByName);
     if(p==='/api/research/health'&&req.method==='GET')return json({ready,model,provider:'Cloudflare'});
     if(p!=='/api/research/draft')return fail('Unknown endpoint.',404);
     if(req.method!=='POST')return fail('POST required.',405);

@@ -40,7 +40,7 @@ test('local bridge invokes only installed allowlisted local model, validates ori
     const sent=JSON.parse(chat.options.body);assert.equal(sent.model,'qwen2.5:7b');assert.equal(sent.stream,false);assert.equal(chat.options.redirect,'error');
     r=await fetch(base+'/.git/config');assert.equal(r.status,404);
     r=await fetch(base+'/scripts/research-local-server.cjs');assert.equal(r.status,404);
-    r=await fetch(base+'/research/paper.html');assert.equal(r.status,200);assert.match(await r.text(),/Research paper writer/);
+    r=await fetch(base+'/research/paper.html');assert.equal(r.status,200);assert.match(await r.text(),/url=discovery.html/);
   } finally{server.close();await once(server,'close');}
 });
 test('offline model does not generate simulated output',async()=>{
@@ -53,10 +53,10 @@ test('offline model does not generate simulated output',async()=>{
     assert.equal((await r.json()).draft,undefined);
   }finally{server.close();await once(server,'close');}
 });
-test('paper is linked in the directories, public generation is gated, bibliography search is separate and output is editable',()=>{
-  for(const file of ['index','tools','planner','doi','imagery','similarity','map'])assert.match(fs.readFileSync('research/'+file+'.html','utf8'),/href="paper.html"/);
-  const html=fs.readFileSync('research/paper.html','utf8'),js=fs.readFileSync('research/paper.js','utf8');
-  assert.match(html,/id="paper-generate" disabled/);assert.match(html,/<textarea id="paper-draft"/);
-  assert.ok(js.includes('/api/research/health'));assert.ok(!js.includes('location.hostname'));assert.match(js,/https:\/\/api.crossref.org\/works/);assert.match(js,/draft.value=result.draft/);
-  assert.doesNotMatch(js,/innerHTML/);
+test('the retired writer has no entry points and old bookmarks reach discovery',()=>{
+  for(const file of fs.readdirSync('research').filter(name=>name.endsWith('.html'))){
+    const html=fs.readFileSync('research/'+file,'utf8');
+    assert.doesNotMatch(html,/href="paper.html"|id="paper-generate"|id="paper-draft"/);
+  }
+  assert.match(fs.readFileSync('research/paper.html','utf8'),/url=discovery.html/);
 });

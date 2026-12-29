@@ -10,7 +10,7 @@
   <title>Research planner | GeoKloud Consulting</title>
   <link rel="stylesheet" href="research.css">
   <script src="core.js" defer></script>
-  <script src="research.js" defer></script>
+  <script src="methods.js" defer></script><script src="research.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -31,25 +31,29 @@
   </header>
   <main id="main">
     <section class="page-intro"><div class="wrap"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="tools.html">Research tools</a><span aria-hidden="true">/</span><span aria-current="page">Research planner</span></nav><h1>Research planner</h1><p>Define a reproducible study, from the question to the intended deliverables.</p></div></section>
-    <section class="section studio tool-page"><div class="wrap"><div class="studio-shell"><nav class="tool-tabs tool-links" aria-label="Research tools"><span class="workspace-nav-heading">Research workspace</span><a href="paper.html">Paper writer</a><a href="planner.html" aria-current="page">Research planner</a><a href="doi.html">DOI metadata checker</a><a href="imagery.html">Satellite imagery finder</a><a href="similarity.html">Text similarity</a><a href="map.html">Map studio</a></nav>
+    <section class="section studio tool-page"><div class="wrap"><div class="studio-shell"><nav class="tool-tabs tool-links" aria-label="Research tools"><span class="workspace-nav-heading">Research workspace</span><a href="discovery.html">Research discovery</a><a href="planner.html" aria-current="page">Research planner</a><a href="doi.html">DOI metadata checker</a><a href="imagery.html">Satellite imagery finder</a><a href="similarity.html">Text similarity</a><a href="map.html">Map studio</a></nav>
           <section id="panel-planner" class="tool-panel">
             <div class="tool-layout">
               <div>
                 <h2 class="tool-heading">Build a research brief</h2>
-                <p class="muted">Create a starting methodology and quality-control checklist using guided templates. No model call or data upload is required.</p>
+                <p class="muted">Choose a suggestion or type your own area, methods and output. Custom entries receive a general planning checklist.</p>
                 <form id="planner-form">
                   <label for="research-focus">Research area</label>
-                  <select id="research-focus" name="focus" required>
-                    <option value="land-cover">Land-cover change</option><option value="flood">Flood extent &amp; exposure</option><option value="buildings">Building &amp; infrastructure mapping</option><option value="vegetation">Vegetation &amp; agricultural monitoring</option><option value="literature">Literature &amp; evidence review</option><option value="proposal">Proposal &amp; policy research</option>
-                  </select>
-                  <label for="question">Research question or project objective</label>
+                  <input id="research-focus" name="focus" list="areas" maxlength="180" required placeholder="Choose or type any research area" autocomplete="off"><datalist id="areas"></datalist>
+<label for="primary-method">Methodology (optional)</label>
+<input id="primary-method" name="primary" maxlength="120" list="approaches" placeholder="Choose or type your own method" autocomplete="off">
+<datalist id="approaches"></datalist>
+<details><summary>Combine methods</summary><label for="secondary-method">Additional approach</label>
+<input id="secondary-method" name="secondary" maxlength="120" list="approaches" placeholder="e.g. Qualitative interviews">
+<label for="extra-methods">More methods, one per line</label>
+<textarea rows="3" id="extra-methods" name="additional" maxlength="1000" placeholder="Field validation&#10;Participatory mapping"></textarea></details><label for="question">Research question or project objective</label>
                   <textarea id="question" name="question" rows="3" maxlength="1200" placeholder="e.g. Assess built-up expansion and vegetation loss…" required></textarea>
                   <div class="form-grid">
                     <div><label for="study-area">Study area / scope</label><input id="study-area" name="area" maxlength="180" placeholder="e.g. Abuja, Nigeria" required></div>
                     <div><label for="study-period">Study period</label><input id="study-period" name="period" maxlength="100" placeholder="e.g. 2000–2025" required></div>
                   </div>
                   <label for="deliverable">Intended output</label>
-                  <select id="deliverable" name="deliverable"><option>Technical report and maps</option><option>Research methodology</option><option>Policy brief</option><option>Proposal or concept note</option><option>Dataset and reproducible workflow</option></select>
+                  <input id="deliverable" name="deliverable" list="outputs" required maxlength="180" placeholder="Choose or describe your output"><datalist id="outputs"><option>Technical report and maps</option><option>Research methodology</option><option>Policy brief</option><option>Proposal or concept note</option><option>Dataset and reproducible workflow</option></datalist>
                   <button type="submit" class="primary">Build research brief <span aria-hidden="true">→</span></button>
                 </form>
               </div>
@@ -79,5 +83,3 @@
   </div></footer>
 </body>
 </html>
-
-

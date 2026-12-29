@@ -12,7 +12,7 @@
 <script src="core.js" defer></script>
 <link rel="stylesheet" href="suite.css">
   <script src="suite.js" defer></script>
-  <script src="suite-ui.js" defer></script>
+  <script src="methods.js" defer></script><script src="suite-ui.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -31,7 +31,14 @@
       </nav>
     </div>
   </header>
-<main id="main"><section class="page-intro"><div class="wrap"><nav class="breadcrumbs"><a href="tools.html">Research tools</a></nav><h1>Research Discovery Engine</h1><p>Find publications, relevant data sources and a method for your study.</p><a class="secondary" href="enquiry.html?quote=discovery">Commission a literature review →</a></div></section><section class="section"><div class="wrap suite-grid"><div><form id="discover"><label for="topic">Topic and location</label><input id="topic" required maxlength="200" placeholder="Flood exposure in Abuja"><label for="focus">Methodology</label><select id="focus"><option value="flood">Flood mapping</option><option value="vegetation">Vegetation monitoring</option><option value="land-cover">Land-cover change</option><option value="literature">Evidence review</option></select><p class="small">Only your search terms go to Crossref. Methods and data suggestions follow your selected approach.</p><button class="primary" id="search">Search publications</button></form><p id="results-note" role="status"></p><ol id="results"></ol><button class="secondary" id="save-search" hidden>Download search results</button></div><div><h2>Suggested method</h2><ol id="steps"></ol><div class="actions"><a href="planner.html">Plan a study →</a><a href="paper.html">Open paper writer →</a></div><h2>Related data</h2><div class="resource-list" id="related"></div></div></div></section></main>
+<main id="main"><section class="page-intro"><div class="wrap"><nav class="breadcrumbs"><a href="tools.html">Research tools</a></nav><h1>Research Discovery Engine</h1><p>Find publications, relevant data sources and a method for your study.</p><a class="secondary" href="enquiry.html?quote=discovery">Commission a literature review →</a></div></section><section class="section"><div class="wrap suite-grid"><div><form id="discover"><label for="topic">Topic and location</label><input id="topic" required maxlength="200" placeholder="Flood exposure in Abuja"><label for="primary-method">Methodology (optional)</label>
+<input id="primary-method" name="primary" maxlength="120" list="approaches" placeholder="Choose or type your own method" autocomplete="off">
+<datalist id="approaches"></datalist>
+<details><summary>Combine methods</summary><label for="secondary-method">Additional approach</label>
+<input id="secondary-method" name="secondary" maxlength="120" list="approaches" placeholder="e.g. Qualitative interviews">
+<label for="extra-methods">More methods, one per line</label>
+<textarea rows="3" id="extra-methods" name="additional" maxlength="1000" placeholder="Field validation&#10;Participatory mapping"></textarea></details><label><input type="checkbox" id="use-methods"> Include method names in the publication search</label>
+<p class="small">Crossref receives your topic and any method names you choose to include. Custom methods receive a general checklist. The suggested steps are starting points, independent of the papers returned.</p><button class="primary" id="search">Search publications</button></form><p id="results-note" role="status"></p><ol id="results"></ol><button class="secondary" id="save-search" hidden>Download search results</button></div><div><h2>Suggested approach</h2><p id="method-note">Choose methods or leave them blank for a broad literature search.</p><ol id="steps"></ol><div class="actions"><a href="planner.html">Plan a study →</a></div><h2>Related data</h2><div class="resource-list" id="related"></div></div></div></section></main>
   <footer class="site-footer"><div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand"><strong>GeoKloud Consulting</strong><p>Research &amp; Intelligence Centre</p><a href="mailto:geokloudconsulting@gmail.com">geokloudconsulting@gmail.com</a></div>

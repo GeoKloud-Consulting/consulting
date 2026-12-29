@@ -14,11 +14,17 @@ const HANDOFF_KEY="gkResearch.enquiry.v1";
 if($('planner-form')){
 let plan;
 const focus=new URLSearchParams(location.search).get("focus");
-if(focus && Array.from($("research-focus").options).some(option=>option.value===focus)) $("research-focus").value=focus;
+const guide=globalThis.GKMethods;
+if(guide){
+ guide.attach(document);
+ if(Object.hasOwn(guide.areas,focus))$("research-focus").value=guide.areas[focus];
+}
+else if(focus && Array.from($("research-focus").options).some(option=>option.value===focus)) $("research-focus").value=focus;
 function planText(p){return [p.title,p.summary,"Candidate evidence and data",...p.sources.map(s=>"- "+s),"Proposed workflow",...p.steps.map((s,i)=>(i+1)+". "+s),"Quality and verification gates",...p.checks.map(s=>"- "+s),"Preliminary guided template, not validated research."].join("\n");}
+$("planner-form").addEventListener("input",()=>{plan=null;show("plan",false);status("plan","");});
 $("planner-form").addEventListener("submit",e=>{
   e.preventDefault();try{
-    plan=core.makePlan(values(e.currentTarget));
+    plan=(guide?guide.design:core.makePlan)(values(e.currentTarget));
     $("plan-title").textContent=plan.title;$("plan-summary").textContent=plan.summary;
     list("plan-sources",plan.sources);list("plan-steps",plan.steps);list("plan-checks",plan.checks);show("plan",true);status("plan","Research brief prepared.");
   }catch(err){plan=null;show("plan",false);status("plan",err.message,true);}

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#071b35">
-  <meta name="description" content="Build vegetation and water index workflows for Earth Engine, Python or QGIS.">
+  <meta name="description" content="Generate scripts for terrain, crops, water, fire, land cover and more in Earth Engine, Python or QGIS.">
   <link rel="canonical" href="https://geokloudconsulting.com/research/scripts.html">
   <link rel="icon" href="../logo.png">
   <title>Geospatial Script Generator | GeoKloud Consulting</title>
@@ -12,11 +12,14 @@
 <script src="core.js" defer></script>
 <link rel="stylesheet" href="suite.css">
   <script src="suite.js" defer></script>
-  <script src="suite-ui.js" defer></script>
+  
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous">
   <link rel="stylesheet" href="aoi.css">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
   <script defer src="map-core.js"></script><script defer src="vector-import.js"></script><script defer src="aoi.js"></script>
+<script src="environment.js" defer></script>
+<script src="workflows.js" defer></script>
+<script src="suite-ui.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -35,12 +38,15 @@
       </nav>
     </div>
   </header>
-<main id="main"><section class="page-intro"><div class="wrap"><nav class="breadcrumbs"><a href="tools.html">Research tools</a></nav><h1>Geospatial Script Generator</h1><p>Build vegetation and water index workflows for Earth Engine, Python or QGIS.</p><a class="secondary" href="enquiry.html?quote=scripts">Request custom automation →</a></div></section><section class="section"><div class="wrap suite-grid"><form id="code-form"><label for="target">Run in</label><select id="target"><option value="gee">Earth Engine JavaScript</option><option value="python">Python · GDAL and NumPy</option><option value="qgis">QGIS Python editor</option></select><label for="metric">Sentinel-2 index</label><select id="metric"><option value="NDVI">NDVI · vegetation</option><option value="NDWI">NDWI · open water</option></select>
+<main id="main"><section class="page-intro"><div class="wrap"><nav class="breadcrumbs"><a href="tools.html">Research tools</a></nav><h1>Geospatial Script Generator</h1><p>Generate scripts for terrain, crops, water, fire, land cover and more in Earth Engine, Python or QGIS.</p><a class="secondary" href="enquiry.html?quote=scripts">Request custom automation →</a></div></section><section class="section"><div class="wrap suite-grid"><form id="code-form"><label for="target">Run in</label><select id="target"><option value="gee">Earth Engine JavaScript</option><option value="python">Python · GDAL and NumPy</option><option value="qgis">QGIS Python editor</option></select><label for="metric">Analysis workflow</label><select id="metric"></select>
+<div id="custom-pair" class="form-grid" hidden><div><label for="first-band">First band</label><select id="first-band"></select></div><div><label for="second-band">Second band</label><select id="second-band"></select></div></div>
+<div class="method-card"><strong id="formula"></strong><p id="requirements"></p><p class="small" id="hint"></p></div>
 <div id="gee-settings"><div class="aoi-picker"><div id="aoi-map" role="region" aria-label="Study area basemap"></div>
 <div id="aoi-actions"><button type="button" class="primary" id="pick" aria-pressed="false">Select area</button><button type="button" class="secondary" id="extent">Use map view</button><button type="button" class="secondary" id="fit-area">Fit selection</button><button type="button" class="secondary" id="aoi-clear">Clear</button></div>
-<details><summary>Use a file’s bounds</summary><label for="aoi-file">Shapefile, KML, CSV or GeoJSON</label><input type="file" multiple id="aoi-file" accept=".geojson,.json,.kml,.csv,.zip,.shp,.shx,.dbf,.prj,.cpg"><p class="small">Shapefile ZIP or matching .shp, .dbf and .prj files together. Without .prj use WGS84. CSV needs longitude and latitude columns. Up to 4 MB, 500 features and 30,000 coordinates. The blue rectangle sets the search area. Single points receive a small margin.</p></details><span id="aoi-note" role="status"></span><span id="aoi-error"></span></div><label for="box">West, south, east, north · decimal degrees</label><input id="box" value="7.25,8.8,7.65,9.2"><label for="whole-year">Fill dates by year</label><select id="whole-year"><option value="">Custom date range</option></select><div class="form-grid"><div><label for="start">Start date</label><input type="date" id="start" value="2025-09-01"></div><div><label for="end">End date</label><input type="date" id="end" value="2025-09-30"></div></div><p>Earth Engine needs an authorised project. Dates are inclusive. Review cloud masking and valid coverage before starting an export.</p></div>
-<p>For desktop use, align and cloud-mask surface reflectance first. Use B8 and B4 for NDVI, B3 and B8 for NDWI. Name Python files B8.tif, B4.tif or B3.tif and QGIS layers B8, B4 or B3. NDWI alone does not establish flooding.</p>
-<button class="primary" type="button" id="code-save">Download script</button></form><div><h2>Script preview</h2><pre id="code" tabindex="0"></pre></div></div></section></main>
+<details><summary>Use a file’s bounds</summary><label for="aoi-file">Shapefile, KML, CSV or GeoJSON</label><input type="file" multiple id="aoi-file" accept=".geojson,.json,.kml,.csv,.zip,.shp,.shx,.dbf,.prj,.cpg"><p class="small">Shapefile ZIP or matching .shp, .dbf and .prj files together. Without .prj use WGS84. CSV needs longitude and latitude columns. Up to 4 MB, 500 features and 30,000 coordinates. The blue rectangle sets the search area. Single points receive a small margin.</p></details><span id="aoi-note" role="status"></span><span id="aoi-error"></span></div><label for="box">West, south, east, north · decimal degrees</label><input id="box" value="7.25,8.8,7.65,9.2"><div id="date-controls"><label for="whole-year">Fill dates by year</label><select id="whole-year"><option value="">Custom date range</option></select><div class="form-grid"><div><label for="start">Start date</label><input type="date" id="start" value="2025-09-01"></div><div><label for="end">End date</label><input type="date" id="end" value="2025-09-30"></div></div><p class="small">Dates are inclusive. Check observation coverage before export.</p></div><p class="small">Run the script in an authorised Earth Engine project.</p></div>
+</form><div class="script-output"><h2>Script preview</h2>
+<div class="actions"><button class="primary" type="button" id="code-save">Download script</button><button class="secondary" type="button" id="code-copy">Copy code</button></div>
+<span id="copy-note" role="status"></span><pre id="code" tabindex="0"></pre></div></div></section></main>
   <footer class="site-footer"><div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand"><strong>GeoKloud Consulting</strong><p>Research &amp; Intelligence Centre</p><a href="mailto:geokloudconsulting@gmail.com">geokloudconsulting@gmail.com</a></div>
