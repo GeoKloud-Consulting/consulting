@@ -34,7 +34,7 @@ for(const [id,name,max] of [['slope','Slope in degrees',90],['aspect','Aspect in
  catalogue[id]={group:'Terrain',name,max,terrain:true,help:'Static elevation data. Dates do not apply.'};
 }
 for(const [id,name,help] of [
- ['rainfall','Rainfall accumulation','CHIRPS daily precipitation from 1981, within 50° of the equator.'],
+ ['rainfall','Rainfall accumulation','CHIRPS daily precipitation from 1981, within 50° of the equator. Missing dates are listed in the console and excluded from partial totals.'],
  ['land-cover','Dominant land cover','Dynamic World classes and areas from mid-2015.'],
  ['flood','Candidate new surface water','Compare a short event window with the previous 60 days. Seasonal water can resemble flooding.']
 ])catalogue[id]={group:'Environmental monitoring',name,help,geeOnly:true};

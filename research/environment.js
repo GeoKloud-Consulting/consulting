@@ -23,15 +23,56 @@ function workflow(kind,bbox,start,end){
  if(!Object.hasOwn(methods,kind))throw Error('Choose a valid indicator.');
  if(kind==='rainfall'&&(box[1]<-50||box[3]>50||start<'1981-01-01'))throw Error('Use CHIRPS from 1981 between 50° S and 50° N.');
  const scale={rainfall:5566,vegetation:10,flood:20,'land-cover':10}[kind];
- const code=`// GeoKloud Consulting · ${methods[kind]}
+ const code=`// GeoKloud Consulting · ${kind==='rainfall'?'CHIRPS daily rainfall accumulation. Partial totals exclude missing dates.':methods[kind]}
 // Check coverage and masks before interpreting or exporting.
 var area=ee.Geometry.Rectangle(${JSON.stringify(box)},null,false);
 var start=ee.Date('${start}'), end=ee.Date('${end}').advance(1,'day');
 Map.centerObject(area);
 var scale=${scale};
-function report(image,reducer){
+${kind==='rainfall'?'':`function report(image,reducer){
  print(image.reduceRegion({reducer:reducer,geometry:area,scale:scale,maxPixels:1e10,tileScale:4}));
-}
+}`}
+`;
+ if(kind==='rainfall')return code+`var days=ee.ImageCollection('UCSB-CHG/CHIRPS/DAILY')
+  .filterDate(start,end).select('precipitation');
+var requestedStart='${start}', requestedEnd='${end}';
+print('Requested dates (inclusive)',requestedStart,requestedEnd);
+days.aggregate_array('system:time_start').evaluate(function(times,error){
+  if(error || !times){print('Cannot check CHIRPS coverage',error);return;}
+  var observed={}, available=[], missing=[];
+  function iso(ms){return new Date(ms).toISOString().slice(0,10);}
+  times.forEach(function(ms){observed[iso(ms)]=true;});
+  for(var t=Date.parse(requestedStart);t<=Date.parse(requestedEnd);t+=86400000){
+    var date=iso(t);
+    if(observed[date])available.push(date);
+    else missing.push(date);
+  }
+  var found=available.length, required=found+missing.length;
+  print('Days found / required',found,required);
+  if(missing.length)print('Missing dates (excluded, never treated as zero)',missing);
+  if(!found){print('No CHIRPS data. Select an earlier period.');return;}
+  if(found!==times.length){print('Unexpected duplicate or invalid dates. Check the collection before summing.');return;}
+  var label=missing.length?'PARTIAL':'COMPLETE';
+  var coverage=label+' · '+found+' of '+required+' days';
+  print('First and last available dates',available[0],available[found-1]);
+  print(coverage);
+  // Compare only cells with valid rainfall on every available date.
+  var result=days.sum().rename('total_mm').updateMask(days.count().eq(found));
+  result.reduceRegion({reducer:ee.Reducer.mean(),geometry:area,scale:scale,
+    maxPixels:1e10,tileScale:4}).evaluate(function(stats,err){
+    if(err){print('Rainfall calculation failed',err);return;}
+    if(!stats || stats.total_mm==null){
+      print('No pixels cover all available dates here. Try a larger area or a shorter period.');
+      return;
+    }
+    print('Area mean accumulated rainfall (mm) · '+coverage,stats.total_mm);
+    var vis={min:0,max:Math.max(25,found*6),palette:['ffffff','5caed1','102a6e']};
+    Map.addLayer(result.clip(area),vis,'Rainfall (mm) · '+coverage);
+    var name='GeoKloud_CHIRPS_'+label+'_'+found+'of'+required+'_'+requestedStart+'_'+requestedEnd;
+    Export.image.toDrive({image:result.clip(area),description:name,fileNamePrefix:name,
+      region:area,scale:scale,maxPixels:1e10});
+  });
+});
 `;
  const s2=`var source=ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED').filterBounds(area);
 function clear(image){
@@ -42,12 +83,6 @@ var scenes=source.filterDate(start,end).map(clear);
 print('Scene count',scenes.size());
 `;
  const body={
- rainfall:`var days=ee.ImageCollection('UCSB-CHG/CHIRPS/DAILY').filterDate(start,end).select('precipitation');
-print('Days found / required',days.size(),end.difference(start,'day'));
-var result=days.sum().rename('total_mm').updateMask(ee.Image.constant(days.size().eq(end.difference(start,'day'))));
-var vis={min:0,max:1000,palette:['ffffff','5caed1','102a6e']};
-print('Area mean rainfall (mm), complete periods only');
-report(result,ee.Reducer.mean());`,
  vegetation:s2+`var result=scenes.map(function(image){return image.normalizedDifference(['B8','B4']);}).median().rename('median_NDVI');
 var vis={min:-0.2,max:0.85,palette:['305dad','fff3cb','14733d']};
 print('Area mean of median NDVI');
