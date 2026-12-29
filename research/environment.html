@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#071b35">
+  <meta name="description" content="Chart flood extent, vegetation, rainfall and land-cover observations.">
+  <link rel="canonical" href="https://geokloudconsulting.com/research/environment.html">
+  <link rel="icon" href="../logo.png">
+  <title>Environmental Intelligence Portal | GeoKloud Consulting</title>
+  <link rel="stylesheet" href="research.css">
+<script src="core.js" defer></script>
+<link rel="stylesheet" href="suite.css">
+  <script src="suite.js" defer></script>
+  <script src="suite-ui.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../" aria-label="GeoKloud Consulting home">
+        <img src="../logo.png" alt="" width="44" height="44">
+        <span><b>GeoKloud Consulting</b></span>
+      </a>
+      <nav aria-label="Research centre navigation">
+        <a href="./">Overview</a>
+        <a href="capabilities.html">Capabilities</a>
+        <a href="tools.html" aria-current="location">Research tools</a>
+        <a href="approach.html">Our approach</a>
+        <a href="enquiry.html" class="nav-cta">Discuss a project</a>
+      </nav>
+    </div>
+  </header>
+<main id="main"><section class="page-intro"><div class="wrap"><nav class="breadcrumbs"><a href="tools.html">Research tools</a></nav><h1>Environmental Intelligence Portal</h1><p>Chart flood extent, vegetation, rainfall and land-cover observations.</p><a class="secondary" href="enquiry.html?quote=environment">Request a monitoring report →</a></div></section><section class="section"><div class="wrap suite-grid"><form id="indicators"><label for="indicator">Indicator</label><select id="indicator"><option value="rainfall">Rainfall</option><option value="flood">Flood extent</option><option value="vegetation">Vegetation</option><option value="land-cover">Land cover</option></select><div id="rain-fields"><div class="form-grid"><div><label for="lat">Latitude</label><input id="lat" value="9.08"></div><div><label for="lon">Longitude</label><input id="lon" value="7.4"></div></div><div class="form-grid"><div><label for="start">Start date</label><input type="date" id="start" value="2025-09-01"></div><div><label for="end">End date</label><input type="date" id="end" value="2025-09-30"></div></div><button class="secondary" id="rain-fetch" type="button">Load NASA POWER rainfall</button><p class="small">Sends coordinates and dates to NASA POWER for gridded daily precipitation estimates. Up to 100 days. Default location is Abuja.</p></div>
+<label for="observations">Paste observations · <span id="unit"></span></label><textarea id="observations" rows="6" placeholder="Label,value&#10;Area A,12&#10;Area B,19"></textarea><p class="small">One label and number per line. Use consistent dates, areas and units. For land cover enter mutually exclusive class shares.</p><button class="primary">Plot observations</button></form>
+<div><h2>Observed values</h2><p role="status" id="summary"></p><div id="bars"></div><button class="secondary" id="csv-save" hidden>Download CSV</button><h2>Source datasets</h2><div id="related" class="resource-list"></div></div></div></section></main>
+  <footer class="site-footer"><div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand"><strong>GeoKloud Consulting</strong><p>Research &amp; Intelligence Centre</p><a href="mailto:geokloudconsulting@gmail.com">geokloudconsulting@gmail.com</a></div>
+      <div><h3>Research</h3><a href="capabilities.html">Capabilities</a><a href="tools.html">Research tools</a><a href="map.html">Map studio</a><a href="approach.html">Methods &amp; sources</a></div>
+      <div><h3>GeoKloud</h3><a href="../">Consulting homepage</a><a href="../geospatial-calculator/">Geospatial calculator</a><a href="https://academy.geokloudconsulting.com/">Academy ↗</a><a href="enquiry.html">Project enquiries</a></div>
+    </div>
+    <div class="footer-bottom"><span>© 2027 GeoKloud Consulting</span><span>Geospatial intelligence · Research · Technology</span></div>
+  </div></footer>
+</body>
+</html>

@@ -7,10 +7,13 @@
   <meta name="description" content="Style local geospatial result layers and export an annotated map layout in your browser.">
   <link rel="canonical" href="https://geokloudconsulting.com/research/map.html">
   <link rel="icon" href="../logo.png">
-  <title>Map studio | GeoKloud Consulting</title>
+  <title>GeoKloud Map Studio | GeoKloud Consulting</title>
   <link rel="stylesheet" href="research.css">
   <script src="map-core.js" defer></script>
   <script src="map-studio.js" defer></script>
+<link rel="stylesheet" href="suite.css">
+  <script src="suite.js" defer></script>
+  <script src="suite-ui.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -30,9 +33,9 @@
     </div>
   </header>
   <main id="main">
-    <section class="page-intro"><div class="wrap"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="tools.html">Research tools</a><span aria-hidden="true">/</span><span aria-current="page">Map studio</span></nav><h1>Map studio</h1><p>Style your existing spatial results, add map elements and export a finished layout. All imported files stay in your browser.</p></div></section>
+    <section class="page-intro"><div class="wrap"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="tools.html">Research tools</a><span aria-hidden="true">/</span><span aria-current="page">GeoKloud Map Studio</span></nav><h1>GeoKloud Map Studio</h1><p>Style your existing spatial results, add map elements and export a finished layout. All imported files stay in your browser.</p><a class="secondary" href="enquiry.html?quote=map">Commission a map series →</a></div></section>
     <section class="section studio tool-page"><div class="wrap">
-      <nav class="map-switch" aria-label="Research tools"><a href="paper.html">Paper writer</a><a href="planner.html">Research planner</a><a href="doi.html">Reference verification</a><a href="imagery.html">Satellite imagery finder</a><a href="similarity.html">Text comparison</a><a href="map.html" aria-current="page">Map studio</a></nav>
+      <nav class="map-switch" aria-label="Research tools"><a href="paper.html">Paper writer</a><a href="planner.html">Research planner</a><a href="doi.html">Reference verification</a><a href="imagery.html">Satellite imagery finder</a><a href="similarity.html">Text comparison</a><a href="map.html" aria-current="page">GeoKloud Map Studio</a></nav>
       <div class="map-workbench">
         <aside class="map-controls" aria-label="Map editing controls">
           <h2>Data &amp; styling</h2>
@@ -51,7 +54,7 @@
           <p class="small">North-up layout and approximate local scale are added automatically. Review them before using the map in a report.</p>
         </aside>
         <div class="map-preview" id="map-preview">
-          <div class="map-toolbar"><div><h2>Layout preview</h2><p id="map-info" class="small">No map data loaded.</p></div><button type="button" id="map-export" class="primary" disabled>Download PNG →</button></div>
+          <div class="map-toolbar"><div><h2>Layout preview</h2><p id="map-info" class="small">No map data loaded.</p></div><label for="map-size">PNG size</label><select id="map-size"><option value="1">1800 × 1200</option><option value="2">3600 × 2400</option></select><button type="button" id="map-export" class="primary" disabled>Download PNG →</button></div>
           <div class="canvas-wrap"><canvas id="map-canvas" width="1800" height="1200" aria-label="Map layout preview"><p>Your browser does not support the map canvas.</p></canvas></div>
           <p id="map-status" role="status" class="status">Add a local layer, load the labelled synthetic sample, or open scene bounding boxes from the imagery finder.</p>
           <div class="map-note"><strong>Scope</strong><p>Local data preview in a centre-latitude equirectangular projection, not a GIS analysis engine or precision cartographic projection. No remote basemap, image tiles, Earth Engine processing or server storage. The PNG is a presentation image, not georeferenced output.</p><a href="imagery.html">Discover candidate satellite scenes →</a></div>
@@ -62,12 +65,10 @@
   <footer class="site-footer"><div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand"><strong>GeoKloud Consulting</strong><p>Research &amp; Intelligence Centre</p><a href="mailto:geokloudconsulting@gmail.com">geokloudconsulting@gmail.com</a></div>
-      <div><h3>Research</h3><a href="capabilities.html">Capabilities</a><a href="tools.html">Research tools</a><a href="map.html">Map studio</a><a href="approach.html">Methods &amp; sources</a></div>
+      <div><h3>Research</h3><a href="capabilities.html">Capabilities</a><a href="tools.html">Research tools</a><a href="map.html">GeoKloud Map Studio</a><a href="approach.html">Methods &amp; sources</a></div>
       <div><h3>GeoKloud</h3><a href="../">Consulting homepage</a><a href="../geospatial-calculator/">Geospatial calculator</a><a href="https://academy.geokloudconsulting.com/">Academy ↗</a><a href="enquiry.html">Project enquiries</a></div>
     </div>
     <div class="footer-bottom"><span>© 2027 GeoKloud Consulting</span><span>Geospatial intelligence · Research · Technology</span></div>
   </div></footer>
 </body>
 </html>
-
-

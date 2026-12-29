@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#071b35">
+  <meta name="description" content="Build vegetation and water index workflows for Earth Engine, Python or QGIS.">
+  <link rel="canonical" href="https://geokloudconsulting.com/research/scripts.html">
+  <link rel="icon" href="../logo.png">
+  <title>Geospatial Script Generator | GeoKloud Consulting</title>
+  <link rel="stylesheet" href="research.css">
+<script src="core.js" defer></script>
+<link rel="stylesheet" href="suite.css">
+  <script src="suite.js" defer></script>
+  <script src="suite-ui.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../" aria-label="GeoKloud Consulting home">
+        <img src="../logo.png" alt="" width="44" height="44">
+        <span><b>GeoKloud Consulting</b></span>
+      </a>
+      <nav aria-label="Research centre navigation">
+        <a href="./">Overview</a>
+        <a href="capabilities.html">Capabilities</a>
+        <a href="tools.html" aria-current="location">Research tools</a>
+        <a href="approach.html">Our approach</a>
+        <a href="enquiry.html" class="nav-cta">Discuss a project</a>
+      </nav>
+    </div>
+  </header>
+<main id="main"><section class="page-intro"><div class="wrap"><nav class="breadcrumbs"><a href="tools.html">Research tools</a></nav><h1>Geospatial Script Generator</h1><p>Build vegetation and water index workflows for Earth Engine, Python or QGIS.</p><a class="secondary" href="enquiry.html?quote=scripts">Request custom automation →</a></div></section><section class="section"><div class="wrap suite-grid"><form id="code-form"><label for="target">Run in</label><select id="target"><option value="gee">Earth Engine JavaScript</option><option value="python">Python · GDAL and NumPy</option><option value="qgis">QGIS Python editor</option></select><label for="metric">Sentinel-2 index</label><select id="metric"><option value="NDVI">NDVI · vegetation</option><option value="NDWI">NDWI · open water</option></select>
+<div id="gee-settings"><label for="box">West, south, east, north · decimal degrees</label><input id="box" value="7.25,8.8,7.65,9.2"><div class="form-grid"><div><label for="start">Start date</label><input type="date" id="start" value="2025-09-01"></div><div><label for="end">End date</label><input type="date" id="end" value="2025-09-30"></div></div><p>Earth Engine needs an authorised project. Dates are inclusive. Review cloud masking and valid coverage before starting an export.</p></div>
+<p>For desktop use, align and cloud-mask surface reflectance first. Use B8 and B4 for NDVI, B3 and B8 for NDWI. Name Python files B8.tif, B4.tif or B3.tif and QGIS layers B8, B4 or B3. NDWI alone does not establish flooding.</p>
+<button class="primary" type="button" id="code-save">Download script</button></form><div><h2>Script preview</h2><pre id="code" tabindex="0"></pre></div></div></section></main>
+  <footer class="site-footer"><div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand"><strong>GeoKloud Consulting</strong><p>Research &amp; Intelligence Centre</p><a href="mailto:geokloudconsulting@gmail.com">geokloudconsulting@gmail.com</a></div>
+      <div><h3>Research</h3><a href="capabilities.html">Capabilities</a><a href="tools.html">Research tools</a><a href="map.html">Map studio</a><a href="approach.html">Methods &amp; sources</a></div>
+      <div><h3>GeoKloud</h3><a href="../">Consulting homepage</a><a href="../geospatial-calculator/">Geospatial calculator</a><a href="https://academy.geokloudconsulting.com/">Academy ↗</a><a href="enquiry.html">Project enquiries</a></div>
+    </div>
+    <div class="footer-bottom"><span>© 2027 GeoKloud Consulting</span><span>Geospatial intelligence · Research · Technology</span></div>
+  </div></footer>
+</body>
+</html>

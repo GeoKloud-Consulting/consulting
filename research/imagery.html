@@ -7,10 +7,13 @@
   <meta name="description" content="Find, preview and access original Sentinel-2 and Landsat image assets.">
   <link rel="canonical" href="https://geokloudconsulting.com/research/imagery.html">
   <link rel="icon" href="../logo.png">
-  <title>Satellite imagery finder | GeoKloud Consulting</title>
+  <title>GeoKloud Data Hub | GeoKloud Consulting</title>
   <link rel="stylesheet" href="research.css">
   <script src="core.js" defer></script>
   <script src="research.js" defer></script>
+<link rel="stylesheet" href="suite.css">
+  <script src="suite.js" defer></script>
+  <script src="suite-ui.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -30,8 +33,8 @@
     </div>
   </header>
   <main id="main">
-    <section class="page-intro"><div class="wrap"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="tools.html">Research tools</a><span aria-hidden="true">/</span><span aria-current="page">Satellite imagery finder</span></nav><h1>Satellite imagery finder</h1><p>Find, preview and access original Sentinel-2 and Landsat image assets.</p></div></section>
-    <section class="section studio tool-page"><div class="wrap"><div class="studio-shell"><nav class="tool-tabs tool-links" aria-label="Research tools"><span class="workspace-nav-heading">Research workspace</span><a href="paper.html">Paper writer</a><a href="planner.html">Research planner</a><a href="doi.html">DOI metadata checker</a><a href="imagery.html" aria-current="page">Satellite imagery finder</a><a href="similarity.html">Text similarity</a><a href="map.html">Map studio</a></nav>
+    <section class="page-intro"><div class="wrap"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="tools.html">Research tools</a><span aria-hidden="true">/</span><span aria-current="page">GeoKloud Data Hub</span></nav><h1>GeoKloud Data Hub</h1><p>Find, preview and access original Sentinel-2 and Landsat image assets.</p><a class="secondary" href="enquiry.html?quote=imagery">Request prepared data →</a></div></section>
+    <section class="section studio tool-page"><div class="wrap"><div class="studio-shell"><nav class="tool-tabs tool-links" aria-label="Research tools"><span class="workspace-nav-heading">Research workspace</span><a href="paper.html">Paper writer</a><a href="planner.html">Research planner</a><a href="doi.html">DOI metadata checker</a><a href="imagery.html" aria-current="page">GeoKloud Data Hub</a><a href="similarity.html">Text similarity</a><a href="map.html">Map studio</a></nav>
           <section id="panel-imagery" class="tool-panel">
             <div class="tool-layout">
               <div>
@@ -54,7 +57,7 @@
             </div>
           </section>
         </div><p class="studio-disclosure">Need a completed or independently validated analysis? <a href="enquiry.html">Discuss your project</a>. These tools do not run a generative AI agent.</p></div></section>
-  </main>
+  <section class="section"><div class="wrap suite-grid"><div><h2>Environmental datasets</h2><label for="theme">Theme</label><select id="theme"><option value="all">All datasets</option><option value="rainfall">Rainfall</option><option value="flood">Flood extent</option><option value="vegetation">Vegetation</option><option value="land-cover">Land cover</option></select><p>Open the provider to select files or request access. Check coverage and licence before use.</p><a href="environment.html">Explore rainfall by location →</a></div><div class="resource-list" id="data-list"></div></div></section></main>
   <footer class="site-footer"><div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand"><strong>GeoKloud Consulting</strong><p>Research &amp; Intelligence Centre</p><a href="mailto:geokloudconsulting@gmail.com">geokloudconsulting@gmail.com</a></div>
@@ -65,5 +68,3 @@
   </div></footer>
 </body>
 </html>
-
-

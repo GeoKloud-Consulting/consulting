@@ -64,3 +64,14 @@ test("scene transfer is one-use, draws catalogue bounds and labels limitations",
   assert.ok(p.drawn.some(x=>String(x).includes("not satellite pixels")));
   assert.match(p.elements.get("map-info").textContent,/Catalogue bounding boxes/);
 });
+
+test('large map export redraws at 3600 by 2400 and restores preview dimensions',()=>{
+ const {elements}=mockMap(),canvas=elements.get('map-canvas');
+ elements.get('map-sample').handlers.click();
+ elements.get('map-size').value='2';
+ let size;
+ canvas.toBlob=()=>{size=[canvas.width,canvas.height];};
+ elements.get('map-export').handlers.click();
+ assert.deepEqual(size,[3600,2400]);
+ assert.deepEqual([canvas.width,canvas.height],[1800,1200]);
+});

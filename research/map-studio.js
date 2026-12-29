@@ -130,7 +130,13 @@
   for(const id of ["map-title","map-source","map-field","map-colour","map-background","map-opacity","map-stroke","map-raster-opacity","map-raster-legend","map-grid"])$(id).addEventListener("input",draw);
   $("map-export").addEventListener("click",()=>{
     if(!lastValid)return;
+    const factor=$("map-size")?.value==="2"?2:1;
+    if(factor===2){
+      canvas.width=W*2;canvas.height=H*2;ctx.scale(2,2);draw();
+      if(!lastValid){canvas.width=W;canvas.height=H;draw();return;}
+    }
     canvas.toBlob(blob=>{if(!blob){status("Unable to export the layout.",true);return;}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="geokloud-map.png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);},"image/png");
+    if(factor===2){canvas.width=W;canvas.height=H;draw();}
   });
   clearCanvas();
   try{
