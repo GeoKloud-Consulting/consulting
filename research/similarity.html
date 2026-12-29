@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#071b35">
+  <meta name="description" content="Compare supplied texts locally and review shared passages in context.">
+  <link rel="canonical" href="https://geokloudconsulting.com/research/similarity.html">
+  <link rel="icon" href="../logo.png">
+  <title>Text similarity | GeoKloud Consulting</title>
+  <link rel="stylesheet" href="research.css">
+  <script src="core.js" defer></script>
+  <script src="research.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../" aria-label="GeoKloud Consulting home">
+        <img src="../logo.png" alt="" width="44" height="44">
+        <span><b>GeoKloud</b><small>Consulting</small></span>
+      </a>
+      <nav aria-label="Research centre navigation">
+        <a href="./">Overview</a>
+        <a href="capabilities.html">Capabilities</a>
+        <a href="tools.html" aria-current="location">Research tools</a>
+        <a href="approach.html">Our approach</a>
+        <a href="enquiry.html" class="nav-cta">Discuss a project</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="page-intro"><div class="wrap"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="tools.html">Research tools</a><span aria-hidden="true">/</span><span aria-current="page">Text similarity</span></nav><h1>Text similarity</h1><p>Compare supplied texts locally and review shared passages in context.</p></div></section>
+    <section class="section studio tool-page"><div class="wrap"><div class="studio-shell"><nav class="tool-tabs tool-links" aria-label="Research tools"><a href="planner.html">Research planner</a><a href="doi.html">DOI metadata checker</a><a href="imagery.html">Satellite imagery finder</a><a href="similarity.html" aria-current="page">Text similarity</a></nav>
+          <section id="panel-similarity" class="tool-panel">
+            <div class="tool-layout">
+              <div>
+                <h2 class="tool-heading">Compare two texts</h2>
+                <p class="muted">Review exact sequences of eight consecutive words shared by a draft and a supplied reference. Text stays in this browser; no external corpus is searched.</p>
+                <form id="similarity-form">
+                  <label for="draft-text">Draft text</label><textarea id="draft-text" name="draft" rows="7" maxlength="30000" required placeholder="Paste the text you want to review"></textarea>
+                  <label for="source-text">Reference text</label><textarea id="source-text" name="source" rows="7" maxlength="30000" required placeholder="Paste the text to compare against"></textarea>
+                  <div class="actions small-actions"><button class="primary" type="submit">Compare texts</button><button class="secondary" id="similarity-clear" type="button">Clear texts</button></div>
+                </form>
+                <p class="small">This is a pairwise lexical comparison, not an AI detector, a paraphrase detector or a verdict of plagiarism.</p>
+              </div>
+              <div class="tool-output" aria-live="polite" aria-atomic="false">
+                <div id="similarity-empty" class="empty-state"><h4>Text overlap</h4><p>Paste two texts of at least eight words each. The result shows the share of words in each text that belong to a matched sequence, and example sequences for review.</p></div>
+                <div id="similarity-result" hidden><h4>Matching text coverage</h4><dl class="facts" id="similarity-facts"></dl><h5>Example matching sequences</h5><ul id="similarity-matches"></ul><p class="notice">Common language, correctly cited quotations and boilerplate can match. No match does not establish originality; review the context and attribution yourself.</p><button class="secondary" type="button" id="similarity-download">Download comparison</button></div>
+                <p class="status" id="similarity-status" role="status"></p>
+              </div>
+            </div>
+          </section>
+        </div><p class="studio-disclosure">The studio uses guided templates, local text comparison and public metadata APIs, not a live generative AI agent. Full spatial modelling, automated imagery processing and institutional reports require analyst-led execution and validation.</p></div></section>
+  </main>
+  <footer>
+    <div class="wrap footer-grid">
+      <div><strong>GeoKloud Consulting</strong><p>Geospatial intelligence, research and technology.</p></div>
+      <div><a href="../">Consulting home</a><a href="tools.html">Research tools</a><a href="https://academy.geokloudconsulting.com/">GeoKloud Academy</a></div>
+      <div><p>Research workflows informed by <a href="https://github.com/KalarisLabs/research-agent-skills" target="_blank" rel="noopener noreferrer">Research Agent Skills</a> and <a href="https://github.com/opengeos/geoai" target="_blank" rel="noopener noreferrer">GeoAI</a>. Metadata: Crossref, DataCite and Element 84. Text comparison uses a local exact-word method.</p><p class="small">© 2027 GeoKloud Consulting</p></div>
+    </div>
+  </footer>
+</body>
+</html>

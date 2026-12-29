@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#071b35">
+  <meta name="description" content="Discuss a research project with GeoKloud Consulting and prepare an email enquiry.">
+  <link rel="canonical" href="https://geokloudconsulting.com/research/enquiry.html">
+  <link rel="icon" href="../logo.png">
+  <title>Project enquiries | GeoKloud Consulting</title>
+  <link rel="stylesheet" href="research.css">
+  <script src="core.js" defer></script>
+  <script src="research.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../" aria-label="GeoKloud Consulting home">
+        <img src="../logo.png" alt="" width="44" height="44">
+        <span><b>GeoKloud</b><small>Consulting</small></span>
+      </a>
+      <nav aria-label="Research centre navigation">
+        <a href="./">Overview</a>
+        <a href="capabilities.html">Capabilities</a>
+        <a href="tools.html">Research tools</a>
+        <a href="approach.html">Our approach</a>
+        <a href="enquiry.html" aria-current="page" class="nav-cta">Discuss a project</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section id="enquiry" class="enquiry section">
+      <div class="wrap enquiry-grid">
+        <div><p class="section-kicker">Project enquiries</p><h1>Let's discuss your next research project.</h1><p>Tell us what you want to achieve. We will assess the scope, available data and appropriate deliverables before agreeing on a work plan.</p><p><a class="direct-email" href="mailto:geokloudconsulting@gmail.com">geokloudconsulting@gmail.com</a></p></div>
+        <form id="enquiry-form" class="enquiry-form">
+          <div class="form-grid"><div><label for="enquiry-name">Name</label><input name="name" id="enquiry-name" required maxlength="100" autocomplete="name"></div><div><label for="organisation">Organisation <span>(optional)</span></label><input name="organisation" id="organisation" maxlength="120" autocomplete="organization"></div></div>
+          <label for="contact">Email</label><input id="contact" name="email" type="email" maxlength="150" required autocomplete="email">
+          <label for="enquiry-service">Area of interest</label><select id="enquiry-service" name="service"><option>Geospatial intelligence</option><option>Scientific research</option><option>Research integrity</option><option>Proposal and policy intelligence</option><option>Other</option></select>
+          <label for="project">Project summary</label><textarea name="project" id="project" rows="5" maxlength="1600" required placeholder="Describe the problem, region, preferred outputs and timeline."></textarea>
+          <p class="small muted">Please don't include confidential documents or personal research data. Your information stays in your browser until you choose to open or send an email.</p>
+          <button type="submit" class="primary">Prepare email enquiry <span aria-hidden="true">→</span></button>
+          <div id="enquiry-draft" hidden><p class="notice" id="enquiry-preview"></p><div class="actions small-actions"><a id="enquiry-mail" class="secondary">Open email app ↗</a><button id="enquiry-copy" type="button" class="secondary">Copy enquiry</button></div></div>
+          <p id="enquiry-status" class="status" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap footer-grid">
+      <div><strong>GeoKloud Consulting</strong><p>Geospatial intelligence, research and technology.</p></div>
+      <div><a href="../">Consulting home</a><a href="tools.html">Research tools</a><a href="https://academy.geokloudconsulting.com/">GeoKloud Academy</a></div>
+      <div><p>Research workflows informed by <a href="https://github.com/KalarisLabs/research-agent-skills" target="_blank" rel="noopener noreferrer">Research Agent Skills</a> and <a href="https://github.com/opengeos/geoai" target="_blank" rel="noopener noreferrer">GeoAI</a>. Metadata: Crossref, DataCite and Element 84. Text comparison uses a local exact-word method.</p><p class="small">© 2027 GeoKloud Consulting</p></div>
+    </div>
+  </footer>
+</body>
+</html>

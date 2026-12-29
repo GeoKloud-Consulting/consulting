@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#071b35">
+  <meta name="description" content="Search for candidate Sentinel-2 and Landsat scenes using open catalogue metadata.">
+  <link rel="canonical" href="https://geokloudconsulting.com/research/imagery.html">
+  <link rel="icon" href="../logo.png">
+  <title>Satellite imagery finder | GeoKloud Consulting</title>
+  <link rel="stylesheet" href="research.css">
+  <script src="core.js" defer></script>
+  <script src="research.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../" aria-label="GeoKloud Consulting home">
+        <img src="../logo.png" alt="" width="44" height="44">
+        <span><b>GeoKloud</b><small>Consulting</small></span>
+      </a>
+      <nav aria-label="Research centre navigation">
+        <a href="./">Overview</a>
+        <a href="capabilities.html">Capabilities</a>
+        <a href="tools.html" aria-current="location">Research tools</a>
+        <a href="approach.html">Our approach</a>
+        <a href="enquiry.html" class="nav-cta">Discuss a project</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="page-intro"><div class="wrap"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="tools.html">Research tools</a><span aria-hidden="true">/</span><span aria-current="page">Satellite imagery finder</span></nav><h1>Satellite imagery finder</h1><p>Search for candidate Sentinel-2 and Landsat scenes using open catalogue metadata.</p></div></section>
+    <section class="section studio tool-page"><div class="wrap"><div class="studio-shell"><nav class="tool-tabs tool-links" aria-label="Research tools"><a href="planner.html">Research planner</a><a href="doi.html">DOI metadata checker</a><a href="imagery.html" aria-current="page">Satellite imagery finder</a><a href="similarity.html">Text similarity</a></nav>
+          <section id="panel-imagery" class="tool-panel">
+            <div class="tool-layout">
+              <div>
+                <h2 class="tool-heading">Discover satellite scenes</h2>
+                <p class="muted">Search an open STAC catalogue for candidate scenes by a WGS84 bounding box and dates. This is metadata discovery, not a cloud-free composite or image analysis.</p>
+                <form id="imagery-form">
+                  <label for="collection">Imagery collection</label><select id="collection" name="collection"><option value="sentinel-2-l2a">Sentinel-2 Level-2A</option><option value="landsat-c2-l2">Landsat Collection 2 Level-2</option></select>
+                  <label for="bbox">Bounding box (west, south, east, north)</label><input id="bbox" name="bbox" required maxlength="120" placeholder="7.25, 8.8, 7.65, 9.2" aria-describedby="bbox-help"><small id="bbox-help">Decimal degrees (longitude, latitude). Maximum span: 5° in each direction.</small>
+                  <div class="form-grid"><div><label for="start-date">Start date</label><input id="start-date" name="start" type="date" required></div><div><label for="end-date">End date</label><input id="end-date" name="end" type="date" required></div></div>
+                  <label for="cloud">Maximum scene cloud cover (%)</label><input id="cloud" name="cloud" type="number" min="0" max="100" value="30" required>
+                  <div class="actions small-actions"><button type="submit" id="imagery-submit" class="primary">Search imagery</button><button type="button" id="imagery-example" class="secondary">Load Abuja example</button></div>
+                </form>
+                <p class="small">Search coordinates and dates are sent to Element 84 Earth Search. No imagery is uploaded or stored by GeoKloud.</p>
+              </div>
+              <div class="tool-output" aria-live="polite" aria-atomic="false">
+                <div id="imagery-empty" class="empty-state"><h4>Candidate scenes</h4><p>Use a bounding box and time range of up to 366 days. We return at most ten matching scenes and their catalogue metadata.</p></div>
+                <div id="imagery-result" hidden><h4 id="imagery-title"></h4><p id="imagery-summary" class="small"></p><div class="scene-list" id="imagery-scenes"></div><div class="actions small-actions"><button id="imagery-download" type="button" class="secondary">Download scene list</button><a href="https://element84.com/earth-search/" target="_blank" rel="noopener noreferrer" class="secondary">Explore catalogue ↗</a></div></div>
+                <p class="status" id="imagery-status" role="status"></p>
+              </div>
+            </div>
+          </section>
+        </div><p class="studio-disclosure">The studio uses guided templates, local text comparison and public metadata APIs, not a live generative AI agent. Full spatial modelling, automated imagery processing and institutional reports require analyst-led execution and validation.</p></div></section>
+  </main>
+  <footer>
+    <div class="wrap footer-grid">
+      <div><strong>GeoKloud Consulting</strong><p>Geospatial intelligence, research and technology.</p></div>
+      <div><a href="../">Consulting home</a><a href="tools.html">Research tools</a><a href="https://academy.geokloudconsulting.com/">GeoKloud Academy</a></div>
+      <div><p>Research workflows informed by <a href="https://github.com/KalarisLabs/research-agent-skills" target="_blank" rel="noopener noreferrer">Research Agent Skills</a> and <a href="https://github.com/opengeos/geoai" target="_blank" rel="noopener noreferrer">GeoAI</a>. Metadata: Crossref, DataCite and Element 84. Text comparison uses a local exact-word method.</p><p class="small">© 2027 GeoKloud Consulting</p></div>
+    </div>
+  </footer>
+</body>
+</html>

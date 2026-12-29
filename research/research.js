@@ -1,22 +1,5 @@
 "use strict";
 const core=globalThis.GKResearch, $=id=>document.getElementById(id);
-const tabs=[...document.querySelectorAll("[data-tab]")];
-function chooseTab(name,focus=false) {
-  for(const tab of tabs){const selected=tab.dataset.tab===name;tab.setAttribute("aria-selected",String(selected));tab.tabIndex=selected?0:-1;$("panel-"+tab.dataset.tab).hidden=!selected;if(selected&&focus)tab.focus();}
-}
-tabs.forEach((tab,i)=>{
-  tab.addEventListener("click",()=>chooseTab(tab.dataset.tab));
-  tab.addEventListener("keydown",e=>{
-    let n;
-    if(["ArrowRight","ArrowDown"].includes(e.key))n=(i+1)%tabs.length;
-    if(["ArrowLeft","ArrowUp"].includes(e.key))n=(i+tabs.length-1)%tabs.length;
-    if(e.key==="Home")n=0;if(e.key==="End")n=tabs.length-1;
-    if(n!==undefined){e.preventDefault();chooseTab(tabs[n].dataset.tab,true);}
-  });
-});
-document.querySelectorAll("[data-plan],[data-tool]").forEach(a=>a.addEventListener("click",()=>{
-  if(a.dataset.plan){$("research-focus").value=a.dataset.plan;chooseTab("planner");}else chooseTab(a.dataset.tool);
-}));
 const values=form=>Object.fromEntries(new FormData(form));
 function status(id,message="",error=false){const el=$(id+"-status");el.textContent=message;el.classList.toggle("error",error);}
 function show(id,on){$(id+"-empty").hidden=on;$(id+"-result").hidden=!on;}
@@ -27,7 +10,11 @@ function save(filename,content,mime="text/plain"){
   const url=URL.createObjectURL(new Blob([content],{type:mime+";charset=utf-8"}));
   const a=document.createElement("a");a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-let plan,doi,imagery,similarity,draft;
+const HANDOFF_KEY="gkResearch.enquiry.v1";
+if($('planner-form')){
+let plan;
+const focus=new URLSearchParams(location.search).get("focus");
+if(focus && Array.from($("research-focus").options).some(option=>option.value===focus)) $("research-focus").value=focus;
 function planText(p){return [p.title,p.summary,"Candidate evidence and data",...p.sources.map(s=>"- "+s),"Proposed workflow",...p.steps.map((s,i)=>(i+1)+". "+s),"Quality and verification gates",...p.checks.map(s=>"- "+s),"Preliminary guided template, not validated research."].join("\n");}
 $("planner-form").addEventListener("submit",e=>{
   e.preventDefault();try{
@@ -37,7 +24,21 @@ $("planner-form").addEventListener("submit",e=>{
   }catch(err){plan=null;show("plan",false);status("plan",err.message,true);}
 });
 $("plan-download").addEventListener("click",()=>{if(plan)save("geokloud-research-brief.txt",planText(plan));});
-$("plan-enquiry").addEventListener("click",()=>{if(!plan)return;$("project").value=(plan.title+"\n"+plan.summary+"\nPlease discuss the proposed research workflow and validation.").slice(0,1600);resetEnquiry();$("enquiry").scrollIntoView();$("project").focus({preventScroll:true});});
+$("plan-enquiry").addEventListener("click",()=>{
+  if(!plan)return;
+  const project=(plan.title+"\n"+plan.summary+"\nPlease discuss the proposed research workflow and validation.").slice(0,1600);
+  try {
+    sessionStorage.setItem(HANDOFF_KEY,JSON.stringify({project,expires:Date.now()+300000}));
+    location.assign("enquiry.html");
+  }catch{
+    status("plan","This browser blocked the private transfer. Download or copy the brief, then open Discuss a project.",true);
+  }
+});
+
+}
+
+if($('doi-form')){
+let doi;
 $("doi-form").addEventListener("submit",async e=>{
   e.preventDefault();const input=values(e.currentTarget);$("doi-submit").disabled=true;doi=null;show("doi",false);status("doi","Checking public registries…");
   try{
@@ -53,6 +54,11 @@ $("doi-form").addEventListener("submit",async e=>{
   }catch(err){status("doi",err.message,true);}finally{$("doi-submit").disabled=false;}
 });
 $("doi-download").addEventListener("click",()=>{if(doi)save("geokloud-doi-metadata.json",JSON.stringify(doi,null,2),"application/json");});
+
+}
+
+if($('imagery-form')){
+let imagery;
 $("imagery-example").addEventListener("click",()=>{$("collection").value="sentinel-2-l2a";$("bbox").value="7.25, 8.8, 7.65, 9.2";$("start-date").value="2025-01-01";$("end-date").value="2025-02-28";$("cloud").value="30";});
 $("imagery-form").addEventListener("submit",async e=>{
   e.preventDefault();const input=values(e.currentTarget);$("imagery-submit").disabled=true;imagery=null;show("imagery",false);status("imagery","Searching Earth Search…");
@@ -67,6 +73,11 @@ $("imagery-form").addEventListener("submit",async e=>{
   }catch(err){status("imagery",err.message==="Failed to fetch"?"Could not reach the catalogue; try again later.":err.message,true);}finally{$("imagery-submit").disabled=false;}
 });
 $("imagery-download").addEventListener("click",()=>{if(imagery?.scenes.length)save("geokloud-scene-list.json",JSON.stringify(imagery,null,2),"application/json");});
+
+}
+
+if($('similarity-form')){
+let similarity;
 $("similarity-form").addEventListener("submit",e=>{
   e.preventDefault();const input=values(e.currentTarget);
   try{
@@ -80,6 +91,23 @@ function clearSimilarity(){similarity=null;show("similarity",false);$("similarit
 $("similarity-form").addEventListener("input",clearSimilarity);
 $("similarity-clear").addEventListener("click",()=>{$("similarity-form").reset();clearSimilarity();$("draft-text").focus();});
 $("similarity-download").addEventListener("click",()=>{if(similarity)save("geokloud-text-comparison.json",JSON.stringify({...similarity,limitation:"Only the two supplied texts were checked; overlap is not evidence of plagiarism."},null,2),"application/json");});
+
+}
+
+if($('enquiry-form')){
+let draft;
+// One-use, same-tab transfer. No project contents travel in the URL or to a server.
+try {
+  const raw=sessionStorage.getItem(HANDOFF_KEY);
+  if(raw){
+    sessionStorage.removeItem(HANDOFF_KEY);
+    const transfer=JSON.parse(raw);
+    if(transfer && typeof transfer.project==="string" && typeof transfer.expires==="number" && Date.now()<=transfer.expires && transfer.expires<=Date.now()+300000){
+      $("project").value=transfer.project.slice(0,1600);
+      status("enquiry","Research brief added. Review it before preparing an email.");
+    }
+  }
+}catch{ /* The visitor can fill the form normally if storage is unavailable. */ }
 function resetEnquiry(){draft=null;$("enquiry-draft").hidden=true;$("enquiry-mail").removeAttribute("href");$("enquiry-preview").textContent="";status("enquiry","");}
 $("enquiry-form").addEventListener("input",resetEnquiry);
 $("enquiry-form").addEventListener("submit",e=>{
@@ -89,3 +117,5 @@ $("enquiry-form").addEventListener("submit",e=>{
   $("enquiry-preview").textContent=draft;$("enquiry-mail").href="mailto:geokloudconsulting@gmail.com?subject="+encodeURIComponent("Research project enquiry")+"&body="+encodeURIComponent(draft);$("enquiry-draft").hidden=false;status("enquiry","Draft ready. Nothing has been sent.");
 });
 $("enquiry-copy").addEventListener("click",async()=>{if(!draft)return;try{await navigator.clipboard.writeText(draft);status("enquiry","Draft copied.");}catch{status("enquiry","Clipboard unavailable. Select and copy the displayed draft.",true);}});
+
+}

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#071b35">
+  <meta name="description" content="Compare reference details with public scholarly metadata before citing.">
+  <link rel="canonical" href="https://geokloudconsulting.com/research/doi.html">
+  <link rel="icon" href="../logo.png">
+  <title>DOI metadata checker | GeoKloud Consulting</title>
+  <link rel="stylesheet" href="research.css">
+  <script src="core.js" defer></script>
+  <script src="research.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../" aria-label="GeoKloud Consulting home">
+        <img src="../logo.png" alt="" width="44" height="44">
+        <span><b>GeoKloud</b><small>Consulting</small></span>
+      </a>
+      <nav aria-label="Research centre navigation">
+        <a href="./">Overview</a>
+        <a href="capabilities.html">Capabilities</a>
+        <a href="tools.html" aria-current="location">Research tools</a>
+        <a href="approach.html">Our approach</a>
+        <a href="enquiry.html" class="nav-cta">Discuss a project</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="page-intro"><div class="wrap"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="tools.html">Research tools</a><span aria-hidden="true">/</span><span aria-current="page">DOI metadata checker</span></nav><h1>DOI metadata checker</h1><p>Compare reference details with public scholarly metadata before citing.</p></div></section>
+    <section class="section studio tool-page"><div class="wrap"><div class="studio-shell"><nav class="tool-tabs tool-links" aria-label="Research tools"><a href="planner.html">Research planner</a><a href="doi.html" aria-current="page">DOI metadata checker</a><a href="imagery.html">Satellite imagery finder</a><a href="similarity.html">Text similarity</a></nav>
+          <section id="panel-doi" class="tool-panel">
+            <div class="tool-layout">
+              <div>
+                <h2 class="tool-heading">Check a reference</h2>
+                <p class="muted">Retrieve the DOI's public metadata from Crossref or DataCite. Compare it with the details you intend to cite.</p>
+                <form id="doi-form">
+                  <label for="doi">DOI or DOI URL</label><input id="doi" name="doi" required maxlength="300" placeholder="10.1038/nature14539" autocomplete="off" spellcheck="false">
+                  <label for="expected-title">Expected title <span>(optional)</span></label><input id="expected-title" name="title" maxlength="400" placeholder="Title in your reference list">
+                  <div class="form-grid"><div><label for="expected-author">First author's family name <span>(optional)</span></label><input id="expected-author" name="author" maxlength="100"></div><div><label for="expected-year">Expected year <span>(optional)</span></label><input id="expected-year" name="year" type="number" min="1000" max="2100" step="1"></div></div>
+                  <button class="primary" type="submit" id="doi-submit">Look up DOI <span aria-hidden="true">→</span></button>
+                </form>
+                <p class="small">Only the DOI is sent to the public scholarly APIs. Optional comparison fields remain in your browser.</p>
+              </div>
+              <div class="tool-output" aria-live="polite" aria-atomic="false">
+                <div id="doi-empty" class="empty-state"><h4>Reference metadata</h4><p>Look up a DOI to see the deposited title, authors, publication year and registry. Metadata retrieval cannot establish whether a paper supports a claim or is free of retraction concerns.</p></div>
+                <div id="doi-result" hidden>
+                  <p class="result-label" id="doi-outcome"></p><h4 id="doi-title"></h4><dl id="doi-facts" class="facts"></dl>
+                  <ul id="doi-comparisons" class="checks"></ul><p id="doi-notice" class="notice" hidden></p>
+                  <div class="actions small-actions"><a class="secondary" id="doi-resolve" target="_blank" rel="noopener noreferrer">Open source ↗</a><button id="doi-download" class="secondary" type="button">Download metadata</button></div>
+                </div>
+                <p class="status" id="doi-status" role="status"></p>
+              </div>
+            </div>
+          </section>
+        </div><p class="studio-disclosure">The studio uses guided templates, local text comparison and public metadata APIs, not a live generative AI agent. Full spatial modelling, automated imagery processing and institutional reports require analyst-led execution and validation.</p></div></section>
+  </main>
+  <footer>
+    <div class="wrap footer-grid">
+      <div><strong>GeoKloud Consulting</strong><p>Geospatial intelligence, research and technology.</p></div>
+      <div><a href="../">Consulting home</a><a href="tools.html">Research tools</a><a href="https://academy.geokloudconsulting.com/">GeoKloud Academy</a></div>
+      <div><p>Research workflows informed by <a href="https://github.com/KalarisLabs/research-agent-skills" target="_blank" rel="noopener noreferrer">Research Agent Skills</a> and <a href="https://github.com/opengeos/geoai" target="_blank" rel="noopener noreferrer">GeoAI</a>. Metadata: Crossref, DataCite and Element 84. Text comparison uses a local exact-word method.</p><p class="small">© 2027 GeoKloud Consulting</p></div>
+    </div>
+  </footer>
+</body>
+</html>

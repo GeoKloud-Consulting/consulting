@@ -34,9 +34,100 @@ test("text overlap is directional, normalised, bounded and does not double count
   assert.equal(api.compareText(a,"red orange yellow green blue indigo violet black white brown").draftCoverage,0);
   assert.throws(()=>api.compareText("short",a));assert.throws(()=>api.compareText("x".repeat(30001),a));
 });
-test("all literal controller IDs exist and scripts defer",()=>{
-  const html=fs.readFileSync("research/index.html","utf8"),js=fs.readFileSync("research/research.js","utf8");
-  for(const m of js.matchAll(/\$\("([^"]+)"\)/g))assert.ok(html.includes('id="'+m[1]+'"'),m[1]);
-  for(const name of ["planner","doi","imagery","similarity"])assert.ok(html.includes('id="panel-'+name+'"'));
-  assert.match(html,/src="core.js" defer/);assert.match(html,/src="research.js" defer/);
+
+const path=require("node:path"),vm=require("node:vm");
+const root=path.resolve(__dirname,"../research");
+const pageNames=["index","capabilities","tools","planner","doi","imagery","similarity","approach","enquiry"];
+const pages=Object.fromEntries(pageNames.map(name=>[name,fs.readFileSync(path.join(root,name+".html"),"utf8")]));
+const js=fs.readFileSync(path.join(root,"research.js"),"utf8");
+const ids=html=>Array.from(html.matchAll(/\bid="([^"]+)"/g),m=>m[1]);
+
+test("research centre has separate navigable pages, unique titles and current-location navigation",()=>{
+  const titles=new Set();
+  for(const [name,html] of Object.entries(pages)){
+    assert.equal((html.match(/<h1\b/g)||[]).length,1,name);
+    const title=html.match(/<title>([^<]+)<\/title>/)[1];
+    assert.ok(!titles.has(title));titles.add(title);
+    assert.match(html,/<nav aria-label="Research centre navigation">/);
+    assert.match(html,/aria-current="(?:page|location)"/);
+    const found=ids(html); assert.equal(new Set(found).size,found.length,name+" duplicate IDs");
+    for(const m of html.matchAll(/\bhref="([^"]+)"/g)){
+      const href=m[1];
+      if(href==="./"||href==="../"||href.startsWith("../")||href.startsWith("https://")||href.startsWith("mailto:")) continue;
+      if(href.startsWith("#")){assert.ok(found.includes(href.slice(1)),name+" missing anchor "+href);continue;}
+      const dest=href.split(/[?#]/)[0];
+      assert.ok(fs.existsSync(path.join(root,dest)), name+" broken link "+href);
+    }
+    for(const m of html.matchAll(/\bfor="([^"]+)"/g))assert.ok(found.includes(m[1]),name+" broken label "+m[1]);
+  }
+  for(const name of ["index","capabilities","tools","approach"])assert.doesNotMatch(pages[name],/<form\b/);
+  for(const name of ["planner","doi","imagery","similarity","enquiry"]){
+    const html=pages[name];assert.equal((html.match(/<form\b/g)||[]).length,1,name);
+    assert.match(html,/src="core.js" defer/);assert.match(html,/src="research.js" defer/);
+    assert.ok(ids(html).includes(name+"-form"));
+    if(name!=="enquiry"){assert.match(html,new RegExp('id="panel-'+name+'"'));assert.match(html,new RegExp('href="'+name+'\\.html" aria-current="page"'));}
+  }
+});
+function simulatePage(name,{search="",storage=new Map(),blocked=false}={}){
+  const html=pages[name],elements=new Map(),navigation=[];
+  function el(id){
+    const e={id,textContent:"",hidden:false,value:"",disabled:false,listeners:{},
+      classList:{toggle(){}},addEventListener(type,handler){this.listeners[type]=handler;},
+      replaceChildren(...children){this.children=children;},append(){},remove(){},click(){},
+      removeAttribute(key){delete this[key];},focus(){},reset(){},options:[]};
+    return e;
+  }
+  for(const id of ids(html))elements.set(id,el(id));
+  if(elements.has("research-focus")){
+    elements.get("research-focus").options=["land-cover","flood","buildings","vegetation","literature","proposal"].map(value=>({value}));
+    elements.get("research-focus").value="land-cover";
+  }
+  const context={
+    GKResearch:api,document:{getElementById(id){return elements.get(id)||null;},createElement:el,body:{append(){}}},
+    URLSearchParams,location:{search,assign(url){navigation.push(url);}},
+    sessionStorage:{
+      setItem(k,v){if(blocked)throw Error("Blocked");storage.set(k,v);},getItem(k){if(blocked)throw Error("Blocked");return storage.get(k)||null;},
+      removeItem(k){if(blocked)throw Error("Blocked");storage.delete(k);}
+    },
+    FormData:class{constructor(form){return Object.entries(form.fields||{});}},Date,console
+  };
+  vm.runInNewContext(js,context,{filename:"research.js"});
+  return {elements,storage,navigation};
+}
+test("page-scoped controller initialises every dedicated tool without missing DOM IDs",()=>{
+  for(const name of ["planner","doi","imagery","similarity","enquiry"]){
+    const {elements}=simulatePage(name);
+    assert.equal(typeof elements.get(name+"-form").listeners.submit,"function");
+  }
+});
+test("planner focus only accepts known options and enquiry handoff stays private and one-use",()=>{
+  const p=simulatePage("planner",{search:"?focus=literature"});
+  assert.equal(p.elements.get("research-focus").value,"literature");
+  assert.equal(simulatePage("planner",{search:"?focus=invalid"}).elements.get("research-focus").value,"land-cover");
+  const form=p.elements.get("planner-form");
+  form.fields={focus:"literature",question:"Review research",area:"Nigeria",period:"2020–2025",deliverable:"Report"};
+  form.listeners.submit({preventDefault(){},currentTarget:form});
+  p.elements.get("plan-enquiry").listeners.click();
+  assert.deepEqual(p.navigation,["enquiry.html"]);
+  assert.equal(p.storage.size,1);
+  const enquiry=simulatePage("enquiry",{storage:p.storage});
+  assert.match(enquiry.elements.get("project").value,/Review research/);
+  assert.equal(p.storage.size,0);
+  assert.equal(simulatePage("enquiry",{storage:p.storage}).elements.get("project").value,"");
+});
+test("blocked storage keeps the generated brief and provides a useful fallback",()=>{
+  const p=simulatePage("planner",{blocked:true});
+  const form=p.elements.get("planner-form");
+  form.fields={focus:"land-cover",question:"Study",area:"Nigeria",period:"2025",deliverable:"Report"};
+  form.listeners.submit({preventDefault(){},currentTarget:form});
+  p.elements.get("plan-enquiry").listeners.click();
+  assert.equal(p.navigation.length,0);
+  assert.match(p.elements.get("plan-status").textContent,/Download or copy/);
+  assert.equal(p.elements.get("plan-result").hidden,false);
+});
+test("expired handoff is removed without populating the enquiry",()=>{
+  const storage=new Map([["gkResearch.enquiry.v1",JSON.stringify({project:"stale project",expires:Date.now()-1})]]);
+  const p=simulatePage("enquiry",{storage});
+  assert.equal(p.elements.get("project").value,"");
+  assert.equal(storage.size,0);
 });
