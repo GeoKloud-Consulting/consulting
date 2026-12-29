@@ -31,7 +31,7 @@
   async function getJson(url, fetchImpl) {
     const controller=new AbortController(); const timer=setTimeout(()=>controller.abort(),12000);
     try {
-      const r=await fetchImpl(url,{signal:controller.signal,credentials:"omit",redirect:"error",headers:{Accept:"application/json"}});
+      const r=await fetchImpl(url,{signal:controller.signal,credentials:"omit",referrerPolicy:"no-referrer",redirect:"error",headers:{Accept:"application/json"}});
       if(r.status===404)return null;
       if(!r.ok)throw Error("Catalogue request failed.");
       return await r.json();
@@ -44,7 +44,9 @@
       ["Crossref","https://api.crossref.org/works/"+path,j=>{
         const m=j.message;
         if(!m || String(m.DOI||"").toLowerCase()!==doi)throw Error("Unexpected record.");
-        return {title:m.title?.[0],authors:(m.author||[]).map(a=>({name:[a.given,a.family].filter(Boolean).join(" ")||a.name,family:a.family})),year:m.published?.["date-parts"]?.[0]?.[0]||m.issued?.["date-parts"]?.[0]?.[0],publication:m["container-title"]?.[0],updates:Boolean(m["updated-by"]?.length||m["update-to"]?.length)};
+        return {title:m.title?.[0],authors:(m.author||[]).map(a=>({name:[a.given,a.family].filter(Boolean).join(" ")||a.name,family:a.family})),year:m.published?.["date-parts"]?.[0]?.[0]||m.issued?.["date-parts"]?.[0]?.[0],publication:m["container-title"]?.[0],volume:m.volume,issue:m.issue,pages:m.page,
+          notices:(m["updated-by"]||[]).map(u=>({type:u.type||u.label||"update",doi:u.DOI||u.doi})),
+          noticeFor:(m["update-to"]||[]).map(u=>({type:u.type||u.label||"update",doi:u.DOI||u.doi})),updates:Boolean(m["updated-by"]?.length||m["update-to"]?.length)};
       }],
       ["DataCite","https://api.datacite.org/dois/"+path,j=>{
         const m=j.data?.attributes;

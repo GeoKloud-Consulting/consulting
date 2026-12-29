@@ -30,17 +30,6 @@ if($('data-list')){
  const update=()=>showData($('data-list'),$('theme').value);
  $('theme').onchange=update;update();
 }
-if($('audit-form')){
- $('audit-form').onsubmit=e=>{
-   e.preventDefault();$('report-save').hidden=true;
-   try{
-     $('report').textContent=S.checkCitations($('body').value,$('refs').value);
-     $('report-save').hidden=false;
-   }catch(error){$('report').textContent=error.message;}
- };
- $('report-save').onclick=()=>save('citation-check.txt',$('report').textContent);
- $('audit-form').oninput=()=>{$('report-save').hidden=true;$('report').textContent='';};
-}
 if($('code-form')){
  const W=GKWorkflows,metric=$('metric');
  for(const b of W.bands)for(const id of ['first-band','second-band'])$(id).add(new Option(b,b));

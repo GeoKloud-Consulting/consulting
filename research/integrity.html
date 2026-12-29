@@ -4,15 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#071b35">
-  <meta name="description" content="Check citation numbering, compare text and look up DOI records.">
+  <meta name="description" content="Review Word or PDF manuscripts, check citations and verify DOI records.">
   <link rel="canonical" href="https://geokloudconsulting.com/research/integrity.html">
   <link rel="icon" href="../logo.png">
   <title>Research Integrity Centre | GeoKloud Consulting</title>
   <link rel="stylesheet" href="research.css">
 <script src="core.js" defer></script>
 <link rel="stylesheet" href="suite.css">
-  <script src="suite.js" defer></script>
-  <script src="suite-ui.js" defer></script>
+  <link rel="stylesheet" href="integrity.css">
+  <script src="integrity.js" defer></script>
+  <script src="manuscript.js" defer></script>
+  <script src="integrity-ui.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -31,10 +33,71 @@
       </nav>
     </div>
   </header>
-<main id="main"><section class="page-intro"><div class="wrap"><nav class="breadcrumbs"><a href="tools.html">Research tools</a></nav><h1>Research Integrity Centre</h1><p>Check citation numbering, compare text and look up DOI records.</p><a class="secondary" href="enquiry.html?quote=integrity">Request a reference audit →</a></div></section><section class="section"><div class="wrap suite-grid"><form id="audit-form"><h2>Numbered citations</h2><p>Use [1] or [R1] for individual citations. The check treats both as the same ID. Author–date citations, ranges and grouped citations are outside its scope.</p>
-<label for="body">Manuscript</label><textarea required id="body" maxlength="150000" rows="7" placeholder="Rainfall varied across the study area [1]."></textarea>
-<label for="refs">References · one per line</label><textarea required id="refs" rows="5" maxlength="80000" placeholder="[1] Author, year, title"></textarea><button class="primary">Check citations</button></form>
-<div><h2>Review</h2><p id="report" role="status">Text stays in your browser. Numbering checks cannot establish whether a source supports a claim.</p><button hidden id="report-save" class="secondary">Download report</button><div class="resource-list"><div><strong>Bibliographic details</strong><a href="doi.html">Check a DOI and compare the title, author and year →</a></div><div><strong>Textual similarity</strong><a href="similarity.html">Compare two texts for exact eight-word matches →</a></div></div></div></div></section></main>
+<main id="main">
+ <section class="page-intro"><div class="wrap">
+  <nav class="breadcrumbs"><a href="tools.html">Research tools</a></nav>
+  <h1>Research Integrity Centre</h1>
+  <p>Match citations to references, check publication records and prepare a revised bibliography.</p>
+ </div></section>
+ <section class="section integrity"><div class="wrap suite-grid">
+  <form id="review-form">
+   <h2>Review your manuscript</h2>
+   <div class="import-panel">
+    <label for="manuscript">Word document or PDF</label>
+    <p class="small">DOCX or searchable PDF · 20 MB maximum · no scanned pages</p>
+    <input type="file" id="manuscript" accept=".docx,.pdf">
+    <p class="small" id="import-note" role="status">Your document stays in this browser. File readers load from jsDelivr.</p>
+   </div>
+   <label for="style-choice">Citation style</label>
+   <select id="style-choice">
+    <option value="auto">Auto-detect citation pattern</option>
+    <option value="apa">APA · author and year</option>
+    <option value="harvard">Harvard · author and year</option>
+    <option value="ieee">IEEE · square brackets</option>
+    <option value="vancouver">Vancouver · numbers in brackets or parentheses</option>
+   </select>
+   <p class="small">Auto uses APA for author–year citations and IEEE for square brackets. Select the intended style for reference suggestions.</p>
+   <details id="text-panel" open>
+    <summary>Paste or edit extracted text</summary>
+    <label for="body">Manuscript without bibliography</label>
+    <textarea id="body" rows="6" maxlength="600000" placeholder="Paste your manuscript here. Use a References heading before the bibliography to split it automatically."></textarea>
+    <label for="refs">References · one entry per line</label>
+    <textarea id="refs" rows="5" maxlength="300000" placeholder="Include the DOI where available."></textarea>
+   </details>
+   <label class="online-option" for="online"><input type="checkbox" id="online"> Check DOIs and linked retraction notices online</label>
+   <p class="small">Optional. Sends extracted DOIs to Crossref and, if needed, DataCite. Other manuscript text stays local.</p>
+   <div class="actions">
+    <button class="primary" id="review">Review manuscript</button>
+    <button type="button" class="secondary" id="stop" hidden>Stop checks</button>
+    <button type="reset" class="secondary">Clear</button>
+   </div>
+   <p id="progress" role="status"></p>
+  </form>
+  <div class="review-side">
+   <h2 tabindex="-1" id="review-title">Review results</h2>
+   <div id="waiting"><p>Upload a manuscript or paste text to check for</p>
+    <ul><li>Missing and uncited references</li><li>Repeated numbers, author–year keys and DOIs</li><li>Publication details that differ from registry records</li><li>Linked updates and retraction notices where available</li></ul>
+   </div>
+   <div id="findings" hidden>
+    <div class="counts" id="counts"></div>
+    <p id="coverage"></p><p id="unmatched"></p>
+    <div class="actions">
+     <button id="report-save" type="button" class="primary">Download report</button>
+     <button id="refs-save" type="button" class="secondary">Download references</button>
+    </div>
+    <p class="small">Both downloads are text files. Tick individual suggestions to include them in the reference list. Check the DOI, style and punctuation before submission.</p>
+    <h3>Reference review</h3>
+    <div id="entries"></div>
+   </div>
+   <p class="small" id="limitations"></p>
+   <div class="resource-list">
+    <div><a href="doi.html">Check a single DOI →</a></div>
+    <div><a href="similarity.html">Compare two texts for matching passages →</a></div>
+    <div><a href="enquiry.html?quote=integrity">Request a reference audit →</a></div>
+   </div>
+  </div>
+ </div></section>
+</main>
   <footer class="site-footer"><div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand"><strong>GeoKloud Consulting</strong><p>Research &amp; Intelligence Centre</p><a href="mailto:geokloudconsulting@gmail.com">geokloudconsulting@gmail.com</a></div>
