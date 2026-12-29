@@ -148,3 +148,14 @@ test("catalogue bounding boxes are retained only when valid and can be transferr
   const transferred=JSON.parse(page.storage.get("gkResearch.map.v1"));
   assert.equal(transferred.scenes.length,1);assert.equal(transferred.scenes[0].id,"valid");
 });
+
+
+test("all pages keep one main header without a redundant utility strip",()=>{
+  for(const [name,html] of Object.entries(pages)){
+    assert.doesNotMatch(html,/class="utility-bar"/,name);
+    assert.equal((html.match(/<header class="site-header">/g)||[]).length,1,name);
+    assert.match(html,/<b>GeoKloud Consulting<\/b>/, name);
+    assert.doesNotMatch(html,/<small>Research &amp; Intelligence<\/small>/,name);
+    assert.match(html,/<footer class="site-footer">[\s\S]*?href="\.\.\/geospatial-calculator\/"[\s\S]*?href="https:\/\/academy\.geokloudconsulting\.com\//,name);
+  }
+});
