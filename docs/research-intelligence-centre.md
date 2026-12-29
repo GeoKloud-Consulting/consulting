@@ -24,7 +24,7 @@ From the repository root, run `node --test tests/research-tools.test.cjs tests/m
 - Overview: scroll up and down through the slide sections, test side indicators and links, review text legibility, mobile layout and reduced-motion mode.
 - Planner: test each research focus; inspect and download the guided methodology, then prepare an enquiry.
 - DOI: try `10.1038/nature14539` and a deliberately incorrect DOI; verify source metadata against the publisher record.
-- Imagery: load the Abuja example, search, and confirm catalogue record links.
+- Imagery: load the Abuja example, search, and confirm the actual provider asset links; try the available preview, download a public HTTPS asset, and export the scene asset manifest. AWS/S3 assets may incur charges and are not automatically downloaded.
 - Similarity: compare identical and unrelated text; confirm asymmetric coverage and that clearing removes displayed results.
 - Map studio: load the explicitly labelled synthetic sample, edit title/source/style/legend, export PNG, clear it, then try a small WGS84 GeoJSON layer. If a local EPSG:4326 PNG/JPEG is available, add it with known north-up bounds and verify alignment. From imagery search, transfer returned catalogue bounding boxes (not pixel imagery).
 - Enquiry: prepare a draft; confirm nothing is sent until the visitor sends it through their own email application.
@@ -44,7 +44,7 @@ The preview does not run or import any of the reviewed repositories. Its public 
 
 The map editor supports GeoJSON (WGS84, up to 4 MB, 500 features and 30,000 coordinate positions) and optional north-up local PNG/JPEG results with manually supplied EPSG:4326 bounds (15 MB, 20 megapixels). Point, line and polygon geometries are supported. Users can customise title, source, colour, category legend, opacity, stroke, background and coordinate grid, then download a 1800 × 1200 PNG layout. Raster legend entries are supplied by the user. The map uses a centre-latitude equirectangular preview with an **approximate** scale bar; not a precision cartographic projection, interactive basemap, georeferenced output or a raster analysis engine. Dateline-crossing and polar extents are rejected. The illustrative sample is synthetic and labelled.
 
-Earth Search scene bounding boxes are taken from actual STAC metadata; some catalogue scenes do not provide a usable bbox, in which case they cannot be transferred. These rectangles are not actual pixel results or exact scene footprint geometry. No additional billing, database, object storage, GPU, model call, remote basemap or map tile server is required.
+Earth Search scene bounding boxes are taken from actual STAC metadata; some catalogue scenes do not provide a usable bbox, in which case they cannot be transferred. These rectangles are not actual pixel results or exact scene footprint geometry. The imagery workspace separately preserves returned STAC file URLs, exposes available provider previews, public HTTPS imagery and individual spectral-band links, and exports a JSON asset manifest. It does not synthesize raster results, proxy downloads, crop imagery or access requester-pays buckets automatically. Depending on provider headers, a file link may open in a new tab; use Save link as if necessary. Live file availability and browser access need a smoke test; the automated catalogue tests use mocked responses. No additional billing, database, object storage, GPU, model call, remote basemap or map tile server is required.
 
 ## Future Earth Engine integration (deferred)
 
@@ -60,6 +60,7 @@ Earth Search scene bounding boxes are taken from actual STAC metadata; some cata
 6. Benchmark the system on representative geospatial, literature and consulting cases: citation accuracy, reproducibility, analytical quality, false positives, response times and cost. No comparative superiority claim until results support it.
 
 The three Overview illustrations are generated concept imagery, not measured satellite data.
+
 
 
 

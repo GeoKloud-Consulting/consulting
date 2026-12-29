@@ -90,10 +90,51 @@
     if(w>=e||s>=n||w< -180||e>180||s< -85||n>85||e-w>180)return null;
     return [w,s,e,n];
   }
+  // Use only image assets actually returned by the catalogue. Do not invent
+  // bucket paths or convert credentialed/requester-pays S3 URLs to free HTTPS.
+  const assetNames={visual:"True-colour RGB",thumbnail:"Scene thumbnail",overview:"Scene overview",red:"Red band",green:"Green band",blue:"Blue band",nir:"Near infrared",nir08:"Near infrared",nir09:"Water vapour / narrow NIR",swir16:"Short-wave infrared 1",swir22:"Short-wave infrared 2",scl:"Scene classification",thermal:"Thermal band",lwir11:"Thermal infrared",qa_pixel:"Pixel quality",qa_radsat:"Radiometric saturation"};
+  function imageFile(url){
+    let path;try{path=decodeURIComponent(url.pathname);}catch{return null;}
+    if(/[\x00-\x1f\x7f\\]/.test(path)||path.split("/").some(x=>x===".."||x==="."))return null;
+    const match=path.match(/\.(tiff?|jp2|png|jpe?g)$/i);
+    return match?{path,extension:match[1].toLowerCase()}:null;
+  }
+  function providerAccess(url,collection,path){
+    if(url.protocol==="s3:"){
+      const appropriate=collection==="sentinel-2-l2a"&&["sentinel-s2-l2a","sentinel-cogs","sentinel-s2-l1c"].includes(url.hostname)
+        ||collection==="landsat-c2-l2"&&url.hostname==="usgs-landsat";
+      return appropriate?"aws":null;
+    }
+    if(url.protocol!=="https:"||url.port||url.username||url.password||url.hash||url.search)return null;
+    if(collection==="sentinel-2-l2a"){
+      const direct=["sentinel-cogs.s3.us-west-2.amazonaws.com","sentinel-cogs.s3.amazonaws.com"].includes(url.hostname)&&path.startsWith("/sentinel-s2-l2a-cogs/");
+      const pathStyle=["s3.us-west-2.amazonaws.com","s3.amazonaws.com"].includes(url.hostname)&&path.startsWith("/sentinel-cogs/sentinel-s2-l2a-cogs/");
+      if(direct||pathStyle)return "public";
+    }
+    if(collection==="landsat-c2-l2"&&url.hostname==="landsatlook.usgs.gov"&&path.startsWith("/data/collection02/"))return "provider";
+    return null;
+  }
+  function extractSceneAssets(feature,collection){
+    const raw=feature?.assets;if(!raw||typeof raw!=="object"||Array.isArray(raw))return [];
+    const assets=[];
+    for(const [key,a] of Object.entries(raw).slice(0,80)){
+      if(!a||typeof a.href!=="string"||a.href.length>2048||!key||key.length>80)continue;
+      let url;try{url=new URL(a.href);}catch{continue;}
+      if(url.username||url.password||url.search||url.hash||url.port)continue;
+      const file=imageFile(url);if(!file)continue;
+      const access=providerAccess(url,collection,file.path);if(!access)continue;
+      const preview=["png","jpg","jpeg"].includes(file.extension);
+      const title=Object.hasOwn(assetNames,key)?assetNames[key]:typeof a.title==="string"&&a.title.trim()?a.title.trim().slice(0,100):key.replace(/[_-]/g," ");
+      const bytes=typeof a["file:size"]==="number"&&Number.isFinite(a["file:size"])&&a["file:size"]>=0?a["file:size"]:null;
+      assets.push({key,title,format:file.extension==="tif"||file.extension==="tiff"?"GeoTIFF":file.extension==="jp2"?"JPEG 2000":file.extension.toUpperCase(),preview,access,href:url.href,bytes});
+    }
+    const rank=a=>a.access==="aws"?4:a.preview?0:a.key==="visual"?1:["red","green","blue","nir","nir08","swir16","swir22","scl"].includes(a.key)?2:3;
+    return assets.sort((a,b)=>rank(a)-rank(b));
+  }
   async function searchImagery(input,fetchImpl=globalThis.fetch){
     const q=buildImageryQuery(input), j=await getJson(q.url,fetchImpl);
     if(!Array.isArray(j?.features))throw Error("The imagery catalogue did not return a scene list. Try again later.");
-    const scenes=j.features.filter(f=>f.collection===q.collection&&typeof f.id==="string"&&f.id.length<=300&&f.id!=="."&&f.id!==".."&&typeof f.properties?.["eo:cloud_cover"]==="number"&&Number.isFinite(f.properties["eo:cloud_cover"])&&f.properties["eo:cloud_cover"]>=0&&f.properties["eo:cloud_cover"]<=q.cloud).slice(0,10).map(f=>({id:f.id,date:f.properties.datetime||"Date unavailable",cloud:f.properties["eo:cloud_cover"],bbox:sceneBounds(f),url:"https://earth-search.aws.element84.com/v1/collections/"+q.collection+"/items/"+encodeURIComponent(f.id)}));
+    const scenes=j.features.filter(f=>f.collection===q.collection&&typeof f.id==="string"&&f.id.length<=300&&f.id!=="."&&f.id!==".."&&typeof f.properties?.["eo:cloud_cover"]==="number"&&Number.isFinite(f.properties["eo:cloud_cover"])&&f.properties["eo:cloud_cover"]>=0&&f.properties["eo:cloud_cover"]<=q.cloud).slice(0,10).map(f=>({id:f.id,date:f.properties.datetime||"Date unavailable",cloud:f.properties["eo:cloud_cover"],bbox:sceneBounds(f),assets:extractSceneAssets(f,q.collection),url:"https://earth-search.aws.element84.com/v1/collections/"+q.collection+"/items/"+encodeURIComponent(f.id)}));
     return {query:q,scenes};
   }
   function words(s){return String(s).normalize("NFKC").toLowerCase().match(/[\p{L}\p{N}]+/gu)||[];}
@@ -112,6 +153,7 @@
     const draftMatched=count(ad),sourceMatched=count(bd);
     return {method:"Exact 8-word sequences (case and punctuation normalised)",draftWords:a.length,sourceWords:b.length,draftMatched,sourceMatched,draftCoverage:100*draftMatched/a.length,sourceCoverage:100*sourceMatched/b.length,examples};
   }
-  return {makePlan,normalizeDoi,lookupDoi,compareMetadata,buildImageryQuery,searchImagery,compareText};
+  return {makePlan,normalizeDoi,lookupDoi,compareMetadata,buildImageryQuery,searchImagery,extractSceneAssets,compareText};
 });
+
 

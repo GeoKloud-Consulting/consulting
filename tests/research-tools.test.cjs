@@ -160,3 +160,32 @@ test("all pages keep one main header without a redundant utility strip",()=>{
   }
 });
 
+
+
+test("imagery returns actual public image assets and does not rewrite requester-pays S3 URLs",async()=>{
+  const publicBase="https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/32/T/AB/2025/1/scene/";
+  const raw={
+    thumbnail:{href:publicBase+"thumb.jpg",type:"image/jpeg"},
+    visual:{href:publicBase+"visual.tif",type:"image/tiff",title:"Visual image","file:size":1200000},
+    red:{href:publicBase+"B04.tif",type:"image/tiff"},
+    nir:{href:"s3://sentinel-s2-l2a/tiles/32/T/AB/2025/1/1/0/R10m/B08.jp2"},
+    malicious:{href:"https://evil.example/images/file.tif"},
+    queryToken:{href:publicBase+"secret.tif?token=secret"},
+    svg:{href:publicBase+"a.svg"},
+    wrongPath:{href:"https://sentinel-cogs.s3.us-west-2.amazonaws.com/arbitrary/file.tif"}
+  };
+  const r=await api.searchImagery(query,async()=>response(200,{features:[{id:"scene",collection:query.collection,bbox:[7,8,8,9],properties:{"eo:cloud_cover":10},assets:raw}]}));
+  const files=r.scenes[0].assets;
+  assert.deepEqual(files.map(f=>f.key),["thumbnail","visual","red","nir"]);
+  assert.equal(files[0].href,raw.thumbnail.href);assert.equal(files[0].preview,true);assert.equal(files[1].format,"GeoTIFF");
+  assert.equal(files[1].bytes,1200000);assert.equal(files[3].access,"aws");assert.equal(files[3].href,raw.nir.href);
+  assert.deepEqual(api.extractSceneAssets({assets:{red:raw.red}},"landsat-c2-l2"),[]);
+  const landsat=api.extractSceneAssets({assets:{red:{href:"https://landsatlook.usgs.gov/data/collection02/level-2/standard/scene/red.TIF"},nir:{href:"s3://usgs-landsat/collection02/level-2/nir.TIF"}}},"landsat-c2-l2");
+  assert.deepEqual(landsat.map(a=>a.access),["provider","aws"]);
+});
+test("image search UI advertises original source assets and never proxies large GeoTIFFs",()=>{
+  assert.match(pages.imagery,/Download asset manifest/);
+  assert.match(js,/Open \/ download/);
+  assert.match(js,/Load scene preview/);
+  assert.match(js,/GeoKloud does not automatically download them/);
+});

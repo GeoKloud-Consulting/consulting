@@ -59,15 +59,57 @@ $("doi-download").addEventListener("click",()=>{if(doi)save("geokloud-doi-metada
 
 if($('imagery-form')){
 let imagery;
+function externalLink(label,url){const a=node("a",label);a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.referrerPolicy="no-referrer";return a;}
+function formatAssetSize(bytes){return bytes>=1048576?(bytes/1048576).toFixed(1)+" MB":bytes>=1024?(bytes/1024).toFixed(1)+" KB":bytes+" B";}
 $("imagery-example").addEventListener("click",()=>{$("collection").value="sentinel-2-l2a";$("bbox").value="7.25, 8.8, 7.65, 9.2";$("start-date").value="2025-01-01";$("end-date").value="2025-02-28";$("cloud").value="30";});
 $("imagery-form").addEventListener("submit",async e=>{
   e.preventDefault();const input=values(e.currentTarget);$("imagery-submit").disabled=true;imagery=null;show("imagery",false);status("imagery","Searching Earth Search…");
   try{
     imagery=await core.searchImagery(input);
     $("imagery-title").textContent=imagery.scenes.length?imagery.scenes.length+" candidate scene"+(imagery.scenes.length===1?"":"s"):"No matching scenes returned";
-    $("imagery-summary").textContent="Up to ten scenes returned; this is not a complete inventory. Scene-wide cloud cover does not guarantee clear pixels in your study area.";
+    $("imagery-summary").textContent="Open a scene’s image files to download the original bands or visual composite where available. Source files cover the full scene, not just your bounding box; scene cloud cover does not guarantee clear pixels in your study area.";
     $("imagery-scenes").replaceChildren(...imagery.scenes.map(scene=>{
-      const el=document.createElement("article");el.className="scene";const a=node("a","Open catalogue record ↗");a.href=scene.url;a.target="_blank";a.rel="noopener noreferrer";el.append(node("strong",scene.id),node("p",scene.date+" · "+scene.cloud+"% scene cloud cover"),a);return el;
+      const el=document.createElement("article");el.className="scene imagery-card";
+      const record=externalLink("Open catalogue record ↗",scene.url);
+      el.append(node("strong",scene.id),node("p",scene.date+" · "+scene.cloud+"% scene cloud cover"),record);
+      const assets=Array.isArray(scene.assets)?scene.assets:[];
+      const direct=assets.filter(a=>a.access==="public"||a.access==="provider");
+      const aws=assets.filter(a=>a.access==="aws");
+      const preview=direct.find(a=>a.preview&&a.access==="public")||direct.find(a=>a.preview);
+      if(preview){
+        const controls=document.createElement("div");controls.className="preview-controls";
+        const button=node("button","Load scene preview");button.type="button";button.className="secondary";
+        const img=document.createElement("img");img.className="satellite-preview";img.alt="Catalogue preview of "+scene.id;img.hidden=true;img.referrerPolicy="no-referrer";img.decoding="async";
+        const message=node("p","");message.className="small";message.setAttribute?.("role","status");
+        button.addEventListener("click",()=>{
+          button.disabled=true;message.textContent="Loading the provider’s preview…";img.hidden=false;img.src=preview.href;
+        });
+        img.addEventListener("load",()=>{button.hidden=true;message.textContent="Provider preview · not an AOI clip or analysis.";});
+        img.addEventListener("error",()=>{img.hidden=true;button.disabled=false;message.textContent="Preview unavailable. Use the source record or select another scene.";});
+        controls.append(button,img,message);el.append(controls);
+      }
+      if(direct.length){
+        const details=document.createElement("details");details.className="asset-details";
+        details.append(node("summary","Image files ("+direct.length+")"));
+        const list=document.createElement("div");list.className="asset-list";
+        for(const asset of direct){
+          const row=document.createElement("div");row.className="asset-row";
+          const meta=document.createElement("div");
+          meta.append(node("b",asset.title),node("small",asset.format+(asset.bytes!==null?" · "+formatAssetSize(asset.bytes):"")+(asset.access==="provider"?" · provider access may be required":"")));
+          const link=externalLink(asset.preview?"Open image ↗":"Open / download ↗",asset.href);
+          link.className="asset-download";link.setAttribute?.("aria-label","Open or download "+asset.title+" for "+scene.id);
+          row.append(meta,link);list.append(row);
+        }
+        details.append(list,node("p","Files come directly from the data provider. If the browser displays a file, use Save link as. Full scenes and bands may be large."));el.append(details);
+      }else{
+        const unavailable=node("p","No supported direct HTTPS image files were returned. Try another scene or use the catalogue/provider record.");unavailable.className="asset-unavailable";el.append(unavailable);
+      }
+      if(aws.length){
+        const details=document.createElement("details");details.className="asset-details";
+        details.append(node("summary","AWS-access image assets ("+aws.length+")"),node("p","These S3 paths can require AWS credentials and requester-pays charges. GeoKloud does not automatically download them."));
+        for(const asset of aws){const row=document.createElement("div");row.className="asset-row";const code=node("code",asset.href);row.append(node("b",asset.title),code);details.append(row);}el.append(details);
+      }
+      return el;
     }));
     $("imagery-download").disabled=!imagery.scenes.length;$("imagery-map").disabled=!imagery.scenes.some(s=>s.bbox);show("imagery",true);status("imagery","");
   }catch(err){status("imagery",err.message==="Failed to fetch"?"Could not reach the catalogue; try again later.":err.message,true);}finally{$("imagery-submit").disabled=false;}
@@ -127,4 +169,5 @@ $("enquiry-form").addEventListener("submit",e=>{
 $("enquiry-copy").addEventListener("click",async()=>{if(!draft)return;try{await navigator.clipboard.writeText(draft);status("enquiry","Draft copied.");}catch{status("enquiry","Clipboard unavailable. Select and copy the displayed draft.",true);}});
 
 }
+
 
