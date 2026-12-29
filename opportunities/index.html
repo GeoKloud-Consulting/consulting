@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Opportunities Hub | GeoKloud Consulting</title><meta name="description" content="Find jobs, scholarships, internships and funding opportunities. Check eligibility and closing times with the organiser before applying."><link rel="stylesheet" href="../opportunities/community.css"><script defer src="../opportunities/community.js"></script><script defer src="app.js"></script></head>
+<body><a href="#main" class="skip">Skip to content</a><header><div class="wrap bar"><a class="brand" href="https://geokloudconsulting.com/"><img src="../logo.png" width="46" height="46" alt="">GeoKloud Consulting</a><nav><a href="../opportunities/index.html" aria-current="page">Opportunities</a><a href="../impact/index.html">Impact</a><a href="../research/index.html">Research</a><a href="https://academy.geokloudconsulting.com/">Academy ↗</a></nav></div></header>
+<main id="main"><div class="hero"><div class="wrap"><h1>Opportunities Hub</h1><p>Find jobs, scholarships, internships and funding opportunities. Check eligibility and closing times with the organiser before applying.</p><a href="#partner">Advertise an opportunity →</a></div></div>
+<div class="wrap body">
+<section class="controls" aria-label="Find opportunities">
+<label>Search<input id="query" type="search" placeholder="Role, skill, organisation or country"></label>
+<label>Opportunity type<select id="category"><option value="">All types</option></select></label>
+<label>Deadline<select id="window"><option value="">All deadlines</option><option value="7">Next 7 days</option><option value="30">Next 30 days</option><option value="rolling">Rolling</option><option value="unknown">No date listed</option></select></label>
+<label>Sort by<select id="sort"><option value="latest">Recently added</option><option value="soon">Closing soon</option></select></label>
+</section>
+<div class="bar"><label><input type="checkbox" id="remote"> Remote only</label><label><input type="checkbox" id="saved"> Saved on this device</label><button id="clear">Clear filters</button></div>
+<div class="bar"><h2 id="count" role="status">Loading listings…</h2><span id="fresh"></span></div>
+<div id="list"></div><nav id="pagination" class="bar" aria-label="Result pages"><button id="prev" disabled>← Previous</button><span id="page"></span><button id="next" disabled>Next →</button></nav>
+<section id="partner" class="panel"><div><h2>Reach candidates through GeoKloud</h2><p>Request a featured vacancy, sponsored scholarship, fellowship announcement or recruitment campaign. We review each listing before publication and label paid placements.</p></div>
+<form id="campaign"><label>Campaign type<select id="placement"><option>Featured vacancy</option><option>Sponsored scholarship</option><option>Fellowship announcement</option><option>Recruitment campaign</option></select></label>
+<label>Organisation<input required maxlength="120" id="company"></label><label>Official listing or organisation URL<input type="url" required maxlength="450" id="url" placeholder="https://"></label><label>Audience, dates and budget (optional)<textarea rows="3" id="brief" maxlength="450"></textarea></label>
+<button class="primary">Prepare sponsorship enquiry</button><p id="notice" role="status"></p><a id="send" hidden>Open email draft →</a></form></section></div></main><footer><div class="wrap bar">GeoKloud Consulting<a href="mailto:geokloudconsulting@gmail.com">Contact the team ↗</a></div></footer></body></html>

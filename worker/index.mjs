@@ -41,6 +41,7 @@ export default {
     const url=new URL(req.url),p=url.pathname;
     if(!p.startsWith('/api/')){
       if(p==='/'||p==='/research'||p==='/research/')return Response.redirect(url.origin+'/research/'+(p==='/'?'paper.html':'index.html'),302);
+      if(/^\/(opportunities|impact)\/?$/.test(p))return Response.redirect(url.origin+'/'+p.split('/')[1]+'/index.html',302);
       if(p.startsWith('/geospatial-calculator/'))return Response.redirect('https://geokloudconsulting.com/geospatial-calculator/',302);
       return env.ASSETS.fetch(req);
     }
