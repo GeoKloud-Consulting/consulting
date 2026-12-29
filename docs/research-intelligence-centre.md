@@ -7,7 +7,7 @@ This feature branch adds a standalone, multi-page public research workspace at `
 - `/research/` — overview
 - `/research/capabilities.html` — research capabilities
 - `/research/tools.html` — dedicated tool directory
-- `/research/planner.html`, `doi.html`, `imagery.html` and `similarity.html` — independent workspaces
+- `/research/planner.html`, `doi.html`, `imagery.html`, `similarity.html` and `map.html` — independent workspaces
 - `/research/approach.html` — research approach
 - `/research/enquiry.html` — project enquiry
 
@@ -15,16 +15,17 @@ Navigation uses ordinary links rather than in-page tabs, so pages can be bookmar
 
 ## Run and check
 
-From the repository root, run `node --test tests/research-tools.test.cjs`, then `python -m http.server 8000`. Visit http://localhost:8000/research/ (or use another available local HTTP server).
+From the repository root, run `node --test tests/research-tools.test.cjs tests/map-studio.test.cjs`, then `npx --yes http-server . -p 8000 -c-1`. Visit http://localhost:8000/research/ (or use another available local HTTP server).
 
 - Planner: test each research focus; inspect and download the guided methodology, then prepare an enquiry.
 - DOI: try `10.1038/nature14539` and a deliberately incorrect DOI; verify source metadata against the publisher record.
 - Imagery: load the Abuja example, search, and confirm catalogue record links.
 - Similarity: compare identical and unrelated text; confirm asymmetric coverage and that clearing removes displayed results.
+- Map studio: load the explicitly labelled synthetic sample, edit title/source/style/legend, export PNG, clear it, then try a small WGS84 GeoJSON layer. If a local EPSG:4326 PNG/JPEG is available, add it with known north-up bounds and verify alignment. From imagery search, transfer returned catalogue bounding boxes (not pixel imagery).
 - Enquiry: prepare a draft; confirm nothing is sent until the visitor sends it through their own email application.
 - Check page links, active navigation, keyboard navigation, forms and the planner-to-enquiry transfer, narrow phone screens and desktop layouts.
 
-Automated tests mock public APIs. Live-browser CORS, external service availability and rendering should be smoke-tested before publication. Public APIs receive only a DOI or catalogue query, not the user's draft text, expected reference fields or enquiry. No search corpus or file upload is connected. Similarity is directional exact eight-word coverage, not a verdict of plagiarism or an estimate of AI authorship.
+Automated tests mock public APIs. Live-browser CORS, external service availability and rendering should be smoke-tested before publication. Public APIs receive only a DOI or catalogue query, not the user's draft text, expected reference fields or enquiry. No search corpus or server file upload is connected. Map studio processes local files inside the browser; scene metadata transfer uses one-use, same-tab session storage. Similarity is directional exact eight-word coverage, not a verdict of plagiarism or an estimate of AI authorship.
 
 ## Review of candidate repositories
 
@@ -32,9 +33,19 @@ Automated tests mock public APIs. Live-browser CORS, external service availabili
 - [GeoAI](https://github.com/KingsleyAMANKWE/geoai-gkc): spatial workflow agent, STAC discovery, reproducible pipeline validation/execution, raster/vector analysis, segmentation, change detection and spatial validation. The reviewed repository supplies an MIT licence; preserve required attribution if incorporating code.
 - [Plagiarism detection](https://github.com/KingsleyAMANKWE/plagiarism-detection): lexical fingerprints, semantic matching, document extraction/OCR, local models, cross-batch retrieval and report generation. No root LICENSE was found in the reviewed repository. Do not copy source code, UI or assets until reuse rights are established. The browser comparison is independently implemented using an ordinary exact-word sequence method.
 
-The preview does not run or import any of the three repositories. Its public APIs are [Crossref](https://api.crossref.org/), [DataCite](https://api.datacite.org/) and [Earth Search](https://earth-search.aws.element84.com/v1/). Metadata discovery is not research verification or spatial analysis.
+The preview does not run or import any of the reviewed repositories. Its public APIs are [Crossref](https://api.crossref.org/), [DataCite](https://api.datacite.org/) and [Earth Search](https://earth-search.aws.element84.com/v1/). Metadata discovery is not research verification or spatial analysis.
 
-## Proposed private assistant
+## Map studio: deliberately lightweight
+
+The map editor supports GeoJSON (WGS84, up to 4 MB, 500 features and 30,000 coordinate positions) and optional north-up local PNG/JPEG results with manually supplied EPSG:4326 bounds (15 MB, 20 megapixels). Point, line and polygon geometries are supported. Users can customise title, source, colour, category legend, opacity, stroke, background and coordinate grid, then download a 1800 × 1200 PNG layout. Raster legend entries are supplied by the user. The map uses a centre-latitude equirectangular preview with an **approximate** scale bar; not a precision cartographic projection, interactive basemap, georeferenced output or a raster analysis engine. Dateline-crossing and polar extents are rejected. The illustrative sample is synthetic and labelled.
+
+Earth Search scene bounding boxes are taken from actual STAC metadata; some catalogue scenes do not provide a usable bbox, in which case they cannot be transferred. These rectangles are not actual pixel results or exact scene footprint geometry. No additional billing, database, object storage, GPU, model call, remote basemap or map tile server is required.
+
+## Future Earth Engine integration (deferred)
+
+[Google Earth Engine API fork](https://github.com/KingsleyAMANKWE/earthengine-api) supplies Python and JavaScript client libraries under Apache-2.0, not the Earth Engine processing service itself. A future authenticated server-side worker will need an authorised, registered Google Cloud project (and appropriate commercial-use billing/plan for GeoKloud client work). Do not embed keys or reusable tokens in frontend source. Start with bounded, approved jobs and reviewed visualisation/exports; [authentication](https://developers.google.com/earth-engine/guides/auth) and [image visualisation](https://developers.google.com/earth-engine/guides/image_visualization) document the provider requirements. No Earth Engine computation or account integration is included in this release.
+
+## Proposed private assistant (deferred)
 
 1. An orchestrator classifies a research task, plans an explicit workflow and calls only approved specialist tools.
 2. Evidence retrieval records query, source URL/DOI, access date, relevant excerpts, and uncertainty. A reviewer checks claim-to-source support.
@@ -44,3 +55,4 @@ The preview does not run or import any of the three repositories. Its public API
 6. Benchmark the system on representative geospatial, literature and consulting cases: citation accuracy, reproducibility, analytical quality, false positives, response times and cost. No comparative superiority claim until results support it.
 
 The hero illustration is generated concept imagery, not measured satellite data.
+

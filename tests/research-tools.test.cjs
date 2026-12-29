@@ -37,7 +37,7 @@ test("text overlap is directional, normalised, bounded and does not double count
 
 const path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,"../research");
-const pageNames=["index","capabilities","tools","planner","doi","imagery","similarity","approach","enquiry"];
+const pageNames=["index","capabilities","tools","planner","doi","imagery","similarity","approach","enquiry","map"];
 const pages=Object.fromEntries(pageNames.map(name=>[name,fs.readFileSync(path.join(root,name+".html"),"utf8")]));
 const js=fs.readFileSync(path.join(root,"research.js"),"utf8");
 const ids=html=>Array.from(html.matchAll(/\bid="([^"]+)"/g),m=>m[1]);
@@ -68,7 +68,7 @@ test("research centre has separate navigable pages, unique titles and current-lo
     if(name!=="enquiry"){assert.match(html,new RegExp('id="panel-'+name+'"'));assert.match(html,new RegExp('href="'+name+'\\.html" aria-current="page"'));}
   }
 });
-function simulatePage(name,{search="",storage=new Map(),blocked=false}={}){
+function simulatePage(name,{search="",storage=new Map(),blocked=false,researchApi=api}={}){
   const html=pages[name],elements=new Map(),navigation=[];
   function el(id){
     const e={id,textContent:"",hidden:false,value:"",disabled:false,listeners:{},
@@ -83,7 +83,7 @@ function simulatePage(name,{search="",storage=new Map(),blocked=false}={}){
     elements.get("research-focus").value="land-cover";
   }
   const context={
-    GKResearch:api,document:{getElementById(id){return elements.get(id)||null;},createElement:el,body:{append(){}}},
+    GKResearch:researchApi,document:{getElementById(id){return elements.get(id)||null;},createElement:el,body:{append(){}}},
     URLSearchParams,location:{search,assign(url){navigation.push(url);}},
     sessionStorage:{
       setItem(k,v){if(blocked)throw Error("Blocked");storage.set(k,v);},getItem(k){if(blocked)throw Error("Blocked");return storage.get(k)||null;},
@@ -130,4 +130,21 @@ test("expired handoff is removed without populating the enquiry",()=>{
   const p=simulatePage("enquiry",{storage});
   assert.equal(p.elements.get("project").value,"");
   assert.equal(storage.size,0);
+});
+
+
+test("catalogue bounding boxes are retained only when valid and can be transferred privately",async()=>{
+  const result=await api.searchImagery(query,async()=>response(200,{features:[
+    {id:"valid",collection:query.collection,bbox:[7,8,8,9],properties:{"eo:cloud_cover":10}},
+    {id:"invalid",collection:query.collection,bbox:[8,8,7,9],properties:{"eo:cloud_cover":10}}
+  ]}));
+  assert.deepEqual(result.scenes[0].bbox,[7,8,8,9]);assert.equal(result.scenes[1].bbox,null);
+  const page=simulatePage("imagery",{researchApi:{...api,searchImagery:async()=>result}});
+  const form=page.elements.get("imagery-form");form.fields=query;
+  await form.listeners.submit({preventDefault(){},currentTarget:form});
+  assert.equal(page.elements.get("imagery-map").disabled,false);
+  page.elements.get("imagery-map").listeners.click();
+  assert.deepEqual(page.navigation,["map.html"]);
+  const transferred=JSON.parse(page.storage.get("gkResearch.map.v1"));
+  assert.equal(transferred.scenes.length,1);assert.equal(transferred.scenes[0].id,"valid");
 });

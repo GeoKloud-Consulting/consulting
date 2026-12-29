@@ -83,10 +83,17 @@
     u.search=new URLSearchParams({collections:input.collection,bbox:b.join(","),datetime:input.start+"T00:00:00Z/"+input.end+"T23:59:59Z",limit:"10",query:JSON.stringify({"eo:cloud_cover":{lte:cloud}})}).toString();
     return {url:u.toString(),collection:input.collection,bbox:b,start:input.start,end:input.end,cloud};
   }
+  function sceneBounds(feature){
+    const b=feature.bbox;
+    if(!Array.isArray(b)||![4,6].includes(b.length)||!b.every(Number.isFinite))return null;
+    const [w,s,e,n]=b.length===4?b:[b[0],b[1],b[3],b[4]];
+    if(w>=e||s>=n||w< -180||e>180||s< -85||n>85||e-w>180)return null;
+    return [w,s,e,n];
+  }
   async function searchImagery(input,fetchImpl=globalThis.fetch){
     const q=buildImageryQuery(input), j=await getJson(q.url,fetchImpl);
     if(!Array.isArray(j?.features))throw Error("The imagery catalogue did not return a scene list. Try again later.");
-    const scenes=j.features.filter(f=>f.collection===q.collection&&typeof f.id==="string"&&f.id.length<=300&&f.id!=="."&&f.id!==".."&&typeof f.properties?.["eo:cloud_cover"]==="number"&&Number.isFinite(f.properties["eo:cloud_cover"])&&f.properties["eo:cloud_cover"]>=0&&f.properties["eo:cloud_cover"]<=q.cloud).slice(0,10).map(f=>({id:f.id,date:f.properties.datetime||"Date unavailable",cloud:f.properties["eo:cloud_cover"],url:"https://earth-search.aws.element84.com/v1/collections/"+q.collection+"/items/"+encodeURIComponent(f.id)}));
+    const scenes=j.features.filter(f=>f.collection===q.collection&&typeof f.id==="string"&&f.id.length<=300&&f.id!=="."&&f.id!==".."&&typeof f.properties?.["eo:cloud_cover"]==="number"&&Number.isFinite(f.properties["eo:cloud_cover"])&&f.properties["eo:cloud_cover"]>=0&&f.properties["eo:cloud_cover"]<=q.cloud).slice(0,10).map(f=>({id:f.id,date:f.properties.datetime||"Date unavailable",cloud:f.properties["eo:cloud_cover"],bbox:sceneBounds(f),url:"https://earth-search.aws.element84.com/v1/collections/"+q.collection+"/items/"+encodeURIComponent(f.id)}));
     return {query:q,scenes};
   }
   function words(s){return String(s).normalize("NFKC").toLowerCase().match(/[\p{L}\p{N}]+/gu)||[];}
@@ -107,3 +114,4 @@
   }
   return {makePlan,normalizeDoi,lookupDoi,compareMetadata,buildImageryQuery,searchImagery,compareText};
 });
+

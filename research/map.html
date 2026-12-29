@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#071b35">
+  <meta name="description" content="Style local geospatial result layers and export an annotated map layout in your browser.">
+  <link rel="canonical" href="https://geokloudconsulting.com/research/map.html">
+  <link rel="icon" href="../logo.png">
+  <title>Map studio | GeoKloud Consulting</title>
+  <link rel="stylesheet" href="research.css">
+  <script src="map-core.js" defer></script>
+  <script src="map-studio.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="utility-bar"><div class="wrap utility-inner"><a href="../" class="utility-name">GeoKloud Consulting</a><div aria-label="GeoKloud ecosystem" class="utility-links"><a href="../geospatial-calculator/">Geospatial calculator</a><a href="https://academy.geokloudconsulting.com/">Academy <span aria-hidden="true">↗</span></a></div></div></div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../" aria-label="GeoKloud Consulting home">
+        <img src="../logo.png" alt="" width="44" height="44">
+        <span><b>GeoKloud</b><small>Research &amp; Intelligence</small></span>
+      </a>
+      <nav aria-label="Research centre navigation">
+        <a href="./">Overview</a>
+        <a href="capabilities.html">Capabilities</a>
+        <a href="tools.html" aria-current="location">Research tools</a>
+        <a href="approach.html">Our approach</a>
+        <a href="enquiry.html" class="nav-cta">Discuss a project</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="page-intro"><div class="wrap"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="tools.html">Research tools</a><span aria-hidden="true">/</span><span aria-current="page">Map studio</span></nav><h1>Map studio</h1><p>Style your existing spatial results, add map elements and export a finished layout. All imported files stay in your browser.</p></div></section>
+    <section class="section studio tool-page"><div class="wrap">
+      <nav class="map-switch" aria-label="Research tools"><a href="planner.html">Research planner</a><a href="doi.html">Reference verification</a><a href="imagery.html">Satellite imagery finder</a><a href="similarity.html">Text comparison</a><a href="map.html" aria-current="page">Map studio</a></nav>
+      <div class="map-workbench">
+        <aside class="map-controls" aria-label="Map editing controls">
+          <h2>Data &amp; styling</h2>
+          <label for="map-vector">GeoJSON layer (WGS84)</label><input id="map-vector" type="file" accept=".geojson,.json,application/geo+json,application/json">
+          <p class="small">Up to 4 MB, 500 features, 30,000 coordinates. Points, lines and polygons.</p>
+          <details class="map-detail"><summary>Add a georeferenced image</summary><label for="map-raster">Local PNG or JPEG</label><input id="map-raster" type="file" accept="image/png,image/jpeg"><label for="map-raster-bounds">WGS84 bounds (west, south, east, north)</label><input id="map-raster-bounds" placeholder="7.25, 8.8, 7.65, 9.2" maxlength="100"><p class="small">Use an existing north-up, EPSG:4326 image with known bounds. No GeoTIFF, analysis or reprojection. Limit 15 MB / 20 megapixels.</p><button type="button" id="map-raster-load" class="secondary">Add image</button><label for="map-raster-opacity">Image opacity</label><input id="map-raster-opacity" type="range" min="0" max="100" value="100"><label for="map-raster-legend">Raster legend (optional)</label><textarea id="map-raster-legend" rows="3" maxlength="600" placeholder="#26875d | Vegetation"></textarea><p class="small">One colour and class per line, up to eight.</p></details>
+          <div class="actions small-actions"><button type="button" id="map-sample" class="secondary">Load sample</button><button type="button" id="map-clear" class="secondary">Clear map</button><a class="text-link" href="#map-preview">View layout ↓</a></div>
+          <hr>
+          <label for="map-title">Map title</label><input id="map-title" maxlength="95" value="Map layout">
+          <label for="map-source">Data source / attribution</label><input id="map-source" maxlength="180" placeholder="Dataset, provider and date">
+          <label for="map-field">Colour by attribute</label><select id="map-field"><option value="">Single colour</option></select>
+          <div class="form-grid"><div><label for="map-colour">Vector colour</label><input type="color" id="map-colour" value="#1b5689"></div><div><label for="map-background">Map background</label><input type="color" id="map-background" value="#eaf2f9"></div></div>
+          <label for="map-opacity">Polygon fill opacity</label><input type="range" id="map-opacity" min="0" max="100" value="40">
+          <label for="map-stroke">Line width</label><input id="map-stroke" type="range" min="1" max="10" value="4">
+          <label class="check-label"><input id="map-grid" type="checkbox" checked> Coordinate grid</label>
+          <p class="small">North-up layout and approximate local scale are added automatically. Review them before using the map in a report.</p>
+        </aside>
+        <div class="map-preview" id="map-preview">
+          <div class="map-toolbar"><div><h2>Layout preview</h2><p id="map-info" class="small">No map data loaded.</p></div><button type="button" id="map-export" class="primary" disabled>Download PNG →</button></div>
+          <div class="canvas-wrap"><canvas id="map-canvas" width="1800" height="1200" aria-label="Map layout preview"><p>Your browser does not support the map canvas.</p></canvas></div>
+          <p id="map-status" role="status" class="status">Add a local layer, load the labelled synthetic sample, or open scene bounding boxes from the imagery finder.</p>
+          <div class="map-note"><strong>Scope</strong><p>Local data preview in a centre-latitude equirectangular projection, not a GIS analysis engine or precision cartographic projection. No remote basemap, image tiles, Earth Engine processing or server storage. The PNG is a presentation image, not georeferenced output.</p><a href="imagery.html">Discover candidate satellite scenes →</a></div>
+        </div>
+      </div>
+    </div></section>
+  </main>
+  <footer class="site-footer"><div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand"><strong>GeoKloud Consulting</strong><p>Research &amp; Intelligence Centre</p><a href="mailto:geokloudconsulting@gmail.com">geokloudconsulting@gmail.com</a></div>
+      <div><h3>Research</h3><a href="capabilities.html">Capabilities</a><a href="tools.html">Research tools</a><a href="map.html">Map studio</a><a href="approach.html">Methods &amp; sources</a></div>
+      <div><h3>GeoKloud</h3><a href="../">Consulting homepage</a><a href="../geospatial-calculator/">Geospatial calculator</a><a href="https://academy.geokloudconsulting.com/">Academy ↗</a><a href="enquiry.html">Project enquiries</a></div>
+    </div>
+    <div class="footer-bottom"><span>© 2027 GeoKloud Consulting</span><span>Geospatial intelligence · Research · Technology</span></div>
+  </div></footer>
+</body>
+</html>
+

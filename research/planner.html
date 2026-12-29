@@ -14,11 +14,12 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
+  <div class="utility-bar"><div class="wrap utility-inner"><a href="../" class="utility-name">GeoKloud Consulting</a><div aria-label="GeoKloud ecosystem" class="utility-links"><a href="../geospatial-calculator/">Geospatial calculator</a><a href="https://academy.geokloudconsulting.com/">Academy <span aria-hidden="true">↗</span></a></div></div></div>
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="../" aria-label="GeoKloud Consulting home">
         <img src="../logo.png" alt="" width="44" height="44">
-        <span><b>GeoKloud</b><small>Consulting</small></span>
+        <span><b>GeoKloud</b><small>Research &amp; Intelligence</small></span>
       </a>
       <nav aria-label="Research centre navigation">
         <a href="./">Overview</a>
@@ -31,7 +32,7 @@
   </header>
   <main id="main">
     <section class="page-intro"><div class="wrap"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="tools.html">Research tools</a><span aria-hidden="true">/</span><span aria-current="page">Research planner</span></nav><h1>Research planner</h1><p>Define a reproducible study, from the question to the intended deliverables.</p></div></section>
-    <section class="section studio tool-page"><div class="wrap"><div class="studio-shell"><nav class="tool-tabs tool-links" aria-label="Research tools"><a href="planner.html" aria-current="page">Research planner</a><a href="doi.html">DOI metadata checker</a><a href="imagery.html">Satellite imagery finder</a><a href="similarity.html">Text similarity</a></nav>
+    <section class="section studio tool-page"><div class="wrap"><div class="studio-shell"><nav class="tool-tabs tool-links" aria-label="Research tools"><span class="workspace-nav-heading">Research workspace</span><a href="planner.html" aria-current="page">Research planner</a><a href="doi.html">DOI metadata checker</a><a href="imagery.html">Satellite imagery finder</a><a href="similarity.html">Text similarity</a><a href="map.html">Map studio</a></nav>
           <section id="panel-planner" class="tool-panel">
             <div class="tool-layout">
               <div>
@@ -54,12 +55,12 @@
                 </form>
               </div>
               <div class="tool-output" id="plan-output" aria-live="polite" aria-atomic="false">
-                <div id="plan-empty" class="empty-state"><h4>Your research brief</h4><p>Enter your study objective and scope to receive suggested evidence, analysis steps, validation checks and deliverables.</p></div>
+                <div id="plan-empty" class="empty-state"><h3>Your research brief</h3><p>Enter your study objective and scope to receive suggested evidence, analysis steps, validation checks and deliverables.</p></div>
                 <div id="plan-result" hidden>
-                  <h4 id="plan-title"></h4><p id="plan-summary" class="summary-text"></p>
-                  <h5>Candidate evidence and data</h5><ul id="plan-sources"></ul>
-                  <h5>Proposed workflow</h5><ol id="plan-steps"></ol>
-                  <h5>Quality and verification gates</h5><ul id="plan-checks"></ul>
+                  <h3 id="plan-title"></h3><p id="plan-summary" class="summary-text"></p>
+                  <h4 class="result-subheading">Candidate evidence and data</h4><ul id="plan-sources"></ul>
+                  <h4 class="result-subheading">Proposed workflow</h4><ol id="plan-steps"></ol>
+                  <h4 class="result-subheading">Quality and verification gates</h4><ul id="plan-checks"></ul>
                   <p class="small muted">Preliminary template, not a completed research analysis or a verified proposal.</p>
                   <div class="actions small-actions"><button id="plan-download" type="button" class="secondary">Download brief</button><button id="plan-enquiry" type="button" class="secondary">Use for enquiry</button></div>
                 </div>
@@ -67,14 +68,16 @@
               </div>
             </div>
           </section>
-        </div><p class="studio-disclosure">The studio uses guided templates, local text comparison and public metadata APIs, not a live generative AI agent. Full spatial modelling, automated imagery processing and institutional reports require analyst-led execution and validation.</p></div></section>
+        </div><p class="studio-disclosure">Need a completed or independently validated analysis? <a href="enquiry.html">Discuss your project</a>. These tools do not run a generative AI agent.</p></div></section>
   </main>
-  <footer>
-    <div class="wrap footer-grid">
-      <div><strong>GeoKloud Consulting</strong><p>Geospatial intelligence, research and technology.</p></div>
-      <div><a href="../">Consulting home</a><a href="tools.html">Research tools</a><a href="https://academy.geokloudconsulting.com/">GeoKloud Academy</a></div>
-      <div><p>Research workflows informed by <a href="https://github.com/KalarisLabs/research-agent-skills" target="_blank" rel="noopener noreferrer">Research Agent Skills</a> and <a href="https://github.com/opengeos/geoai" target="_blank" rel="noopener noreferrer">GeoAI</a>. Metadata: Crossref, DataCite and Element 84. Text comparison uses a local exact-word method.</p><p class="small">© 2027 GeoKloud Consulting</p></div>
+  <footer class="site-footer"><div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand"><strong>GeoKloud Consulting</strong><p>Research &amp; Intelligence Centre</p><a href="mailto:geokloudconsulting@gmail.com">geokloudconsulting@gmail.com</a></div>
+      <div><h3>Research</h3><a href="capabilities.html">Capabilities</a><a href="tools.html">Research tools</a><a href="map.html">Map studio</a><a href="approach.html">Methods &amp; sources</a></div>
+      <div><h3>GeoKloud</h3><a href="../">Consulting homepage</a><a href="../geospatial-calculator/">Geospatial calculator</a><a href="https://academy.geokloudconsulting.com/">Academy ↗</a><a href="enquiry.html">Project enquiries</a></div>
     </div>
-  </footer>
+    <div class="footer-bottom"><span>© 2027 GeoKloud Consulting</span><span>Geospatial intelligence · Research · Technology</span></div>
+  </div></footer>
 </body>
 </html>
+

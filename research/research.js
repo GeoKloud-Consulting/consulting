@@ -69,10 +69,18 @@ $("imagery-form").addEventListener("submit",async e=>{
     $("imagery-scenes").replaceChildren(...imagery.scenes.map(scene=>{
       const el=document.createElement("article");el.className="scene";const a=node("a","Open catalogue record ↗");a.href=scene.url;a.target="_blank";a.rel="noopener noreferrer";el.append(node("strong",scene.id),node("p",scene.date+" · "+scene.cloud+"% scene cloud cover"),a);return el;
     }));
-    $("imagery-download").disabled=!imagery.scenes.length;show("imagery",true);status("imagery","");
+    $("imagery-download").disabled=!imagery.scenes.length;$("imagery-map").disabled=!imagery.scenes.some(s=>s.bbox);show("imagery",true);status("imagery","");
   }catch(err){status("imagery",err.message==="Failed to fetch"?"Could not reach the catalogue; try again later.":err.message,true);}finally{$("imagery-submit").disabled=false;}
 });
 $("imagery-download").addEventListener("click",()=>{if(imagery?.scenes.length)save("geokloud-scene-list.json",JSON.stringify(imagery,null,2),"application/json");});
+$("imagery-map").addEventListener("click",()=>{
+  if(!imagery?.scenes.some(s=>s.bbox))return;
+  try{
+    sessionStorage.setItem("gkResearch.map.v1",JSON.stringify({scenes:imagery.scenes.filter(s=>s.bbox).map(({id,date,cloud,bbox})=>({id,date,cloud,bbox})),expires:Date.now()+300000}));
+    location.assign("map.html");
+  }catch{status("imagery","Private map transfer is unavailable in this browser. Download the scene list.",true);}
+});
+
 
 }
 
@@ -119,3 +127,4 @@ $("enquiry-form").addEventListener("submit",e=>{
 $("enquiry-copy").addEventListener("click",async()=>{if(!draft)return;try{await navigator.clipboard.writeText(draft);status("enquiry","Draft copied.");}catch{status("enquiry","Clipboard unavailable. Select and copy the displayed draft.",true);}});
 
 }
+
