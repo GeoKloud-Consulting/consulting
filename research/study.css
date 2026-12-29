@@ -1,0 +1,10 @@
+.study{border-bottom:1px solid #cbd9e6;padding-bottom:2rem;margin-bottom:2rem;min-width:0}
+.study textarea{width:100%;resize:vertical;line-height:1.6}
+#study-text{min-height:24rem;font:inherit;line-height:1.65}
+#study-status{font-weight:600;color:#123f63}
+#study-review,#study-notes{white-space:pre-line}
+.study summary{font-weight:650;cursor:pointer}
+.study details{padding:1rem 0;border-top:1px solid #dce4ee}
+.study ul{max-height:16rem;overflow:auto;overflow-wrap:anywhere}
+.study li{margin:.5rem 0}
+.study a{text-decoration:underline;color:#17598c}

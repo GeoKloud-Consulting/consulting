@@ -11,6 +11,11 @@
   <link rel="stylesheet" href="research.css">
   <script src="paper-core.js" defer></script>
   <script src="paper.js" defer></script>
+  <script src="core.js" defer></script>
+  <script src="study.js" defer></script>
+  <script src="study-export.js" defer></script>
+  <script src="study-ui.js" defer></script>
+  <link rel="stylesheet" href="study.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -34,6 +39,25 @@
     <section class="section studio tool-page"><div class="wrap"><div class="studio-shell">
       <nav class="tool-tabs tool-links" aria-label="Research tools"><span class="workspace-nav-heading">Research workspace</span><a href="paper.html" aria-current="page">Paper writer</a><a href="planner.html">Research planner</a><a href="doi.html">DOI metadata checker</a><a href="imagery.html">Satellite imagery finder</a><a href="similarity.html">Text similarity</a><a href="map.html">Map studio</a></nav>
       <section class="tool-panel">
+        <section class="study">
+          <h2 class="tool-heading">What would you like to research?</h2>
+          <form id="study-form">
+            <label for="study-query">Research request</label>
+            <textarea id="study-query" required maxlength="400" rows="3" placeholder="Write a paper on recent flooding in Nigeria and its displacement impacts."></textarea>
+            <p class="small">Search terms from your request go to Europe PMC. Keep confidential details out. The Nigeria flood example includes a dated case study and satellite searches near Yola. Custom drafting requires local Ollama.</p>
+            <div class="actions"><button class="primary" id="study-start">Run research</button><button type="button" class="secondary" id="study-example">Use Nigeria flood example</button></div>
+          </form>
+          <p role="status" id="study-status"></p>
+          <div id="study-output" hidden>
+            <p id="study-notes" class="small"></p>
+            <label for="study-text">Review and edit your draft</label>
+            <textarea id="study-text" rows="18" maxlength="30000"></textarea>
+            <h3>Evidence and overlap checks</h3><p id="study-review" class="small"></p>
+            <details open><summary>Sources</summary><ul id="study-refs"></ul></details>
+            <details id="study-data" open><summary>Data and imagery</summary><p>Provider pages and searches appear first, followed by individual files where available. Satellite scenes are candidates for analysis. Downloads may be large.</p><ul id="study-files"></ul></details>
+            <button type="button" id="study-export" class="primary">Download research package (.zip)</button>
+          </div>
+        </section>
         <div class="paper-engine"><div><h2 class="tool-heading">Writing engine</h2><p id="paper-engine-status" role="status">Checking local engine availability…</p></div><button type="button" class="secondary" id="paper-reconnect">Check connection</button></div>
         <details class="paper-setup"><summary>Set up the private local writing engine</summary><p>Install <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer">Ollama</a>, open a terminal and install a model with <code>ollama pull qwen2.5:7b</code> (a multi-gigabyte download). From this repository, start <code>node scripts/research-local-server.cjs</code>. Open <a href="http://127.0.0.1:8000/research/paper.html">the local workspace</a>. The alternative smaller model is documented in the repository. Your manuscript is sent only to the local Ollama process; no hosted AI service is configured. Do not paste client material without permission.</p></details>
         <div class="tool-layout paper-layout">
