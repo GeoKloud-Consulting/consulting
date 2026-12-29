@@ -57,6 +57,6 @@ test('paper is linked in the directories, public generation is gated, bibliograp
   for(const file of ['index','tools','planner','doi','imagery','similarity','map'])assert.match(fs.readFileSync('research/'+file+'.html','utf8'),/href="paper.html"/);
   const html=fs.readFileSync('research/paper.html','utf8'),js=fs.readFileSync('research/paper.js','utf8');
   assert.match(html,/id="paper-generate" disabled/);assert.match(html,/<textarea id="paper-draft"/);
-  assert.match(js,/if\(!local\)/);assert.match(js,/https:\/\/api.crossref.org\/works/);assert.match(js,/draft.value=result.draft/);
+  assert.ok(js.includes('/api/research/health'));assert.ok(!js.includes('location.hostname'));assert.match(js,/https:\/\/api.crossref.org\/works/);assert.match(js,/draft.value=result.draft/);
   assert.doesNotMatch(js,/innerHTML/);
 });

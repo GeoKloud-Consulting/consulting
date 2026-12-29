@@ -46,6 +46,11 @@ function pack(run,draft,study){
  'review.txt':[run.mode,...run.log,...study.audit(draft,run.refs),'Check all claims against original documents. Search: '+run.url].join('\n'),
  'sources.csv':csv([['ID','Title','URL','Evidence type'],...run.refs.map((r,i)=>['R'+(i+1),r.title,r.url,r.kind])]),
  'downloads.csv':csv([['Dataset or scene','Date','Band','Cloud %','Link'],...run.links.map(([k,url])=>[k,'','','',url]),...run.assets.map(a=>[a.scene,a.date,a.band,a.cloud,a.url])])};
+ if(!draft.trim()){
+   delete files['paper.docx'];
+   delete files['paper.md'];
+   files['review.txt']=[run.mode,...run.log,'No manuscript checked. Search: '+run.url].join('\n');
+ }
  if(run.flood){
    const s=study.snapshot;
    files['impact.csv']=csv([['Date','Affected','Displaced','States','LGAs','Source'],[s.asOf,s.affected,s.displaced,s.states,s.lgas,'R1']]);

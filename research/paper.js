@@ -1,20 +1,18 @@
 (function(){
   'use strict';
   const $=id=>document.getElementById(id);
-  const local=location.protocol==='http:'&&['localhost','127.0.0.1'].includes(location.hostname);
   let ready=false, generating=false, register=[], controller=null;
   const draft=$('paper-draft');
   function update(){ $('paper-generate').disabled=!ready||generating;$('paper-clear').disabled=generating;$('paper-cancel').hidden=!generating;$('paper-copy').disabled=!draft.value.trim()||generating;$('paper-download').disabled=!draft.value.trim()||generating; }
   async function check(){
     ready=false;update();
-    if(!local){$('paper-engine-status').textContent='Public site: no hosted AI engine is connected. Publication search is available; use the local setup to generate a draft.';$('paper-reconnect').disabled=true;return;}
-    $('paper-engine-status').textContent='Checking local Ollama model…';
+    $('paper-engine-status').textContent='Checking drafting availability…';
     try{
       const response=await fetch('/api/research/health',{cache:'no-store',signal:AbortSignal.timeout(8000)});
       if(!response.ok)throw new Error();
       const data=await response.json();ready=data.ready===true;
-      $('paper-engine-status').textContent=ready?'Connected to local '+data.model+'. No hosted AI call.':'Local model not ready. Start Ollama and install '+data.model+'.';
-    }catch{$('paper-engine-status').textContent='Local writing bridge not found. Start the documented local server instead of a static web server.';}
+      $('paper-engine-status').textContent=ready?(data.provider==='Cloudflare'?'Hosted drafting enabled · Cloudflare Workers AI':'Local drafting enabled'):'Drafting unavailable. You can still search and export sources.';
+    }catch{$('paper-engine-status').textContent='Drafting unavailable. You can still search and export sources.';}
     update();
   }
   function renderReview(result){
@@ -27,7 +25,7 @@
     if(draft.value.trim()&&!window.confirm('Replace the existing draft? Download or copy your current work first.'))return;
     const values={topic:$('paper-topic').value,objective:$('paper-objective').value,methods:$('paper-methods').value,findings:$('paper-findings').value,evidence:$('paper-evidence').value,section:$('paper-section').value};
     try{PaperCore.prepareInput(values);}catch(error){$('paper-status').textContent=error.message;return;}
-    generating=true;update();$('paper-status').textContent='Writing with the local model. This may take several minutes…';controller=new AbortController();
+    generating=true;update();$('paper-status').textContent='Generating your draft. This may take several minutes…';controller=new AbortController();
     try{
       const response=await fetch('/api/research/draft',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values),signal:controller.signal});
       const result=await response.json();if(!response.ok)throw new Error(result.error||'Generation failed.');

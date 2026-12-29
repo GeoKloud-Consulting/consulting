@@ -9,8 +9,8 @@ function links(id,rows){
  }));
 }
 function review(){
- $('review').textContent=Study.audit($('text').value,run.refs).join('\n');
- $('export').disabled=!$('text').value.trim();
+ $('review').textContent=!$('text').value.trim()?'No manuscript to check.':Study.audit($('text').value,run.refs).join('\n');
+ $('export').textContent=$('text').value.trim()?'Download research package (.zip)':'Download evidence package (.zip)';
 }
 $('text').oninput=review;
 $('export').onclick=()=>{
@@ -28,22 +28,23 @@ $('form').onsubmit=async e=>{
    run=await Study.collect(q);
    if(!run.refs.length)throw Error('No usable abstracts found. Try more specific search terms or use the manual workspace below.');
    let draft='';
-   if(location.protocol==='http:'&&['localhost','127.0.0.1'].includes(location.hostname)){
+   {
      try{
        const health=await fetch('/api/research/health',{signal:AbortSignal.timeout(8000)});
-       if(health.ok&&(await health.json()).ready){
-         $('status').textContent='Drafting from the retrieved evidence with your local model…';
+       const engine=health.ok?await health.json():{};
+       if(engine.ready){
+         $('status').textContent='Drafting from the retrieved evidence…';
          const response=await fetch('/api/research/draft',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Study.input(run)),signal:AbortSignal.timeout(250000)});
-         if(!response.ok)throw Error();
+         if(!response.ok){run.log.push((await response.json()).error||'Drafting unavailable.');throw Error();}
          const result=await response.json();
          if(!result.draft?.trim())throw Error();
-         draft=result.draft;run.mode='Local AI draft · '+result.model;run.log.push(...result.warnings);
+         draft=result.draft;run.mode=(engine.provider==='Cloudflare'?'Cloudflare AI draft · ':'Local AI draft · ')+result.model;run.log.push(...result.warnings);
        }
-     }catch{run.log.push('Local model request failed. No model output was used.');}
+     }catch{run.log.push('No generated draft was returned.');}
    }
    if(!draft){
-     run.mode=run.flood?'Prepared Nigeria case study · 20 October 2026 snapshot. No live AI generation.':'Evidence register only · connect Ollama below to generate a manuscript.';
-     draft=run.flood?Study.brief():'';
+     run.mode='Evidence package ready. No AI manuscript was generated.';
+     draft='';
    }
    $('text').value=draft;
    $('status').textContent=run.mode;
