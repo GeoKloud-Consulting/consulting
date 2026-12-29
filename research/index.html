@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#071b35">
+  <meta name="description" content="GeoKloud Consulting Research & Intelligence Centre. Plan a research project, discover Earth observation imagery, check DOI metadata, compare supplied text and discuss your geospatial analysis needs.">
+  <link rel="canonical" href="https://geokloudconsulting.com/research/">
+  <link rel="icon" href="../logo.png">
+  <title>Research &amp; Intelligence Centre | GeoKloud Consulting</title>
+  <link rel="stylesheet" href="research.css">
+  <script src="core.js" defer></script>
+  <script src="research.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../" aria-label="GeoKloud Consulting home">
+        <img src="../logo.png" alt="" width="44" height="44">
+        <span><b>GeoKloud</b><small>Consulting</small></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#capabilities">Capabilities</a><a href="#studio">Research tools</a><a href="#approach">Our approach</a>
+        <a class="nav-cta" href="#enquiry">Discuss a project</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="section-kicker">GeoKloud Research &amp; Intelligence Centre</p>
+          <h1>Evidence that informs.<br><em>Intelligence that delivers.</em></h1>
+          <p class="hero-description">Research, geospatial intelligence and practical analytics for institutions, researchers and organisations making consequential decisions.</p>
+          <div class="actions">
+            <a class="primary light" href="#studio">Open research tools <span aria-hidden="true">→</span></a>
+            <a class="quiet" href="#enquiry">Request a consultation <span aria-hidden="true">↗</span></a>
+          </div>
+          <p class="hero-note">From the research question to an evidence-led, reproducible workflow.</p>
+        </div>
+        <figure class="hero-media">
+          <img src="assets/river-landscape.webp" width="1536" height="1024" alt="Illustrative aerial landscape showing a winding river, vegetation and agricultural land" fetchpriority="high">
+          <figcaption>Illustrative landscape · not a measured satellite product</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="capabilities section" id="capabilities">
+      <div class="wrap">
+        <div class="section-heading">
+          <div><p class="section-kicker">What we can help with</p><h2>Research grounded in the real world</h2></div>
+          <p>Choose an area of expertise, or scope your project in the studio below. Every commissioned analysis is subject to data availability and expert review.</p>
+        </div>
+        <div class="capability-grid">
+          <article class="capability"><span class="service-type">Earth observation</span><h3>Geospatial intelligence</h3><p>Land-cover change, flood extent, environmental monitoring, spatial statistics and infrastructure mapping.</p><a href="#studio" data-plan="land-cover">Plan a spatial study <span aria-hidden="true">→</span></a></article>
+          <article class="capability"><span class="service-type">Evidence synthesis</span><h3>Scientific research</h3><p>Literature search strategies, research design, systematic reviews and reproducible methodology.</p><a href="#studio" data-plan="literature">Scope an evidence review <span aria-hidden="true">→</span></a></article>
+          <article class="capability"><span class="service-type">Quality assurance</span><h3>Research integrity</h3><p>Reference metadata checks, text overlap review, uncertainty reporting and statistical consistency.</p><a href="#studio" data-tool="doi">Check a DOI <span aria-hidden="true">→</span></a></article>
+          <article class="capability"><span class="service-type">Institutional projects</span><h3>Proposal &amp; policy intelligence</h3><p>Concept notes, technical study plans, funding-call requirements and decision-support briefs.</p><a href="#studio" data-plan="proposal">Prepare a project brief <span aria-hidden="true">→</span></a></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="studio" class="studio section">
+      <div class="wrap">
+        <div class="section-heading studio-intro">
+          <div><p class="section-kicker">GeoKloud Research Studio</p><h2>Start with the right evidence.</h2></div>
+          <p>Three free tools for early-stage research. Plan your methodology, retrieve scholarly metadata and discover candidate Earth observation scenes.</p>
+        </div>
+        <div class="studio-shell">
+          <div class="tool-tabs" role="tablist" aria-label="Research tools" aria-orientation="horizontal">
+            <button type="button" id="tab-planner" role="tab" aria-controls="panel-planner" aria-selected="true" tabindex="0" data-tab="planner"><span><b>Research planner</b><small>Scope a reproducible study</small></span></button>
+            <button type="button" id="tab-doi" role="tab" aria-controls="panel-doi" aria-selected="false" tabindex="-1" data-tab="doi"><span><b>DOI metadata checker</b><small>Check the source record</small></span></button>
+            <button type="button" id="tab-imagery" role="tab" aria-controls="panel-imagery" aria-selected="false" tabindex="-1" data-tab="imagery"><span><b>Satellite imagery finder</b><small>Discover candidate scenes</small></span></button>
+            <button type="button" id="tab-similarity" role="tab" aria-controls="panel-similarity" aria-selected="false" tabindex="-1" data-tab="similarity"><span><b>Text similarity</b><small>Compare two texts privately</small></span></button>
+          </div>
+
+          <section id="panel-planner" class="tool-panel" role="tabpanel" aria-labelledby="tab-planner">
+            <div class="tool-layout">
+              <div>
+                <h3>Build a research brief</h3>
+                <p class="muted">Create a starting methodology and quality-control checklist using guided templates. No model call or data upload is required.</p>
+                <form id="planner-form">
+                  <label for="research-focus">Research area</label>
+                  <select id="research-focus" name="focus" required>
+                    <option value="land-cover">Land-cover change</option><option value="flood">Flood extent &amp; exposure</option><option value="buildings">Building &amp; infrastructure mapping</option><option value="vegetation">Vegetation &amp; agricultural monitoring</option><option value="literature">Literature &amp; evidence review</option><option value="proposal">Proposal &amp; policy research</option>
+                  </select>
+                  <label for="question">Research question or project objective</label>
+                  <textarea id="question" name="question" rows="3" maxlength="1200" placeholder="e.g. Assess built-up expansion and vegetation loss…" required></textarea>
+                  <div class="form-grid">
+                    <div><label for="study-area">Study area / scope</label><input id="study-area" name="area" maxlength="180" placeholder="e.g. Abuja, Nigeria" required></div>
+                    <div><label for="study-period">Study period</label><input id="study-period" name="period" maxlength="100" placeholder="e.g. 2000–2025" required></div>
+                  </div>
+                  <label for="deliverable">Intended output</label>
+                  <select id="deliverable" name="deliverable"><option>Technical report and maps</option><option>Research methodology</option><option>Policy brief</option><option>Proposal or concept note</option><option>Dataset and reproducible workflow</option></select>
+                  <button type="submit" class="primary">Build research brief <span aria-hidden="true">→</span></button>
+                </form>
+              </div>
+              <div class="tool-output" id="plan-output" aria-live="polite" aria-atomic="false">
+                <div id="plan-empty" class="empty-state"><h4>Your research brief</h4><p>Enter your study objective and scope to receive suggested evidence, analysis steps, validation checks and deliverables.</p></div>
+                <div id="plan-result" hidden>
+                  <h4 id="plan-title"></h4><p id="plan-summary" class="summary-text"></p>
+                  <h5>Candidate evidence and data</h5><ul id="plan-sources"></ul>
+                  <h5>Proposed workflow</h5><ol id="plan-steps"></ol>
+                  <h5>Quality and verification gates</h5><ul id="plan-checks"></ul>
+                  <p class="small muted">Preliminary template, not a completed research analysis or a verified proposal.</p>
+                  <div class="actions small-actions"><button id="plan-download" type="button" class="secondary">Download brief</button><button id="plan-enquiry" type="button" class="secondary">Use for enquiry</button></div>
+                </div>
+                <p class="status" id="plan-status" role="status"></p>
+              </div>
+            </div>
+          </section>
+
+          <section id="panel-doi" class="tool-panel" role="tabpanel" aria-labelledby="tab-doi" hidden>
+            <div class="tool-layout">
+              <div>
+                <h3>Check a reference</h3>
+                <p class="muted">Retrieve the DOI's public metadata from Crossref or DataCite. Compare it with the details you intend to cite.</p>
+                <form id="doi-form">
+                  <label for="doi">DOI or DOI URL</label><input id="doi" name="doi" required maxlength="300" placeholder="10.1038/nature14539" autocomplete="off" spellcheck="false">
+                  <label for="expected-title">Expected title <span>(optional)</span></label><input id="expected-title" name="title" maxlength="400" placeholder="Title in your reference list">
+                  <div class="form-grid"><div><label for="expected-author">First author's family name <span>(optional)</span></label><input id="expected-author" name="author" maxlength="100"></div><div><label for="expected-year">Expected year <span>(optional)</span></label><input id="expected-year" name="year" type="number" min="1000" max="2100" step="1"></div></div>
+                  <button class="primary" type="submit" id="doi-submit">Look up DOI <span aria-hidden="true">→</span></button>
+                </form>
+                <p class="small">Only the DOI is sent to the public scholarly APIs. Optional comparison fields remain in your browser.</p>
+              </div>
+              <div class="tool-output" aria-live="polite" aria-atomic="false">
+                <div id="doi-empty" class="empty-state"><h4>Reference metadata</h4><p>Look up a DOI to see the deposited title, authors, publication year and registry. Metadata retrieval cannot establish whether a paper supports a claim or is free of retraction concerns.</p></div>
+                <div id="doi-result" hidden>
+                  <p class="result-label" id="doi-outcome"></p><h4 id="doi-title"></h4><dl id="doi-facts" class="facts"></dl>
+                  <ul id="doi-comparisons" class="checks"></ul><p id="doi-notice" class="notice" hidden></p>
+                  <div class="actions small-actions"><a class="secondary" id="doi-resolve" target="_blank" rel="noopener noreferrer">Open source ↗</a><button id="doi-download" class="secondary" type="button">Download metadata</button></div>
+                </div>
+                <p class="status" id="doi-status" role="status"></p>
+              </div>
+            </div>
+          </section>
+
+          <section id="panel-imagery" class="tool-panel" role="tabpanel" aria-labelledby="tab-imagery" hidden>
+            <div class="tool-layout">
+              <div>
+                <h3>Discover satellite scenes</h3>
+                <p class="muted">Search an open STAC catalogue for candidate scenes by a WGS84 bounding box and dates. This is metadata discovery, not a cloud-free composite or image analysis.</p>
+                <form id="imagery-form">
+                  <label for="collection">Imagery collection</label><select id="collection" name="collection"><option value="sentinel-2-l2a">Sentinel-2 Level-2A</option><option value="landsat-c2-l2">Landsat Collection 2 Level-2</option></select>
+                  <label for="bbox">Bounding box (west, south, east, north)</label><input id="bbox" name="bbox" required maxlength="120" placeholder="7.25, 8.8, 7.65, 9.2" aria-describedby="bbox-help"><small id="bbox-help">Decimal degrees (longitude, latitude). Maximum span: 5° in each direction.</small>
+                  <div class="form-grid"><div><label for="start-date">Start date</label><input id="start-date" name="start" type="date" required></div><div><label for="end-date">End date</label><input id="end-date" name="end" type="date" required></div></div>
+                  <label for="cloud">Maximum scene cloud cover (%)</label><input id="cloud" name="cloud" type="number" min="0" max="100" value="30" required>
+                  <div class="actions small-actions"><button type="submit" id="imagery-submit" class="primary">Search imagery</button><button type="button" id="imagery-example" class="secondary">Load Abuja example</button></div>
+                </form>
+                <p class="small">Search coordinates and dates are sent to Element 84 Earth Search. No imagery is uploaded or stored by GeoKloud.</p>
+              </div>
+              <div class="tool-output" aria-live="polite" aria-atomic="false">
+                <div id="imagery-empty" class="empty-state"><h4>Candidate scenes</h4><p>Use a bounding box and time range of up to 366 days. We return at most ten matching scenes and their catalogue metadata.</p></div>
+                <div id="imagery-result" hidden><h4 id="imagery-title"></h4><p id="imagery-summary" class="small"></p><div class="scene-list" id="imagery-scenes"></div><div class="actions small-actions"><button id="imagery-download" type="button" class="secondary">Download scene list</button><a href="https://element84.com/earth-search/" target="_blank" rel="noopener noreferrer" class="secondary">Explore catalogue ↗</a></div></div>
+                <p class="status" id="imagery-status" role="status"></p>
+              </div>
+            </div>
+          </section>
+
+          <section id="panel-similarity" class="tool-panel" role="tabpanel" aria-labelledby="tab-similarity" hidden>
+            <div class="tool-layout">
+              <div>
+                <h3>Compare two texts</h3>
+                <p class="muted">Review exact sequences of eight consecutive words shared by a draft and a supplied reference. Text stays in this browser; no external corpus is searched.</p>
+                <form id="similarity-form">
+                  <label for="draft-text">Draft text</label><textarea id="draft-text" name="draft" rows="7" maxlength="30000" required placeholder="Paste the text you want to review"></textarea>
+                  <label for="source-text">Reference text</label><textarea id="source-text" name="source" rows="7" maxlength="30000" required placeholder="Paste the text to compare against"></textarea>
+                  <div class="actions small-actions"><button class="primary" type="submit">Compare texts</button><button class="secondary" id="similarity-clear" type="button">Clear texts</button></div>
+                </form>
+                <p class="small">This is a pairwise lexical comparison, not an AI detector, a paraphrase detector or a verdict of plagiarism.</p>
+              </div>
+              <div class="tool-output" aria-live="polite" aria-atomic="false">
+                <div id="similarity-empty" class="empty-state"><h4>Text overlap</h4><p>Paste two texts of at least eight words each. The result shows the share of words in each text that belong to a matched sequence, and example sequences for review.</p></div>
+                <div id="similarity-result" hidden><h4>Matching text coverage</h4><dl class="facts" id="similarity-facts"></dl><h5>Example matching sequences</h5><ul id="similarity-matches"></ul><p class="notice">Common language, correctly cited quotations and boilerplate can match. No match does not establish originality; review the context and attribution yourself.</p><button class="secondary" type="button" id="similarity-download">Download comparison</button></div>
+                <p class="status" id="similarity-status" role="status"></p>
+              </div>
+            </div>
+          </section>
+        </div>
+        <p class="studio-disclosure">The studio currently uses guided templates, local text comparison and public metadata APIs, not a live generative AI agent. Full spatial modelling, automated imagery processing and institutional reports require analyst-led execution and validation.</p>
+      </div>
+    </section>
+
+    <section id="approach" class="section approach">
+      <div class="wrap approach-grid">
+        <div><p class="section-kicker">Our research approach</p><h2>From question to defensible evidence.</h2><p>Research becomes useful when findings can be traced back to data, methods and decisions. We prioritise provenance, transparent assumptions and appropriate validation over automated claims.</p><a class="text-link" href="#enquiry">Discuss an analytical workflow →</a></div>
+        <ol class="process">
+          <li><div><strong>Define the problem</strong><p>Clarify scope, decision needs, geography and intended outputs.</p></div></li>
+          <li><div><strong>Discover the evidence</strong><p>Find relevant records, open data and suitable imagery; record dates and sources.</p></div></li>
+          <li><div><strong>Analyse and validate</strong><p>Choose a reproducible method, assess accuracy and document uncertainty.</p></div></li>
+          <li><div><strong>Deliver and review</strong><p>Develop maps, datasets or reports with human oversight.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="enquiry" class="enquiry section">
+      <div class="wrap enquiry-grid">
+        <div><p class="section-kicker">Project enquiries</p><h2>Let's discuss your next research project.</h2><p>Tell us what you want to achieve. We will assess the scope, available data and appropriate deliverables before agreeing on a work plan.</p><p><a class="direct-email" href="mailto:geokloudconsulting@gmail.com">geokloudconsulting@gmail.com</a></p></div>
+        <form id="enquiry-form" class="enquiry-form">
+          <div class="form-grid"><div><label for="enquiry-name">Name</label><input name="name" id="enquiry-name" required maxlength="100" autocomplete="name"></div><div><label for="organisation">Organisation <span>(optional)</span></label><input name="organisation" id="organisation" maxlength="120" autocomplete="organization"></div></div>
+          <label for="contact">Email</label><input id="contact" name="email" type="email" maxlength="150" required autocomplete="email">
+          <label for="enquiry-service">Area of interest</label><select id="enquiry-service" name="service"><option>Geospatial intelligence</option><option>Scientific research</option><option>Research integrity</option><option>Proposal and policy intelligence</option><option>Other</option></select>
+          <label for="project">Project summary</label><textarea name="project" id="project" rows="5" maxlength="1600" required placeholder="Describe the problem, region, preferred outputs and timeline."></textarea>
+          <p class="small muted">Please don't include confidential documents or personal research data. Your information stays in your browser until you choose to open or send an email.</p>
+          <button type="submit" class="primary">Prepare email enquiry <span aria-hidden="true">→</span></button>
+          <div id="enquiry-draft" hidden><p class="notice" id="enquiry-preview"></p><div class="actions small-actions"><a id="enquiry-mail" class="secondary">Open email app ↗</a><button id="enquiry-copy" type="button" class="secondary">Copy enquiry</button></div></div>
+          <p id="enquiry-status" class="status" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap footer-grid">
+      <div><strong>GeoKloud Consulting</strong><p>Geospatial intelligence, research and technology.</p></div>
+      <div><a href="../">Consulting home</a><a href="#studio">Research tools</a><a href="https://academy.geokloudconsulting.com/">GeoKloud Academy</a></div>
+      <div><p>Research workflows informed by <a href="https://github.com/KalarisLabs/research-agent-skills" target="_blank" rel="noopener noreferrer">Research Agent Skills</a> and <a href="https://github.com/opengeos/geoai" target="_blank" rel="noopener noreferrer">GeoAI</a>. Metadata: Crossref, DataCite and Element 84. Text comparison uses a local exact-word method.</p><p class="small">© 2027 GeoKloud Consulting</p></div>
+    </div>
+  </footer>
+</body>
+</html>
