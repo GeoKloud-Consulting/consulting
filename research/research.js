@@ -58,14 +58,17 @@ $("doi-download").addEventListener("click",()=>{if(doi)save("geokloud-doi-metada
 }
 
 if($('imagery-form')){
-let imagery;
+let imagery,revision=0;
+$("imagery-form").addEventListener("input",()=>{
+ revision++;imagery=null;show("imagery",false);status("imagery","");$("imagery-submit").disabled=false;
+});
 function externalLink(label,url){const a=node("a",label);a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.referrerPolicy="no-referrer";return a;}
 function formatAssetSize(bytes){return bytes>=1048576?(bytes/1048576).toFixed(1)+" MB":bytes>=1024?(bytes/1024).toFixed(1)+" KB":bytes+" B";}
 $("imagery-example").addEventListener("click",()=>{$("collection").value="sentinel-2-l2a";$("bbox").value="7.25, 8.8, 7.65, 9.2";$("start-date").value="2025-01-01";$("end-date").value="2025-02-28";$("cloud").value="30";});
 $("imagery-form").addEventListener("submit",async e=>{
-  e.preventDefault();const input=values(e.currentTarget);$("imagery-submit").disabled=true;imagery=null;show("imagery",false);status("imagery","Searching Earth Search…");
+  e.preventDefault();const ticket=++revision,input=values(e.currentTarget);$("imagery-submit").disabled=true;imagery=null;show("imagery",false);status("imagery","Searching Earth Search…");
   try{
-    imagery=await core.searchImagery(input);
+    const result=await core.searchImagery(input);if(ticket!==revision)return;imagery=result;
     $("imagery-title").textContent=imagery.scenes.length?imagery.scenes.length+" candidate scene"+(imagery.scenes.length===1?"":"s"):"No matching scenes returned";
     $("imagery-summary").textContent="Open a scene’s image files to download the original bands or visual composite where available. Source files cover the full scene, not just your bounding box; scene cloud cover does not guarantee clear pixels in your study area.";
     $("imagery-scenes").replaceChildren(...imagery.scenes.map(scene=>{
@@ -112,7 +115,7 @@ $("imagery-form").addEventListener("submit",async e=>{
       return el;
     }));
     $("imagery-download").disabled=!imagery.scenes.length;$("imagery-map").disabled=!imagery.scenes.some(s=>s.bbox);show("imagery",true);status("imagery","");
-  }catch(err){status("imagery",err.message==="Failed to fetch"?"Could not reach the catalogue; try again later.":err.message,true);}finally{$("imagery-submit").disabled=false;}
+  }catch(err){if(ticket===revision)status("imagery",err.message==="Failed to fetch"?"Could not reach the catalogue; try again later.":err.message,true);}finally{if(ticket===revision)$("imagery-submit").disabled=false;}
 });
 $("imagery-download").addEventListener("click",()=>{if(imagery?.scenes.length)save("geokloud-scene-list.json",JSON.stringify(imagery,null,2),"application/json");});
 $("imagery-map").addEventListener("click",()=>{
@@ -169,5 +172,3 @@ $("enquiry-form").addEventListener("submit",e=>{
 $("enquiry-copy").addEventListener("click",async()=>{if(!draft)return;try{await navigator.clipboard.writeText(draft);status("enquiry","Draft copied.");}catch{status("enquiry","Clipboard unavailable. Select and copy the displayed draft.",true);}});
 
 }
-
-

@@ -1,0 +1,28 @@
+.aoi-picker{min-width:0;margin:8px 0 14px}
+#aoi-map{height:clamp(280px,39vh,440px);isolation:isolate;border:1px solid #aabfcf;border-radius:10px;background:#e5eff2}
+#aoi-map.picking{cursor:crosshair}
+#aoi-map .leaflet-control-attribution{font-size:11px;line-height:1.4}
+#aoi-actions{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+#aoi-actions button{margin:0;font-size:.86rem;min-height:40px;padding:8px 13px}
+#aoi-note,#aoi-error{font-size:.87rem;color:#294762;display:block}
+#aoi-error{color:#943719}
+#aoi-actions[hidden],#aoi-map[hidden],.period [hidden]{display:none!important}
+.period{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.period>div{flex:1 1 120px}
+.period label{display:block;margin:6px 0}
+.period input,.period select{margin:0}
+#analysis{min-width:0}
+#analysis details{margin-top:18px}
+#analysis summary{cursor:pointer;font-weight:600}
+#analysis [hidden]{display:none!important}
+#scene-links{max-height:22rem;overflow:auto;overflow-wrap:anywhere}
+#scene-links a{display:block;padding:6px 0}
+#analysis .actions{gap:10px}
+#analysis pre{white-space:pre-wrap}
+#analysis canvas{max-width:100%}
+.aoi-picker details{margin:12px 0}
+.aoi-picker summary,#scene-links summary{color:#154f7e;cursor:pointer;font-weight:650}
+#scene-links details{border-bottom:1px solid #dce5ea;padding:12px 0}
+#aoi-map .leaflet-control-zoom a{padding:0;margin:0;color:#103c63;text-decoration:none}
+#aoi-map .leaflet-tile{max-width:none!important;max-height:none!important}
+#aoi-map .leaflet-control-attribution a{display:inline;font-size:inherit}

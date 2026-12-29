@@ -10,7 +10,7 @@
   <title>GeoKloud Map Studio | GeoKloud Consulting</title>
   <link rel="stylesheet" href="research.css">
   <script src="map-core.js" defer></script>
-  <script src="map-studio.js" defer></script>
+  <script src="vector-import.js" defer></script><script src="map-studio.js" defer></script>
 <link rel="stylesheet" href="suite.css">
   <script src="suite.js" defer></script>
   <script src="suite-ui.js" defer></script>
@@ -39,8 +39,8 @@
       <div class="map-workbench">
         <aside class="map-controls" aria-label="Map editing controls">
           <h2>Data &amp; styling</h2>
-          <label for="map-vector">GeoJSON layer (WGS84)</label><input id="map-vector" type="file" accept=".geojson,.json,application/geo+json,application/json">
-          <p class="small">Up to 4 MB, 500 features, 30,000 coordinates. Points, lines and polygons.</p>
+          <label for="map-vector">Shapefile, KML, CSV or GeoJSON</label><input id="map-vector" type="file" multiple accept=".geojson,.json,.kml,.csv,.zip,.shp,.shx,.dbf,.prj,.cpg">
+          <p class="small">Shapefile ZIP or matching .shp, .dbf and .prj files together. Without .prj use WGS84. CSV needs longitude and latitude columns. Up to 4 MB, 500 features and 30,000 coordinates.</p>
           <details class="map-detail"><summary>Add a georeferenced image</summary><label for="map-raster">Local PNG or JPEG</label><input id="map-raster" type="file" accept="image/png,image/jpeg"><label for="map-raster-bounds">WGS84 bounds (west, south, east, north)</label><input id="map-raster-bounds" placeholder="7.25, 8.8, 7.65, 9.2" maxlength="100"><p class="small">Use an existing north-up, EPSG:4326 image with known bounds. No GeoTIFF, analysis or reprojection. Limit 15 MB / 20 megapixels.</p><button type="button" id="map-raster-load" class="secondary">Add image</button><label for="map-raster-opacity">Image opacity</label><input id="map-raster-opacity" type="range" min="0" max="100" value="100"><label for="map-raster-legend">Raster legend (optional)</label><textarea id="map-raster-legend" rows="3" maxlength="600" placeholder="#26875d | Vegetation"></textarea><p class="small">One colour and class per line, up to eight.</p></details>
           <div class="actions small-actions"><button type="button" id="map-sample" class="secondary">Load sample</button><button type="button" id="map-clear" class="secondary">Clear map</button><a class="text-link" href="#map-preview">View layout ↓</a></div>
           <hr>

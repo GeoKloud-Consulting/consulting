@@ -108,27 +108,12 @@ if($('indicators')){
    }catch(error){$('summary').textContent=error.message;}
  }
  const switchKind=()=>{
-   reset();$('observations').value='';$('rain-fields').hidden=$('indicator').value!=='rainfall';
+   reset();$('observations').value='';
    $('unit').textContent=S.units[$('indicator').value];showData($('related'),$('indicator').value);
  };
  $('indicator').onchange=switchKind;switchKind();
  $('observations').oninput=reset;
  $('indicators').onsubmit=e=>{e.preventDefault();render();};
- $('rain-fetch').onclick=async()=>{
-   reset();const current=version;
-   try{
-     const url=S.rainfall($('lat').value,$('lon').value,$('start').value,$('end').value);
-     $('summary').textContent='Loading daily rainfall…';
-     const r=await fetch(url,{signal:AbortSignal.timeout(18000),credentials:'omit'});
-     if(!r.ok)throw Error('NASA POWER unavailable. Paste your observations below.');
-     const json=await r.json();
-     if(current!==version)return;
-     const data=Object.entries(json.properties?.parameter?.PRECTOTCORR||{}).filter(([k,n])=>/^\d{8}$/.test(k)&&Number.isFinite(n)&&n>=0).sort();
-     if(!data.length||data.length>100)throw Error('Choose a period with 1–100 available days.');
-     $('observations').value=data.map(row=>row.join(',')).join('\n');render();
-     $('summary').textContent+=' · NASA POWER · '+data.length+' valid days. Missing days omitted.';
-   }catch(error){if(current===version)$('summary').textContent=error.message;}
- };
- $('rain-fields').oninput=()=>{reset();$('observations').value='';};
+ document.addEventListener('aoi-reset',()=>{reset();$('observations').value='';});
 }
 })();

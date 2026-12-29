@@ -14,6 +14,10 @@
 <link rel="stylesheet" href="suite.css">
   <script src="suite.js" defer></script>
   <script src="suite-ui.js" defer></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="aoi.css">
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+  <script defer src="map-core.js"></script><script defer src="vector-import.js"></script><script defer src="aoi.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -42,8 +46,10 @@
                 <p class="muted">Search the open Earth Search catalogue by location and dates, then access the original image files and spectral bands returned for each scene.</p>
                 <form id="imagery-form">
                   <label for="collection">Imagery collection</label><select id="collection" name="collection"><option value="sentinel-2-l2a">Sentinel-2 Level-2A</option><option value="landsat-c2-l2">Landsat Collection 2 Level-2</option></select>
-                  <label for="bbox">Bounding box (west, south, east, north)</label><input id="bbox" name="bbox" required maxlength="120" placeholder="7.25, 8.8, 7.65, 9.2" aria-describedby="bbox-help"><small id="bbox-help">Decimal degrees (longitude, latitude). Maximum span: 5° in each direction.</small>
-                  <div class="form-grid"><div><label for="start-date">Start date</label><input id="start-date" name="start" type="date" required></div><div><label for="end-date">End date</label><input id="end-date" name="end" type="date" required></div></div>
+                  <div class="aoi-picker"><div id="aoi-map" role="region" aria-label="Study area basemap"></div>
+<div id="aoi-actions"><button type="button" class="primary" id="pick" aria-pressed="false">Select area</button><button type="button" class="secondary" id="extent">Use map view</button><button type="button" class="secondary" id="fit-area">Fit selection</button><button type="button" class="secondary" id="aoi-clear">Clear</button></div>
+<details><summary>Use a file’s bounds</summary><label for="aoi-file">Shapefile, KML, CSV or GeoJSON</label><input type="file" multiple id="aoi-file" accept=".geojson,.json,.kml,.csv,.zip,.shp,.shx,.dbf,.prj,.cpg"><p class="small">Shapefile ZIP or matching .shp, .dbf and .prj files together. Without .prj use WGS84. CSV needs longitude and latitude columns. Up to 4 MB, 500 features and 30,000 coordinates. The blue rectangle sets the search area. Single points receive a small margin.</p></details><span id="aoi-note" role="status"></span><span id="aoi-error"></span></div><label for="bbox">Bounding box (west, south, east, north)</label><input id="bbox" name="bbox" required maxlength="120" placeholder="7.25, 8.8, 7.65, 9.2" aria-describedby="bbox-help"><small id="bbox-help">Decimal degrees (longitude, latitude). Maximum span: 5° in each direction.</small>
+                  <label for="whole-year">Fill dates by year</label><select id="whole-year"><option value="">Custom date range</option></select><div class="form-grid"><div><label for="start-date">Start date</label><input id="start-date" name="start" type="date" required></div><div><label for="end-date">End date</label><input id="end-date" name="end" type="date" required></div></div>
                   <label for="cloud">Maximum scene cloud cover (%)</label><input id="cloud" name="cloud" type="number" min="0" max="100" value="30" required>
                   <div class="actions small-actions"><button type="submit" id="imagery-submit" class="primary">Search imagery</button><button type="button" id="imagery-example" class="secondary">Load Abuja example</button></div>
                 </form>

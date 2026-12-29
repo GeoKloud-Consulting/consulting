@@ -12,7 +12,7 @@ for(const name of fs.readdirSync(path.join(root,'research'))){
 for(const name of fs.readdirSync(path.join(root,'research','assets'))){
  if(/^[\w-]+\.(?:webp|png|jpg|jpeg)$/.test(name))copy('research/assets/'+name);
 }
-for(const dir of ['opportunities','impact']){
+for(const dir of ['opportunities']){
  fs.mkdirSync(path.join(out,dir),{recursive:true});
  for(const name of fs.readdirSync(path.join(root,dir))){
   if(/^[\w-]+\.(?:html|css|js|json)$/.test(name))copy(dir+'/'+name);

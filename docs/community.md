@@ -1,6 +1,6 @@
-# Opportunities and impact
+# Opportunities
 
-Preview from the repository root with a static HTTP server. Open /opportunities/index.html and /impact/index.html. Run node --test tests/community.test.cjs. Both pages also ship in the staged research Worker after staging and redeploying.
+Preview from the repository root with a static HTTP server. Open /opportunities/index.html. Run node --test tests/community.test.cjs. The Hub also ships in the staged research Worker after staging and redeploying.
 
 ## Opportunity refresh
 
@@ -14,8 +14,5 @@ To enable daily updates without publishing the private tracker:
 4. Set feed in opportunities/app.js to the public /exec URL and redeploy the site. Confirm the date reads Tracker refreshed. Reopening the page reads the latest published rows. If the endpoint fails the dated snapshot appears instead. For urgent withdrawals also remove the listing from the fallback snapshot. Refresh the snapshot periodically by saving the filtered JSON as opportunities/listings.json.
 5. Sponsorship enquiries are email drafts. Review the official source, pricing, dates and disclosure before accepting a campaign. No payment, guaranteed placement or sponsored ranking is enabled.
 
-## Annual impact close
 
-Record aggregate programme participations in impact/records.json. The initial snapshot comes from the Academy homepage country data (window.GK_COUNTRIES) and the separately published headline. Reconcile these with programme registers before using the figures for a proposal. Do not treat attendance as completion, or add up programme entries to claim unique people.
-
-For each outcome add a nonnegative integer value, verifiedOn (ISO date) and evidence (public HTTPS report URL) after review. Keep individual-level records, employment confirmations and private evidence off the public site. Count completions against approved completion records, volunteer hours against validated logs, projects against accepted deliverables, and paid placements against confirmed paid work. Deduplicate people within a reporting year for the employment measure. Before starting a new year archive records.json under a dated filename, export CSV and print the annual view. The page reads the current reporting year only.
+The impact page and records are paused. Restore from commit 144072b only after reconciliation.

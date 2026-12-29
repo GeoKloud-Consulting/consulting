@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {filter,key,totals,category}=require('../opportunities/community.js');
 const publish=require('../opportunities/tracker.js');
-const listings=require('../opportunities/listings.json'),impact=require('../impact/records.json');
+const listings=require('../opportunities/listings.json');
 const headers='Title|Organisation|Category|Country|Location|Description|Eligibility|Funding details|Requirements|Required documents|Application deadline|Official application URL|Original source URL|Date discovered|Link check|Evidence URL|Evidence excerpt|Missing fields|Status|Change note|Last verified'.split('|');
 const today='2026-12-29';
 const row=['Title','Org','Job','Nigeria','Home Based','Summary','INTERNAL','','','','2026-12-30','https://example.org/apply','','2026-12-29','ok','','INTERNAL','','Published','INTERNAL','2026-12-29'];
@@ -25,12 +25,4 @@ test('saved filters, remote search, rolling dates and deadline boundaries',()=>{
 test('snapshot contains unique usable destinations and dated listings',()=>{
  assert.equal(new Set(listings.items.map(key)).size,listings.items.length);
  assert.equal(filter(listings.items,base,listings.day).length,listings.items.length);
-});
-test('programme totals do not silently substitute the headline total',()=>{
- const all=totals(impact.rows,'');
- assert.equal(all.count,208);assert.equal(all.rows.length,15);
- assert.equal(totals(impact.rows,'Cohort 1').count,21);
- assert.equal(totals(impact.rows,'Cohort 2').count,27);
- assert.equal(totals(impact.rows,'SAE 2026').count,160);
- assert.equal(impact.headline-all.count,5);
 });

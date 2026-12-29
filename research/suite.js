@@ -31,7 +31,7 @@ function series(text,kind){
  if(!Object.hasOwn(units,kind))throw Error('Select an indicator.');
  const rows=text.trim().split(/\r?\n/);
  if(/^label,value$/i.test(rows[0]))rows.shift();
- if(!rows.length||rows.length>100)throw Error('Provide 1–100 observations.');
+ if(!rows.length||rows.length>366)throw Error('Provide 1–366 observations.');
  const seen=new Set();
  const data=rows.map((row,i)=>{
    const [label,v,...rest]=row.split(',').map(s=>s.trim()),n=Number(v);

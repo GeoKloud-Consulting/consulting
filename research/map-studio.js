@@ -24,7 +24,7 @@
     fit("GEOKLOUD CONSULTING",70,64,1240,22,"700","#1b5689");
     fit(value("map-title")||"Map layout",70,127,1660,56,"700","#071b35");
     fit("Add a local layer to create your map",plot.x+75,plot.y+plot.height/2,plot.width-150,37,"600","#1b5689");
-    fit("GeoJSON or a PNG/JPEG with known WGS84 bounds",plot.x+75,plot.y+plot.height/2+52,plot.width-140,26,"400","#506377");
+    fit("Shapefile, KML, CSV, GeoJSON or a georeferenced PNG/JPEG",plot.x+75,plot.y+plot.height/2+52,plot.width-140,26,"400","#506377");
   }
   function niceStep(span){
     const raw=span/5,unit=10**Math.floor(Math.log10(raw));
@@ -95,9 +95,9 @@
   $("map-vector").addEventListener("change",async e=>{
     const version=++vectorVersion,file=e.target.files?.[0];if(!file)return;
     try{
-      if(file.size>4*1024*1024)throw Error("GeoJSON must be no larger than 4 MB.");
-      const raw=JSON.parse(await file.text());if(version!==vectorVersion)return;
-      loadVector(raw,"User-supplied GeoJSON: "+file.name.slice(0,80));
+      status("Reading spatial data…");
+      const raw=await globalThis.GKVector.read(e.target.files);if(version!==vectorVersion)return;
+      loadVector(raw,"Local layer: "+file.name.slice(0,80));
     }catch(err){if(version===vectorVersion)status(err instanceof SyntaxError?"The file is not valid GeoJSON JSON.":err.message+" The previous layer, if any, is unchanged.",true);}
   });
   $("map-raster-load").addEventListener("click",async ()=>{
