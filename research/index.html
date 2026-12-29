@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="overview-deck">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="research.css">
   <link rel="stylesheet" href="overview.css">
   <script src="overview-scroll.js" defer></script>
+  <script src="overview-deck.js" defer></script>
 </head>
 <body class="research-overview">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -29,8 +30,15 @@
       </nav>
     </div>
   </header>
+  <nav class="overview-slide-nav" aria-label="Overview sections">
+    <a href="#overview-intro" data-slide-link aria-label="Introduction" title="Introduction" aria-current="location"></a>
+    <a href="#studio" data-slide-link aria-label="Research workspace" title="Research workspace"></a>
+    <a href="#capabilities" data-slide-link aria-label="Consulting capabilities" title="Consulting capabilities"></a>
+    <a href="#ecosystem" data-slide-link aria-label="GeoKloud ecosystem and project enquiries" title="GeoKloud ecosystem and project enquiries"></a>
+    <a href="#research-footer" data-slide-link aria-label="Footer and contact links" title="Footer and contact links"></a>
+  </nav>
   <main id="main">
-    <section class="hero aerial-scene scene-hero" data-scene>
+    <section id="overview-intro" class="hero aerial-scene scene-hero" data-slide data-scene>
       <div class="scene-backdrop" aria-hidden="true"><img data-scene-image src="assets/river-landscape.webp" alt="" width="1536" height="1024" fetchpriority="high" decoding="async"></div>
       <div class="wrap hero-grid scene-content" data-scene-content>
         <div class="hero-copy">
@@ -46,7 +54,7 @@
       </div>
       <p class="scene-credit">Landscape perspective · conceptual aerial illustration</p>
     </section>
-    <section id="studio" class="section studio-entry aerial-scene scene-workspace" data-scene>
+    <section id="studio" class="section studio-entry aerial-scene scene-workspace" data-slide data-scene>
       <div class="scene-backdrop" aria-hidden="true"><img data-scene-image src="assets/urban-landscape.webp" alt="" width="1280" height="853" loading="lazy" decoding="async"></div>
       <div class="wrap entry-grid scene-content" data-scene-content>
       <div class="entry-intro"><h2>Your research workspace.</h2><p>Start where you are. Move from a research question to data discovery, source checking and a map layout.</p><a href="tools.html" class="secondary">View all research tools →</a></div>
@@ -54,7 +62,7 @@
     </div>
       <p class="scene-credit">Urban geography · conceptual aerial illustration</p>
     </section>
-    <section id="capabilities" class="section services-band aerial-scene scene-services" data-scene>
+    <section id="capabilities" class="section services-band aerial-scene scene-services" data-slide data-scene>
       <div class="scene-backdrop" aria-hidden="true"><img data-scene-image src="assets/field-landscape.webp" alt="" width="1280" height="853" loading="lazy" decoding="async"></div>
       <div class="wrap scene-content" data-scene-content>
       <div class="section-heading"><div><h2>Research that serves decisions.</h2></div><p>For institutions, researchers and organisations that need documented evidence and defensible methods.</p></div>
@@ -67,14 +75,16 @@
     </div>
       <p class="scene-credit">Land and water systems · conceptual aerial illustration</p>
     </section>
-    <section class="section ecosystem"><div class="wrap"><div class="section-heading"><h2>The GeoKloud ecosystem.</h2><p>One place for research, geospatial utilities and skills development.</p></div><div class="ecosystem-grid">
+    <div id="ecosystem" class="overview-final-slide" data-slide>
+      <section class="section ecosystem"><div class="wrap"><div class="section-heading"><h2>The GeoKloud ecosystem.</h2><p>One place for research, geospatial utilities and skills development.</p></div><div class="ecosystem-grid">
       <a href="../" class="ecosystem-link"><strong>GeoKloud Consulting</strong><p>Professional geospatial and technology services.</p><span>Visit Consulting →</span></a>
       <a href="../geospatial-calculator/" class="ecosystem-link"><strong>Geospatial calculator</strong><p>Coordinate conversion, measurement and spatial utilities.</p><span>Open calculator →</span></a>
       <a href="https://academy.geokloudconsulting.com/" class="ecosystem-link"><strong>GeoKloud Academy</strong><p>Mentorship, practical learning and professional development.</p><span>Visit Academy ↗</span></a>
     </div></div></section>
-    <section id="enquiry" class="consult-cta"><div class="wrap"><div><h2>Have a project in mind?</h2><p>Tell us your objectives and intended outputs.</p></div><a class="primary light" href="enquiry.html">Discuss your project →</a></div></section>
+      <section id="enquiry" class="consult-cta"><div class="wrap"><div><h2>Have a project in mind?</h2><p>Tell us your objectives and intended outputs.</p></div><a class="primary light" href="enquiry.html">Discuss your project →</a></div></section>
+    </div>
   </main>
-  <footer class="site-footer"><div class="wrap">
+  <footer id="research-footer" class="site-footer" data-slide data-slide-edge="end"><div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand"><strong>GeoKloud Consulting</strong><p>Research &amp; Intelligence Centre</p><a href="mailto:geokloudconsulting@gmail.com">geokloudconsulting@gmail.com</a></div>
       <div><h3>Research</h3><a href="capabilities.html">Capabilities</a><a href="tools.html">Research tools</a><a href="map.html">Map studio</a><a href="approach.html">Methods &amp; sources</a></div>
@@ -84,5 +94,6 @@
   </div></footer>
 </body>
 </html>
+
 
 

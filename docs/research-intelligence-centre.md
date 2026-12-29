@@ -15,13 +15,13 @@ Navigation uses ordinary links rather than in-page tabs, so pages can be bookmar
 
 ## Overview scroll experience
 
-The Overview uses three conceptual aerial landscapes, overlaid text and a small, native-scroll parallax enhancement. The city and field backgrounds are lazy-loaded, compressed local WebP images (about 0.5 MB combined). They are generated illustrations, not actual satellite observations, and each scene carries a visible caption. No remote image feed, scroll library or new hosting service is involved. The main research tools and other pages keep their static layouts. The animation respects reduced-motion preferences; without JavaScript, the image backgrounds and all content remain available.
+The Overview uses three conceptual aerial landscapes, overlaid text and a small, native-scroll parallax enhancement. The city and field backgrounds are lazy-loaded, compressed local WebP images (about 0.5 MB combined). They are generated illustrations, not actual satellite observations, and each scene carries a visible caption. No remote image feed, scroll library or new hosting service is involved. On desktop (980px wide, 650px high and above), the major sections snap to viewport-sized slides, with one-slide wheel paging and side navigation. The company header stays visible. Tall sections, smaller screens and reduced-motion mode retain natural scrolling as needed. The main research tools and other pages keep their static layouts. The animation respects reduced-motion preferences; without JavaScript, the image backgrounds and all content remain available.
 
 ## Run and check
 
-From the repository root, run `node --test tests/research-tools.test.cjs tests/map-studio.test.cjs tests/overview-scroll.test.cjs`, then `npx --yes http-server . -p 8000 -c-1`. Visit http://localhost:8000/research/ (or use another available local HTTP server).
+From the repository root, run `node --test tests/research-tools.test.cjs tests/map-studio.test.cjs tests/overview-scroll.test.cjs tests/overview-deck.test.cjs`, then `npx --yes http-server . -p 8000 -c-1`. Visit http://localhost:8000/research/ (or use another available local HTTP server).
 
-- Overview: scroll through the three landscape scenes and test links, text legibility, mobile layout and reduced-motion mode.
+- Overview: scroll up and down through the slide sections, test side indicators and links, review text legibility, mobile layout and reduced-motion mode.
 - Planner: test each research focus; inspect and download the guided methodology, then prepare an enquiry.
 - DOI: try `10.1038/nature14539` and a deliberately incorrect DOI; verify source metadata against the publisher record.
 - Imagery: load the Abuja example, search, and confirm catalogue record links.
@@ -60,5 +60,6 @@ Earth Search scene bounding boxes are taken from actual STAC metadata; some cata
 6. Benchmark the system on representative geospatial, literature and consulting cases: citation accuracy, reproducibility, analytical quality, false positives, response times and cost. No comparative superiority claim until results support it.
 
 The three Overview illustrations are generated concept imagery, not measured satellite data.
+
 
 

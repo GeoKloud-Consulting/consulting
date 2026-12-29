@@ -30,7 +30,8 @@ test("only Overview has three distinct image chapters with visible content and a
     assert.doesNotMatch(page,/overview-scroll\.js|overview\.css|data-scene-image/);
   }
   assert.match(css,/prefers-reduced-motion:\s*reduce/);
-  assert.doesNotMatch(css,/scroll-snap-type|background-attachment:\s*fixed/);
+  assert.match(css,/scroll-snap-type:\s*y\s+mandatory/);
+  assert.doesNotMatch(css,/background-attachment:\s*fixed/);
 });
 
 function environment({reduce=false,width=1280}={}){
@@ -82,3 +83,4 @@ test("mobile travel is bounded and reduced-motion removes the transforms",()=>{
   reduced.flush();
   assert.equal(reduced.sections[0].style.has("--scene-offset"),false);
 });
+
