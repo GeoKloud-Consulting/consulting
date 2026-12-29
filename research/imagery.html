@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#071b35">
-  <meta name="description" content="Find, preview and access original Sentinel-2 and Landsat image assets.">
+  <meta name="description" content="Explore optical imagery, radar, elevation and aerial photography.">
   <link rel="canonical" href="https://geokloudconsulting.com/research/imagery.html">
   <link rel="icon" href="../logo.png">
   <title>GeoKloud Data Hub | GeoKloud Consulting</title>
@@ -37,26 +37,37 @@
     </div>
   </header>
   <main id="main">
-    <section class="page-intro"><div class="wrap"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="tools.html">Research tools</a><span aria-hidden="true">/</span><span aria-current="page">GeoKloud Data Hub</span></nav><h1>GeoKloud Data Hub</h1><p>Find, preview and access original Sentinel-2 and Landsat image assets.</p><a class="secondary" href="enquiry.html?quote=imagery">Request prepared data →</a></div></section>
+    <section class="page-intro"><div class="wrap"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="tools.html">Research tools</a><span aria-hidden="true">/</span><span aria-current="page">GeoKloud Data Hub</span></nav><h1>GeoKloud Data Hub</h1><p>Explore optical imagery, radar, elevation and aerial photography.</p><a class="secondary" href="enquiry.html?quote=imagery">Request prepared data →</a></div></section>
     <section class="section studio tool-page"><div class="wrap"><div class="studio-shell"><nav class="tool-tabs tool-links" aria-label="Research tools"><span class="workspace-nav-heading">Research workspace</span><a href="discovery.html">Research discovery</a><a href="planner.html">Research planner</a><a href="doi.html">DOI metadata checker</a><a href="imagery.html" aria-current="page">GeoKloud Data Hub</a><a href="similarity.html">Text similarity</a><a href="map.html">Map studio</a></nav>
           <section id="panel-imagery" class="tool-panel">
             <div class="tool-layout">
               <div>
-                <h2 class="tool-heading">Discover satellite scenes</h2>
-                <p class="muted">Search the open Earth Search catalogue by location and dates, then access the original image files and spectral bands returned for each scene.</p>
+                <h2 class="tool-heading">Discover imagery and terrain</h2>
+                <p class="muted">Select a collection and your area of interest. Open source files where available or review the provider record.</p>
                 <form id="imagery-form">
-                  <label for="collection">Imagery collection</label><select id="collection" name="collection"><option value="sentinel-2-l2a">Sentinel-2 Level-2A</option><option value="landsat-c2-l2">Landsat Collection 2 Level-2</option></select>
+                  <label for="collection">Data collection</label><select id="collection" name="collection" aria-describedby="collection-note">
+                  <optgroup label="Optical satellite imagery">
+                   <option value="sentinel-2-l2a">Sentinel-2 Level-2A</option>
+                   <option value="landsat-c2-l2">Landsat Collection 2 Level-2</option>
+                   <option value="sentinel-2-c1-l2a">Sentinel-2 Collection 1 Level-2A</option>
+                   <option value="sentinel-2-pre-c1-l2a">Sentinel-2 Pre-Collection 1 Level-2A</option>
+                   <option value="sentinel-2-l1c">Sentinel-2 Level-1C</option>
+                  </optgroup>
+                  <optgroup label="Radar"><option value="sentinel-1-grd">Sentinel-1 GRD</option></optgroup>
+                  <optgroup label="Elevation"><option value="cop-dem-glo-30">Copernicus DEM · 30 m</option><option value="cop-dem-glo-90">Copernicus DEM · 90 m</option></optgroup>
+                  <optgroup label="Aerial photography"><option value="naip">NAIP · United States</option></optgroup>
+                  </select><p class="small" id="collection-note" role="status"></p>
                   <div class="aoi-picker"><div id="aoi-map" role="region" aria-label="Study area basemap"></div>
 <div id="aoi-actions"><button type="button" class="primary" id="pick" aria-pressed="false">Select area</button><button type="button" class="secondary" id="extent">Use map view</button><button type="button" class="secondary" id="fit-area">Fit selection</button><button type="button" class="secondary" id="aoi-clear">Clear</button></div>
 <details><summary>Use a file’s bounds</summary><label for="aoi-file">Shapefile, KML, CSV or GeoJSON</label><input type="file" multiple id="aoi-file" accept=".geojson,.json,.kml,.csv,.zip,.shp,.shx,.dbf,.prj,.cpg"><p class="small">Shapefile ZIP or matching .shp, .dbf and .prj files together. Without .prj use WGS84. CSV needs longitude and latitude columns. Up to 4 MB, 500 features and 30,000 coordinates. The blue rectangle sets the search area. Single points receive a small margin.</p></details><span id="aoi-note" role="status"></span><span id="aoi-error"></span></div><label for="bbox">Bounding box (west, south, east, north)</label><input id="bbox" name="bbox" required maxlength="120" placeholder="7.25, 8.8, 7.65, 9.2" aria-describedby="bbox-help"><small id="bbox-help">Decimal degrees (longitude, latitude). Maximum span: 5° in each direction.</small>
-                  <label for="whole-year">Fill dates by year</label><select id="whole-year"><option value="">Custom date range</option></select><div class="form-grid"><div><label for="start-date">Start date</label><input id="start-date" name="start" type="date" required></div><div><label for="end-date">End date</label><input id="end-date" name="end" type="date" required></div></div>
-                  <label for="cloud">Maximum scene cloud cover (%)</label><input id="cloud" name="cloud" type="number" min="0" max="100" value="30" required>
+                  <div id="imagery-dates"><label for="whole-year">Fill dates by year</label><select id="whole-year"><option value="">Custom date range</option></select><div class="form-grid"><div><label for="start-date">Start date</label><input id="start-date" name="start" type="date" required></div><div><label for="end-date">End date</label><input id="end-date" name="end" type="date" required></div></div>
+                  </div><div id="imagery-cloud"><label for="cloud">Maximum scene cloud cover (%)</label><input id="cloud" name="cloud" type="number" min="0" max="100" value="30" required></div>
                   <div class="actions small-actions"><button type="submit" id="imagery-submit" class="primary">Search imagery</button><button type="button" id="imagery-example" class="secondary">Load Abuja example</button></div>
                 </form>
                 <p class="small">Search coordinates and dates are sent to Element 84 Earth Search. Image downloads go directly to the provider. GeoKloud does not proxy, store or crop imagery.</p>
               </div>
               <div class="tool-output" aria-live="polite" aria-atomic="false">
-                <div id="imagery-empty" class="empty-state"><h3>Candidate scenes</h3><p>Use a bounding box and time range of up to 366 days. Up to ten scenes, with available provider previews and original file links.</p></div>
+                <div id="imagery-empty" class="empty-state"><h3>Candidate scenes</h3><p>Choose a bounding box and, where relevant, up to 366 days. Up to ten scenes, with available provider previews and original file links.</p></div>
                 <div id="imagery-result" hidden><h3 id="imagery-title"></h3><p id="imagery-summary" class="small"></p><div class="scene-list" id="imagery-scenes"></div><div class="actions small-actions"><button id="imagery-download" type="button" class="secondary">Download asset manifest</button><button id="imagery-map" type="button" class="primary" disabled>View scene bounds on map →</button><a href="https://element84.com/earth-search/" target="_blank" rel="noopener noreferrer" class="secondary">Explore catalogue ↗</a></div></div>
                 <p class="status" id="imagery-status" role="status"></p>
               </div>

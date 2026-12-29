@@ -24,7 +24,7 @@
     fit("GEOKLOUD CONSULTING",70,64,1240,22,"700","#1b5689");
     fit(value("map-title")||"Map layout",70,127,1660,56,"700","#071b35");
     fit("Add a local layer to create your map",plot.x+75,plot.y+plot.height/2,plot.width-150,37,"600","#1b5689");
-    fit("Shapefile, KML, CSV, GeoJSON or a georeferenced PNG/JPEG",plot.x+75,plot.y+plot.height/2+52,plot.width-140,26,"400","#506377");
+    fit("Shapefile, KML, CSV, GeoJSON, GeoTIFF, PNG or JPEG",plot.x+75,plot.y+plot.height/2+52,plot.width-140,26,"400","#506377");
   }
   function niceStep(span){
     const raw=span/5,unit=10**Math.floor(Math.log10(raw));
@@ -91,33 +91,81 @@
       lastValid=true;$("map-export").disabled=false;status("Map layout ready. Review the source, legend and scale before exporting.");
     }catch(err){clearCanvas();status(err.message,true);$("map-info").textContent="Map layout requires a correction.";}
   }
-  function loadVector(raw,source,isScenes=false){const loaded=M.normalizeGeoJSON(raw);M.unionBounds(loaded.bounds,raster?.bounds);vector=loaded;vectorSource=source;sceneBounds=isScenes;setFields();$("map-source").value=[source,rasterSource].filter(Boolean).join("; ").slice(0,180);draw();}
-  $("map-vector").addEventListener("change",async e=>{
-    const version=++vectorVersion,file=e.target.files?.[0];if(!file)return;
-    try{
-      status("Reading spatial data…");
-      const raw=await globalThis.GKVector.read(e.target.files);if(version!==vectorVersion)return;
-      loadVector(raw,"Local layer: "+file.name.slice(0,80));
-    }catch(err){if(version===vectorVersion)status(err instanceof SyntaxError?"The file is not valid GeoJSON JSON.":err.message+" The previous layer, if any, is unchanged.",true);}
+  function loadVector(raw,source,isScenes=false){const loaded=M.normalizeGeoJSON(raw,true);M.unionBounds(loaded.bounds,raster?.bounds);vector=loaded;vectorSource=source;sceneBounds=isScenes;setFields();$("map-source").value=[source,rasterSource].filter(Boolean).join("; ").slice(0,180);draw();}
+  const picker=$("map-vector"),add=$("map-vector-load"),note=$("vector-note");
+  function promptVector(message,error=false){
+    note.textContent=message;note.classList.toggle("error",error);
+  }
+  function resetPicker(){
+    picker.value="";add.disabled=true;add.textContent="Add to map";
+    promptVector("Choose one layer to add to the map frame.");
+  }
+  picker.addEventListener("change",()=>{
+    vectorVersion++;
+    add.disabled=!picker.files?.length;
+    add.textContent=vector?"Replace vector layer":"Add to map";
+    promptVector(add.disabled?"Choose a file.":vector?"This replaces the current vector layer and keeps the image.":"Ready to add. The frame will fit your layer.");
   });
-  $("map-raster-load").addEventListener("click",async ()=>{
-    const version=++rasterVersion,file=$("map-raster").files?.[0];
-    let url;
+  add.addEventListener("click",async()=>{
+    const files=Array.from(picker.files||[]);
+    if(!files.length)return;
+    const version=++vectorVersion;
+    add.disabled=true;promptVector("Reading spatial data…");
     try{
-      if(!file||!["image/png","image/jpeg"].includes(file.type)||file.size>15*1024*1024)throw Error("Choose a local PNG or JPEG no larger than 15 MB.");
-      const bounds=M.parseBounds(value("map-raster-bounds"));
-      url=URL.createObjectURL(file);const image=new Image();image.src=url;await image.decode();
+      const raw=await globalThis.GKVector.read(files,true);if(version!==vectorVersion)return;
+      const file=files.find(f=>/\.shp$/i.test(f.name))||files[0];
+      loadVector(raw,"Local layer: "+file.name.slice(0,80));
+      if(!lastValid)throw Error($("map-status").textContent);
+      picker.value="";
+      promptVector(file.name+" added · "+vector.features.length+" feature(s)."+(/\.shp$/i.test(file.name)&&!files.some(f=>/\.prj$/i.test(f.name))?" WGS84 assumed.":""));
+      $("map-preview").scrollIntoView?.({block:"nearest"});
+    }catch(err){
+      if(version!==vectorVersion)return;
+      add.disabled=false;
+      const msg=err instanceof SyntaxError?"Invalid GeoJSON.":/fetch|importing a module/i.test(err.message)?"Cannot load the Shapefile reader. Check your connection and retry.":err.message;
+      promptVector(msg,true);status(msg,true);
+    }
+  });
+  const rasterPick=$("map-raster"),rasterButton=$("map-raster-load"),rasterNote=$("raster-note");
+  const isTiff=file=>/\.tiff?$/i.test(file.name)||file.type==="image/tiff";
+  function prepareRaster(){
+    rasterVersion++;
+    const file=rasterPick.files?.[0];
+    $("manual-bounds").hidden=!file||isTiff(file);
+    rasterButton.disabled=!file;
+    rasterButton.textContent=raster?"Replace raster":"Add raster to map";
+    rasterNote.textContent=file&&!isTiff(file)?"Enter image bounds above.":"GeoTIFF bounds are read automatically.";
+  }
+  rasterPick.addEventListener("change",prepareRaster);
+  rasterButton.addEventListener("click",async ()=>{
+    const version=++rasterVersion,file=rasterPick.files?.[0];
+    if(!file)return;
+    let url;
+    rasterButton.disabled=true;rasterNote.textContent="Preparing preview…";
+    try{
+      let loaded;
+      if(isTiff(file))loaded=await globalThis.GKRaster.read(file);
+      else{
+        if(!["image/png","image/jpeg"].includes(file.type)||file.size>15*1024*1024)throw Error("Choose GeoTIFF or a PNG or JPEG up to 15 MB.");
+        const bounds=M.parseBounds(value("map-raster-bounds"));
+        url=URL.createObjectURL(file);const image=new Image();image.src=url;await image.decode();
+        if(image.naturalWidth*image.naturalHeight>20000000)throw Error("The raster exceeds 20 megapixels. Export a smaller preview.");
+        loaded={image,bounds,info:"WGS84"};
+      }
       if(version!==rasterVersion)return;
-      if(image.naturalWidth*image.naturalHeight>20000000)throw Error("The raster exceeds 20 megapixels. Export a smaller preview.");
-      M.unionBounds(vector?.bounds,bounds);
-      raster={image,bounds};rasterSource="User-supplied raster: "+file.name.slice(0,80);
-      if(!value("map-source")||vectorSource&&value("map-source")===vectorSource)$("map-source").value=[vectorSource,rasterSource].filter(Boolean).join("; ").slice(0,180);
+      M.unionBounds(vector?.bounds,loaded.bounds);
+      const auto=!value("map-source")||value("map-source")===[vectorSource,rasterSource].filter(Boolean).join("; ").slice(0,180);
+      raster=loaded;rasterSource="Local raster: "+file.name.slice(0,80);
+      if(auto)$("map-source").value=[vectorSource,rasterSource].filter(Boolean).join("; ").slice(0,180);
       draw();
-    }catch(err){if(version===rasterVersion)status(err.message+" The previous raster, if any, is unchanged.",true);}
-    finally{if(url)URL.revokeObjectURL(url);}
+      rasterNote.textContent=lastValid?file.name+" · "+loaded.info:$("map-status").textContent;
+      if(lastValid)$("map-preview").scrollIntoView?.({block:"nearest"});
+      rasterButton.textContent="Replace raster";
+    }catch(err){if(version===rasterVersion){rasterNote.textContent=err.message;status(err.message,true);}}
+    finally{if(url)URL.revokeObjectURL(url);if(version===rasterVersion)rasterButton.disabled=false;}
   });
   $("map-sample").addEventListener("click",()=>{
-    rasterVersion++;vectorVersion++;raster=null;rasterSource="";$("map-raster").value="";$("map-vector").value="";
+    rasterVersion++;vectorVersion++;raster=null;rasterSource="";$("map-raster").value="";prepareRaster();resetPicker();
     $("map-title").value="Illustrative land-use map (sample only)";$("map-source").value="Synthetic demonstration — not observed data";
     loadVector({type:"FeatureCollection",features:[
       {type:"Feature",properties:{Class:"Illustrative vegetation"},geometry:{type:"Polygon",coordinates:[[[7.26,9.02],[7.38,9.02],[7.40,9.10],[7.29,9.12],[7.26,9.02]]]}},
@@ -126,7 +174,7 @@
     ]},"Synthetic demonstration — not observed data");
     $("map-field").value="Class";draw();
   });
-  $("map-clear").addEventListener("click",()=>{vectorVersion++;rasterVersion++;vector=null;raster=null;vectorSource="";rasterSource="";sceneBounds=false;$("map-vector").value="";$("map-raster").value="";$("map-title").value="Map layout";$("map-source").value="";$("map-raster-legend").value="";setFields();draw();status("Map data cleared.");});
+  $("map-clear").addEventListener("click",()=>{vectorVersion++;rasterVersion++;vector=null;raster=null;vectorSource="";rasterSource="";sceneBounds=false;resetPicker();$("map-raster").value="";prepareRaster();$("map-title").value="Map layout";$("map-source").value="";$("map-raster-legend").value="";setFields();draw();status("Map data cleared.");});
   for(const id of ["map-title","map-source","map-field","map-colour","map-background","map-opacity","map-stroke","map-raster-opacity","map-raster-legend","map-grid"])$(id).addEventListener("input",draw);
   $("map-export").addEventListener("click",()=>{
     if(!lastValid)return;
@@ -138,12 +186,12 @@
     canvas.toBlob(blob=>{if(!blob){status("Unable to export the layout.",true);return;}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="geokloud-map.png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);},"image/png");
     if(factor===2){canvas.width=W;canvas.height=H;draw();}
   });
-  clearCanvas();
+  $("map-export").disabled=true;clearCanvas();
   try{
     const raw=sessionStorage.getItem(TRANSFER);
     if(raw){sessionStorage.removeItem(TRANSFER);const item=JSON.parse(raw);
       if(item&&typeof item.expires==="number"&&item.expires>=Date.now()&&item.expires<=Date.now()+300000&&Array.isArray(item.scenes)&&item.scenes.length<=10){
-        $("map-title").value="Satellite scene bounding boxes";$("map-source").value="Element 84 Earth Search (STAC metadata)";
+        $("map-title").value="Catalogue footprints";$("map-source").value="Element 84 Earth Search (STAC metadata)";
         loadVector(M.sceneCollection(item.scenes),"Element 84 Earth Search (STAC metadata)",true);
       }
     }

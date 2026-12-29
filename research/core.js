@@ -67,21 +67,53 @@
     if(!Number.isFinite(t)||new Date(t).toISOString().slice(0,10)!==value)throw Error("Choose valid dates.");
     return t;
   }
-  const collections=["sentinel-2-l2a","landsat-c2-l2"];
+  const collections=new Map([
+    ['sentinel-2-l2a',{cloud:true,hint:'Surface reflectance for vegetation, water and land cover.'}],
+    ['landsat-c2-l2',{cloud:true,hint:'Historical surface reflectance and temperature products. Provider sign-in may apply.'}],
+    ['sentinel-2-c1-l2a',{cloud:true,hint:'Collection 1 surface reflectance. Coverage can overlap the standard Sentinel-2 search.'}],
+    ['sentinel-2-pre-c1-l2a',{cloud:true,hint:'Earlier Sentinel-2 processing archive. Check acquisition dates before comparing scenes.'}],
+    ['sentinel-2-l1c',{cloud:true,hint:'Top-of-atmosphere reflectance. AWS access may be required.'}],
+    ['sentinel-1-grd',{hint:'Radar for surface changes and flood studies. Cloud cover does not apply. AWS requester charges may apply.'}],
+    ['naip',{hint:'United States aerial photography only. Select a US location and historical dates.'}],
+    ['cop-dem-glo-30',{static:true,hint:'30 m digital surface model. Search by location only.'}],
+    ['cop-dem-glo-90',{static:true,hint:'90 m digital surface model. Search by location only.'}]
+  ]);
+  function collectionInfo(id){return collections.get(id);}
+  async function discoverCollections(fetchImpl=globalThis.fetch){
+    const data=await getJson('https://earth-search.aws.element84.com/v1/collections',fetchImpl);
+    if(!Array.isArray(data?.collections))throw Error('No catalogue available.');
+    const extra=[];
+    for(const item of data.collections){
+      const id=item?.id;
+      if(typeof id!=='string'||!/^[-a-z0-9_]{1,90}$/i.test(id)||collections.has(id))continue;
+      const info={hint:'Additional catalogue collection. Check the provider record for coverage and file access.',title:String(item.title||id).slice(0,110)};
+      collections.set(id,info);extra.push({id,...info});
+    }
+    return extra;
+  }
   function buildImageryQuery(input){
-    if(!collections.includes(input.collection))throw Error("Select a supported collection.");
+    const info=collectionInfo(input.collection);
+    if(!info)throw Error("Select a supported collection.");
     const parts=String(input.bbox).split(",").map(x=>x.trim());
     const b=parts.map(Number);
     if(b.length!==4||parts.some(x=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(x))||b.some(x=>!Number.isFinite(x)))throw Error("Enter four decimal coordinates separated by commas.");
     const [w,s,e,n]=b;
     if(w< -180||e>180||s< -90||n>90||w>=e||s>=n||e-w>5||n-s>5)throw Error("Use a valid west/south/east/north bounding box up to 5° wide and high.");
-    const a=date(input.start),z=date(input.end);
-    if(z<a||z-a>365*86400000)throw Error("Use an ascending date range of at most 366 calendar days.");
-    const cloud=Number(input.cloud);
-    if(String(input.cloud).trim()===""||!Number.isFinite(cloud)||cloud<0||cloud>100)throw Error("Cloud cover must be between 0 and 100.");
     const u=new URL("https://earth-search.aws.element84.com/v1/search");
-    u.search=new URLSearchParams({collections:input.collection,bbox:b.join(","),datetime:input.start+"T00:00:00Z/"+input.end+"T23:59:59Z",limit:"10",query:JSON.stringify({"eo:cloud_cover":{lte:cloud}})}).toString();
-    return {url:u.toString(),collection:input.collection,bbox:b,start:input.start,end:input.end,cloud};
+    u.search=new URLSearchParams({collections:input.collection,bbox:b.join(","),limit:"10"}).toString();
+    let start=null,end=null,cloud=null;
+    if(!info.static){
+      start=input.start;end=input.end;
+      const a=date(start),z=date(end);
+      if(z<a||z-a>365*86400000)throw Error("Use an ascending date range of at most 366 calendar days.");
+      u.searchParams.set("datetime",start+"T00:00:00Z/"+end+"T23:59:59Z");
+    }
+    if(info.cloud){
+      cloud=Number(input.cloud);
+      if(String(input.cloud).trim()===""||!Number.isFinite(cloud)||cloud<0||cloud>100)throw Error("Cloud cover must be between 0 and 100.");
+      u.searchParams.set("query",JSON.stringify({"eo:cloud_cover":{lte:cloud}}));
+    }
+    return {url:u.toString(),collection:input.collection,bbox:b,start,end,cloud};
   }
   function sceneBounds(feature){
     const b=feature.bbox;
@@ -92,22 +124,36 @@
   }
   // Use only image assets actually returned by the catalogue. Do not invent
   // bucket paths or convert credentialed/requester-pays S3 URLs to free HTTPS.
-  const assetNames={visual:"True-colour RGB",thumbnail:"Scene thumbnail",overview:"Scene overview",red:"Red band",green:"Green band",blue:"Blue band",nir:"Near infrared",nir08:"Near infrared",nir09:"Water vapour / narrow NIR",swir16:"Short-wave infrared 1",swir22:"Short-wave infrared 2",scl:"Scene classification",thermal:"Thermal band",lwir11:"Thermal infrared",qa_pixel:"Pixel quality",qa_radsat:"Radiometric saturation"};
+  const assetNames={vv:"VV radar",vh:"VH radar",hh:"HH radar",hv:"HV radar",visual:"True-colour RGB",thumbnail:"Scene thumbnail",overview:"Scene overview",red:"Red band",green:"Green band",blue:"Blue band",nir:"Near infrared",nir08:"Near infrared",nir09:"Water vapour / narrow NIR",swir16:"Short-wave infrared 1",swir22:"Short-wave infrared 2",scl:"Scene classification",thermal:"Thermal band",lwir11:"Thermal infrared",qa_pixel:"Pixel quality",qa_radsat:"Radiometric saturation"};
   function imageFile(url){
     let path;try{path=decodeURIComponent(url.pathname);}catch{return null;}
     if(/[\x00-\x1f\x7f\\]/.test(path)||path.split("/").some(x=>x===".."||x==="."))return null;
     const match=path.match(/\.(tiff?|jp2|png|jpe?g)$/i);
     return match?{path,extension:match[1].toLowerCase()}:null;
   }
+  const buckets=new Map([
+    ['sentinel-1-grd',['sentinel-s1-l1c','sentinel-s1-l1c-fra']],
+    ['sentinel-2-l1c',['sentinel-s2-l1c']],
+    ['sentinel-2-c1-l2a',['sentinel-cogs','sentinel-s2-l2a']],
+    ['sentinel-2-pre-c1-l2a',['sentinel-cogs','sentinel-s2-l2a']],
+    ['naip',['naip-source','naip-analytic','naip-visualization']],
+    ['cop-dem-glo-30',['copernicus-dem-30m']],
+    ['cop-dem-glo-90',['copernicus-dem-90m']]
+  ]);
   function providerAccess(url,collection,path){
     if(url.protocol==="s3:"){
       const appropriate=collection==="sentinel-2-l2a"&&["sentinel-s2-l2a","sentinel-cogs","sentinel-s2-l1c"].includes(url.hostname)
         ||collection==="landsat-c2-l2"&&url.hostname==="usgs-landsat";
-      return appropriate?"aws":null;
+      return appropriate||buckets.get(collection)?.includes(url.hostname)?"aws":null;
     }
     if(url.protocol!=="https:"||url.port||url.username||url.password||url.hash||url.search)return null;
-    if(collection==="sentinel-2-l2a"){
-      const direct=["sentinel-cogs.s3.us-west-2.amazonaws.com","sentinel-cogs.s3.amazonaws.com"].includes(url.hostname)&&path.startsWith("/sentinel-s2-l2a-cogs/");
+    if(collectionInfo(collection)?.static){
+      const bucket=buckets.get(collection)[0];
+      if([bucket+".s3.eu-central-1.amazonaws.com",bucket+".s3.amazonaws.com"].includes(url.hostname)||
+        (url.hostname==="s3.eu-central-1.amazonaws.com"&&path.startsWith("/"+bucket+"/")))return "public";
+    }
+    if(["sentinel-2-l2a","sentinel-2-c1-l2a","sentinel-2-pre-c1-l2a"].includes(collection)){
+      const direct=["sentinel-cogs.s3.us-west-2.amazonaws.com","sentinel-cogs.s3.amazonaws.com"].includes(url.hostname)&&/^\/sentinel-s2-(?:c1-)?l2a-cogs\//.test(path);
       const pathStyle=["s3.us-west-2.amazonaws.com","s3.amazonaws.com"].includes(url.hostname)&&path.startsWith("/sentinel-cogs/sentinel-s2-l2a-cogs/");
       if(direct||pathStyle)return "public";
     }
@@ -134,7 +180,16 @@
   async function searchImagery(input,fetchImpl=globalThis.fetch){
     const q=buildImageryQuery(input), j=await getJson(q.url,fetchImpl);
     if(!Array.isArray(j?.features))throw Error("The imagery catalogue did not return a scene list. Try again later.");
-    const scenes=j.features.filter(f=>f.collection===q.collection&&typeof f.id==="string"&&f.id.length<=300&&f.id!=="."&&f.id!==".."&&typeof f.properties?.["eo:cloud_cover"]==="number"&&Number.isFinite(f.properties["eo:cloud_cover"])&&f.properties["eo:cloud_cover"]>=0&&f.properties["eo:cloud_cover"]<=q.cloud).slice(0,10).map(f=>({id:f.id,date:f.properties.datetime||"Date unavailable",cloud:f.properties["eo:cloud_cover"],bbox:sceneBounds(f),assets:extractSceneAssets(f,q.collection),url:"https://earth-search.aws.element84.com/v1/collections/"+q.collection+"/items/"+encodeURIComponent(f.id)}));
+    const scenes=[];
+    for(const f of j.features){
+      if(f?.collection!==q.collection||typeof f.id!=="string"||!f.id||f.id.length>300||f.id==="."||f.id==="..")continue;
+      const props=f.properties||{},cloud=props["eo:cloud_cover"];
+      if(q.cloud!==null&&(!Number.isFinite(cloud)||cloud<0||cloud>q.cloud))continue;
+      scenes.push({id:f.id,date:collectionInfo(q.collection).static?"Static surface model":props.datetime||props.start_datetime||"Date unavailable",
+        cloud:q.cloud===null?null:cloud,bbox:sceneBounds(f),assets:extractSceneAssets(f,q.collection),
+        url:"https://earth-search.aws.element84.com/v1/collections/"+q.collection+"/items/"+encodeURIComponent(f.id)});
+      if(scenes.length===10)break;
+    }
     return {query:q,scenes};
   }
   function words(s){return String(s).normalize("NFKC").toLowerCase().match(/[\p{L}\p{N}]+/gu)||[];}
@@ -153,7 +208,5 @@
     const draftMatched=count(ad),sourceMatched=count(bd);
     return {method:"Exact 8-word sequences (case and punctuation normalised)",draftWords:a.length,sourceWords:b.length,draftMatched,sourceMatched,draftCoverage:100*draftMatched/a.length,sourceCoverage:100*sourceMatched/b.length,examples};
   }
-  return {makePlan,normalizeDoi,lookupDoi,compareMetadata,buildImageryQuery,searchImagery,extractSceneAssets,compareText};
+  return {collectionInfo,discoverCollections,makePlan,normalizeDoi,lookupDoi,compareMetadata,buildImageryQuery,searchImagery,extractSceneAssets,compareText};
 });
-
-

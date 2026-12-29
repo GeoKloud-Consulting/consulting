@@ -10,7 +10,7 @@
   <title>GeoKloud Map Studio | GeoKloud Consulting</title>
   <link rel="stylesheet" href="research.css">
   <script src="map-core.js" defer></script>
-  <script src="vector-import.js" defer></script><script src="map-studio.js" defer></script>
+  <script src="vector-import.js" defer></script><script src="georaster.js" defer></script><script src="map-studio.js" defer></script>
 <link rel="stylesheet" href="suite.css">
   <script src="suite.js" defer></script>
   <script src="suite-ui.js" defer></script>
@@ -40,8 +40,17 @@
         <aside class="map-controls" aria-label="Map editing controls">
           <h2>Data &amp; styling</h2>
           <label for="map-vector">Shapefile, KML, CSV or GeoJSON</label><input id="map-vector" type="file" multiple accept=".geojson,.json,.kml,.csv,.zip,.shp,.shx,.dbf,.prj,.cpg">
-          <p class="small">Shapefile ZIP or matching .shp, .dbf and .prj files together. Without .prj use WGS84. CSV needs longitude and latitude columns. Up to 4 MB, 500 features and 30,000 coordinates.</p>
-          <details class="map-detail"><summary>Add a georeferenced image</summary><label for="map-raster">Local PNG or JPEG</label><input id="map-raster" type="file" accept="image/png,image/jpeg"><label for="map-raster-bounds">WGS84 bounds (west, south, east, north)</label><input id="map-raster-bounds" placeholder="7.25, 8.8, 7.65, 9.2" maxlength="100"><p class="small">Use an existing north-up, EPSG:4326 image with known bounds. No GeoTIFF, analysis or reprojection. Limit 15 MB / 20 megapixels.</p><button type="button" id="map-raster-load" class="secondary">Add image</button><label for="map-raster-opacity">Image opacity</label><input id="map-raster-opacity" type="range" min="0" max="100" value="100"><label for="map-raster-legend">Raster legend (optional)</label><textarea id="map-raster-legend" rows="3" maxlength="600" placeholder="#26875d | Vegetation"></textarea><p class="small">One colour and class per line, up to eight.</p></details>
+          <button class="primary" type="button" disabled id="map-vector-load">Add to map</button>
+          <p id="vector-note" class="small" role="status">Choose one layer to add to the map frame.</p>
+          <p class="small">Shapefile ZIP or matching .shp, .dbf and .prj files together. Without .prj use WGS84. CSV needs longitude and latitude columns. Up to 16 MB, 500 features and 300,000 coordinates.</p>
+          <details class="map-detail" open><summary>Add a raster layer</summary>
+          <label for="map-raster">GeoTIFF, PNG or JPEG</label>
+          <input id="map-raster" type="file" accept=".tif,.tiff,image/tiff,image/png,image/jpeg">
+          <p class="small">North-up GeoTIFF · 64 MB, 20 megapixels. Reads WGS84, Web Mercator and WGS84 UTM. Displays band 1 or the first three bands as RGB.</p>
+          <div id="manual-bounds" hidden><label for="map-raster-bounds">WGS84 bounds (west, south, east, north)</label><input id="map-raster-bounds" placeholder="7.25, 8.8, 7.65, 9.2" maxlength="100"><p class="small">PNG or JPEG · north-up WGS84, up to 15 MB and 20 megapixels.</p></div>
+          <button type="button" id="map-raster-load" class="secondary" disabled>Add raster to map</button>
+          <p role="status" id="raster-note" class="small">GeoTIFF bounds are read automatically.</p>
+          <label for="map-raster-opacity">Image opacity</label><input id="map-raster-opacity" type="range" min="0" max="100" value="100"><label for="map-raster-legend">Raster legend (optional)</label><textarea id="map-raster-legend" rows="3" maxlength="600" placeholder="#26875d | Vegetation"></textarea><p class="small">One colour and class per line, up to eight.</p></details>
           <div class="actions small-actions"><button type="button" id="map-sample" class="secondary">Load sample</button><button type="button" id="map-clear" class="secondary">Clear map</button><a class="text-link" href="#map-preview">View layout ↓</a></div>
           <hr>
           <label for="map-title">Map title</label><input id="map-title" maxlength="95" value="Map layout">
@@ -57,7 +66,7 @@
           <div class="map-toolbar"><div><h2>Layout preview</h2><p id="map-info" class="small">No map data loaded.</p></div><label for="map-size">PNG size</label><select id="map-size"><option value="1">1800 × 1200</option><option value="2">3600 × 2400</option></select><button type="button" id="map-export" class="primary" disabled>Download PNG →</button></div>
           <div class="canvas-wrap"><canvas id="map-canvas" width="1800" height="1200" aria-label="Map layout preview"><p>Your browser does not support the map canvas.</p></canvas></div>
           <p id="map-status" role="status" class="status">Add a local layer, load the labelled synthetic sample, or open scene bounding boxes from the imagery finder.</p>
-          <div class="map-note"><strong>Scope</strong><p>Local data preview in a centre-latitude equirectangular projection, not a GIS analysis engine or precision cartographic projection. No remote basemap, image tiles, Earth Engine processing or server storage. The PNG is a presentation image, not georeferenced output.</p><a href="imagery.html">Discover candidate satellite scenes →</a></div>
+          <div class="map-note"><strong>Scope</strong><p>Local data preview in a centre-latitude equirectangular projection, not a GIS analysis engine or precision cartographic projection. Files stay in your browser. GeoTIFF previews use nearest-neighbour sampling. Check alignment before exporting. The PNG is a presentation image, not georeferenced output.</p><a href="imagery.html">Discover candidate satellite scenes →</a></div>
         </div>
       </div>
     </div></section>

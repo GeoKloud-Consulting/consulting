@@ -279,3 +279,7 @@ form>button[type=submit]{justify-self:start;margin-top:6px}
 #planner-form details,#discover details{margin:1rem 0}
 #planner-form summary,#discover summary{color:#154f7e;cursor:pointer;font-weight:650}
 #planner-form details:has(input:not(:placeholder-shown),textarea:not(:placeholder-shown)) summary::after,#discover details:has(input:not(:placeholder-shown),textarea:not(:placeholder-shown)) summary::after{content:" · included"}
+#map-vector-load{width:100%;margin-top:.8rem}
+#vector-note{overflow-wrap:anywhere;font-weight:600;color:#155880}
+#vector-note.error{color:#9b3020}
+#map-preview{scroll-margin-top:6rem}

@@ -1,6 +1,6 @@
 (function(root){
 'use strict';
-const limit=4*1024*1024;
+
 const feature=(geometry,properties)=>({type:'Feature',geometry,properties});
 function decimal(v){
  if(!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(v))throw Error('Expected decimal coordinates in WGS84.');
@@ -77,9 +77,10 @@ async function shape(entries){
  const {default:shp}=await import('https://cdn.jsdelivr.net/npm/shpjs@6.2.0/dist/shp.esm.js');
  return shp(parts);
 }
-async function read(files){
+async function read(files,studio=false){
+ const mb=studio?16:4,limit=mb*1024*1024;
  const list=Array.from(files),file=list[0];
- if(!file||list.reduce((n,f)=>n+f.size,0)>limit)throw Error('Choose up to 4 MB of spatial data.');
+ if(!file||list.reduce((n,f)=>n+f.size,0)>limit)throw Error('Choose up to '+mb+' MB of spatial data.');
  const ext=file.name.toLowerCase().split('.').pop();
  if(list.every(f=>/\.(shp|dbf|prj|shx|cpg)$/i.test(f.name)))return shape(await Promise.all(list.map(async f=>[f.name,await f.arrayBuffer()])));
  if(list.length!==1)throw Error('Choose one layer at a time.');
@@ -89,7 +90,7 @@ async function read(files){
   const entries=unzipSync(new Uint8Array(await file.arrayBuffer()),{filter:item=>{
    if(!/\.(shp|dbf|prj|shx|cpg)$/i.test(item.name))return false;
    total+=item.originalSize;
-   if(total>limit)throw Error('Extracted Shapefile exceeds 4 MB.');
+   if(total>limit)throw Error('Extracted Shapefile exceeds '+mb+' MB.');
    return true;
   }});
   return shape(Object.entries(entries));

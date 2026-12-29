@@ -45,7 +45,7 @@ function mockMap(storage=new Map()){
   for(const [id,v] of Object.entries(initial))elements.get(id).value=v;
   const ctx=new Proxy({measureText:s=>({width:String(s).length*14}),fillText:s=>drawn.push(s)},{get(target,p){return p in target?target[p]:()=>{};}});
   elements.get("map-canvas").getContext=()=>ctx;
-  const sandbox={GKMap:M,document:{getElementById:id=>elements.get(id)},sessionStorage:{getItem:k=>storage.get(k)||null,removeItem:k=>storage.delete(k)},Date,Map,Option:class{constructor(text,value){this.text=text;this.value=value;}}};
+  const sandbox={GKVector:require("../research/vector-import.js"),GKMap:M,document:{getElementById:id=>elements.get(id)},sessionStorage:{getItem:k=>storage.get(k)||null,removeItem:k=>storage.delete(k)},Date,Map,Option:class{constructor(text,value){this.text=text;this.value=value;}}};
   vm.runInNewContext(js,sandbox,{filename:"map-studio.js"});
   return {elements,drawn};
 }
@@ -74,4 +74,16 @@ test('large map export redraws at 3600 by 2400 and restores preview dimensions',
  elements.get('map-export').handlers.click();
  assert.deepEqual(size,[3600,2400]);
  assert.deepEqual([canvas.width,canvas.height],[1800,1200]);
+});
+test('Add to map waits for a click, fits the selected layer and reports failed replacement beside the picker',async()=>{
+ const {elements}=mockMap(),picker=elements.get('map-vector'),add=elements.get('map-vector-load');
+ picker.files=[{name:'points.csv',size:40,text:async()=>'lon,lat\n7,9\n8,8'}];
+ picker.handlers.change();
+ assert.equal(add.disabled,false);assert.equal(elements.get('map-export').disabled,true);
+ await add.handlers.click();
+ assert.match(elements.get('vector-note').textContent,/2 feature/);
+ assert.equal(elements.get('map-export').disabled,false);
+ picker.files=[{name:'bad.csv',size:5,text:async()=>'oops'}];picker.handlers.change();
+ await add.handlers.click();assert.match(elements.get('vector-note').textContent,/CSV/);
+ assert.equal(add.disabled,false);assert.equal(elements.get('map-export').disabled,false);
 });

@@ -12,18 +12,19 @@
     if(parts.some(p=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(p)))throw Error("Enter four decimal coordinates: west, south, east, north.");
     const b=parts.map(Number);if(!validBounds(b))throw Error("Use increasing WGS84 bounds, within ±85° latitude and at most 180° longitude; dateline crossing is not supported.");return b;
   }
-  function normalizeGeoJSON(raw){
+  function normalizeGeoJSON(raw,studio=false){
+    const maxPositions=studio?300000:MAX_POSITIONS;
     if(!raw||typeof raw!=="object"||raw.crs)throw Error("Use WGS84 longitude/latitude GeoJSON without a custom CRS.");
     const input=raw.type==="FeatureCollection"?raw.features:raw.type==="Feature"?[raw]:[{type:"Feature",geometry:raw,properties:{}}];
     if(!Array.isArray(input)||!input.length||input.length>MAX_FEATURES)throw Error("Provide 1–500 GeoJSON features.");
     let count=0,bounds=[Infinity,Infinity,-Infinity,-Infinity];
     function position(p){
       if(!Array.isArray(p)||p.length<2||typeof p[0]!=="number"||typeof p[1]!=="number"||!Number.isFinite(p[0])||!Number.isFinite(p[1])||Math.abs(p[0])>180||Math.abs(p[1])>85)throw Error("Coordinates must be WGS84 longitude/latitude within ±85° latitude.");
-      if(++count>MAX_POSITIONS)throw Error("Simplify the dataset to 30,000 coordinate positions or fewer.");
+      if(++count>maxPositions)throw Error("Simplify the dataset to "+maxPositions.toLocaleString("en-US")+" coordinates or fewer.");
       const [x,y]=p;bounds=[Math.min(bounds[0],x),Math.min(bounds[1],y),Math.max(bounds[2],x),Math.max(bounds[3],y)];return [x,y];
     }
     function seq(v,min,fn){
-      if(!Array.isArray(v)||v.length<min||v.length>MAX_POSITIONS)throw Error("The GeoJSON contains an invalid or excessively large geometry.");
+      if(!Array.isArray(v)||v.length<min||v.length>maxPositions)throw Error("The GeoJSON contains an invalid or excessively large geometry.");
       return v.map(fn);
     }
     const line=v=>seq(v,2,position);
@@ -51,7 +52,7 @@
     for(const s of scenes||[]){
       if(!validBounds(s.bbox))continue;
       const [w,b,e,n]=s.bbox;
-      features.push({type:"Feature",properties:{Scene:String(s.id||"Scene"),Date:String(s.date||"").slice(0,10),"Cloud cover (%)":Number(s.cloud)},geometry:{type:"Polygon",coordinates:[[[w,b],[e,b],[e,n],[w,n],[w,b]]]}});
+      features.push({type:"Feature",properties:{Scene:String(s.id||"Scene"),Date:String(s.date||"").slice(0,10),...(Number.isFinite(s.cloud)?{"Cloud cover (%)":s.cloud}:{})},geometry:{type:"Polygon",coordinates:[[[w,b],[e,b],[e,n],[w,n],[w,b]]]}});
     }
     if(!features.length)throw Error("No supported scene bounding boxes were returned.");
     return {type:"FeatureCollection",features};

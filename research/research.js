@@ -65,22 +65,36 @@ $("doi-download").addEventListener("click",()=>{if(doi)save("geokloud-doi-metada
 
 if($('imagery-form')){
 let imagery,revision=0;
+function adaptFilters(){
+ const info=core.collectionInfo($("collection").value)||{};
+ $("collection-note").textContent=info.hint||"";
+ $("imagery-cloud").hidden=$("cloud").disabled=!info.cloud;
+ $("imagery-dates").hidden=$("start-date").disabled=$("end-date").disabled=!!info.static;
+}
+$("collection").addEventListener("input",adaptFilters);
+adaptFilters();
+if(typeof fetch==="function")core.discoverCollections().then(items=>{
+ if(!items.length)return;
+ const group=document.createElement("optgroup");group.label="More from Earth Search";
+ for(const item of items)group.append(new Option(item.title,item.id));
+ $("collection").append(group);
+}).catch(()=>{/* The built-in collections remain available offline. */});
 $("imagery-form").addEventListener("input",()=>{
  revision++;imagery=null;show("imagery",false);status("imagery","");$("imagery-submit").disabled=false;
 });
 function externalLink(label,url){const a=node("a",label);a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.referrerPolicy="no-referrer";return a;}
 function formatAssetSize(bytes){return bytes>=1048576?(bytes/1048576).toFixed(1)+" MB":bytes>=1024?(bytes/1024).toFixed(1)+" KB":bytes+" B";}
-$("imagery-example").addEventListener("click",()=>{$("collection").value="sentinel-2-l2a";$("bbox").value="7.25, 8.8, 7.65, 9.2";$("start-date").value="2025-01-01";$("end-date").value="2025-02-28";$("cloud").value="30";});
+$("imagery-example").addEventListener("click",()=>{$("collection").value="sentinel-2-l2a";$("bbox").value="7.25, 8.8, 7.65, 9.2";$("start-date").value="2025-01-01";$("end-date").value="2025-02-28";$("cloud").value="30";adaptFilters();});
 $("imagery-form").addEventListener("submit",async e=>{
   e.preventDefault();const ticket=++revision,input=values(e.currentTarget);$("imagery-submit").disabled=true;imagery=null;show("imagery",false);status("imagery","Searching Earth Search…");
   try{
     const result=await core.searchImagery(input);if(ticket!==revision)return;imagery=result;
     $("imagery-title").textContent=imagery.scenes.length?imagery.scenes.length+" candidate scene"+(imagery.scenes.length===1?"":"s"):"No matching scenes returned";
-    $("imagery-summary").textContent="Open a scene’s image files to download the original bands or visual composite where available. Source files cover the full scene, not just your bounding box; scene cloud cover does not guarantee clear pixels in your study area.";
+    $("imagery-summary").textContent="Source files cover full scenes or tiles. Check access requirements before downloading."+(imagery.query.cloud==null?"":" Scene cloud estimates may differ from your study area.");
     $("imagery-scenes").replaceChildren(...imagery.scenes.map(scene=>{
       const el=document.createElement("article");el.className="scene imagery-card";
       const record=externalLink("Open catalogue record ↗",scene.url);
-      el.append(node("strong",scene.id),node("p",scene.date+" · "+scene.cloud+"% scene cloud cover"),record);
+      el.append(node("strong",scene.id),node("p",scene.date+(scene.cloud==null?"":" · "+scene.cloud+"% scene cloud cover")),record);
       const assets=Array.isArray(scene.assets)?scene.assets:[];
       const direct=assets.filter(a=>a.access==="public"||a.access==="provider");
       const aws=assets.filter(a=>a.access==="aws");
