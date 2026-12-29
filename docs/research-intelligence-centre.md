@@ -7,7 +7,7 @@ This feature branch adds a standalone, multi-page public research workspace at `
 - `/research/` — overview
 - `/research/capabilities.html` — research capabilities
 - `/research/tools.html` — dedicated tool directory
-- `/research/planner.html`, `doi.html`, `imagery.html`, `similarity.html` and `map.html` — independent workspaces
+- `/research/paper.html`, `planner.html`, `doi.html`, `imagery.html`, `similarity.html` and `map.html` — independent workspaces
 - `/research/approach.html` — research approach
 - `/research/enquiry.html` — project enquiry
 
@@ -50,7 +50,19 @@ Earth Search scene bounding boxes are taken from actual STAC metadata; some cata
 
 [Google Earth Engine API fork](https://github.com/KingsleyAMANKWE/earthengine-api) supplies Python and JavaScript client libraries under Apache-2.0, not the Earth Engine processing service itself. A future authenticated server-side worker will need an authorised, registered Google Cloud project (and appropriate commercial-use billing/plan for GeoKloud client work). Do not embed keys or reusable tokens in frontend source. Start with bounded, approved jobs and reviewed visualisation/exports; [authentication](https://developers.google.com/earth-engine/guides/auth) and [image visualisation](https://developers.google.com/earth-engine/guides/image_visualization) document the provider requirements. No Earth Engine computation or account integration is included in this release.
 
-## Proposed private assistant (deferred)
+## Local paper writing (optional)
+
+The Paper writer is connected to an actual local language model through a small Node HTTP bridge. No paid API or hosted model is configured. The public page can search Crossref for publications and open original DOI links, but cannot generate a paper unless a local writing service is available. Source metadata is not evidence: read the original documents, then enter evidence notes.
+
+1. Install Ollama from https://ollama.com/download on the workstation.
+2. In PowerShell, run `ollama pull qwen2.5:7b`. This is a multi-gigabyte model download, requiring sufficient disk space and memory. For a smaller model, run `ollama pull qwen2.5:3b` and set `$env:GK_RESEARCH_MODEL = "qwen2.5:3b"` before starting the bridge. Model quality and speed depend on available hardware.
+3. Stop the previous static server if it is using port 8000. From the repository root run `node scripts/research-local-server.cjs`. Open http://127.0.0.1:8000/research/paper.html. The bridge binds only to loopback and never installs models or sends manuscripts to a cloud model.
+4. Enter the actual research objective, methods, findings and source notes (one source per line: reference or DOI | evidence). Choose a section or a complete structured draft. The writing engine is instructed to cite only supplied identifiers and mark missing evidence; this is not a guarantee against fabricated content. Review every claim and citation. Longer manuscripts should be generated section by section. Edit, copy or download Markdown with the supplied source register.
+5. Test with non-confidential sample inputs. Automated checks use a mock model, not an installed Ollama instance, so verify actual output quality, memory and timing on the workstation before relying on it. Only search keywords are transmitted to Crossref. No manuscript storage or project accounts are added.
+
+Run `node --test tests/research-paper.test.cjs` to check the local model request, origin controls, evidence input, and export.
+
+## Proposed full private assistant (deferred)
 
 1. An orchestrator classifies a research task, plans an explicit workflow and calls only approved specialist tools.
 2. Evidence retrieval records query, source URL/DOI, access date, relevant excerpts, and uncertainty. A reviewer checks claim-to-source support.
