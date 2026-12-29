@@ -6,7 +6,7 @@ const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
 const css=fs.readFileSync(path.join(root,"overview.css"),"utf8");
 const script=fs.readFileSync(path.join(root,"overview-scroll.js"),"utf8");
 
-test("only Overview has three distinct image chapters with visible content and accessible captions",()=>{
+test("only Overview has three distinct image chapters with visible content and a source disclosure",()=>{
   const scenes=html.match(/<section[^>]+\bdata-scene>[\s\S]*?<\/section>/g);
   assert.equal(scenes.length,3);
   const sources=new Set();
@@ -14,11 +14,12 @@ test("only Overview has three distinct image chapters with visible content and a
     const img=scene.match(/<img data-scene-image src="([^"]+)" alt=""/);
     assert.ok(img,"local decorative image present");
     assert.ok(fs.existsSync(path.join(root,img[1])),img[1]);
-    assert.match(scene,/class="scene-credit">[^<]+conceptual aerial illustration/);
+    assert.doesNotMatch(scene,/class="scene-credit"/);
     assert.match(scene,/data-scene-content/);
     sources.add(img[1]);
   }
   assert.equal(sources.size,3);
+  assert.match(fs.readFileSync(path.join(root,"approach.html"),"utf8"),/decorative, generated aerial illustrations, not measured satellite observations/);
   assert.match(scenes[0],/fetchpriority="high"/);
   assert.doesNotMatch(scenes[0],/loading="lazy"/);
   assert.match(scenes[1],/loading="lazy"/);
