@@ -9,8 +9,10 @@
   <link rel="icon" href="../logo.png">
   <title>Research &amp; Intelligence Centre | GeoKloud Consulting</title>
   <link rel="stylesheet" href="research.css">
+  <link rel="stylesheet" href="overview.css">
+  <script src="overview-scroll.js" defer></script>
 </head>
-<body>
+<body class="research-overview">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap header-inner">
@@ -28,8 +30,9 @@
     </div>
   </header>
   <main id="main">
-    <section class="hero">
-      <div class="wrap hero-grid">
+    <section class="hero aerial-scene scene-hero" data-scene>
+      <div class="scene-backdrop" aria-hidden="true"><img data-scene-image src="assets/river-landscape.webp" alt="" width="1536" height="1024" fetchpriority="high" decoding="async"></div>
+      <div class="wrap hero-grid scene-content" data-scene-content>
         <div class="hero-copy">
           <p class="section-kicker">GeoKloud Research &amp; Intelligence Centre</p>
           <h1>Research &amp;<br>geospatial<br><em>intelligence.</em></h1>
@@ -38,18 +41,22 @@
             <a class="primary light" href="tools.html">Enter the research workspace <span aria-hidden="true">→</span></a>
             <a class="quiet" href="enquiry.html">Discuss a project <span aria-hidden="true">↗</span></a>
           </div>
+          <a class="scene-next" href="#studio">Explore the centre <span aria-hidden="true">↓</span></a>
         </div>
-        <figure class="hero-media">
-          <img src="assets/river-landscape.webp" width="1536" height="1024" alt="Conceptual aerial illustration of a winding river and agricultural landscape" fetchpriority="high">
-          <figcaption>Conceptual landscape illustration — not measured Earth observation data</figcaption>
-        </figure>
       </div>
+      <p class="scene-credit">Landscape perspective · conceptual aerial illustration</p>
     </section>
-    <section id="studio" class="section studio-entry"><div class="wrap entry-grid">
+    <section id="studio" class="section studio-entry aerial-scene scene-workspace" data-scene>
+      <div class="scene-backdrop" aria-hidden="true"><img data-scene-image src="assets/urban-landscape.webp" alt="" width="1280" height="853" loading="lazy" decoding="async"></div>
+      <div class="wrap entry-grid scene-content" data-scene-content>
       <div class="entry-intro"><h2>Your research workspace.</h2><p>Start where you are. Move from a research question to data discovery, source checking and a map layout.</p><a href="tools.html" class="secondary">View all research tools →</a></div>
       <div class="workspace-directory"><a class="workspace-link" href="planner.html"><div><strong>Research planner</strong><p>Build a methodology and validation checklist from your research question.</p></div><span class="workspace-action">Plan a study <span aria-hidden="true">→</span></span></a><a class="workspace-link" href="doi.html"><div><strong>Reference verification</strong><p>Retrieve and compare scholarly reference metadata.</p></div><span class="workspace-action">Check a DOI <span aria-hidden="true">→</span></span></a><a class="workspace-link" href="imagery.html"><div><strong>Satellite imagery finder</strong><p>Search public satellite catalogues by location and date.</p></div><span class="workspace-action">Find scenes <span aria-hidden="true">→</span></span></a><a class="workspace-link" href="similarity.html"><div><strong>Text comparison</strong><p>Review exact-word overlap privately between two supplied texts.</p></div><span class="workspace-action">Compare texts <span aria-hidden="true">→</span></span></a><a class="workspace-link" href="map.html"><div><strong>Map studio</strong><p>Style local geospatial results and export a high-resolution map layout.</p></div><span class="workspace-action">Create a map <span aria-hidden="true">→</span></span></a></div>
-    </div></section>
-    <section id="capabilities" class="section services-band"><div class="wrap">
+    </div>
+      <p class="scene-credit">Urban geography · conceptual aerial illustration</p>
+    </section>
+    <section id="capabilities" class="section services-band aerial-scene scene-services" data-scene>
+      <div class="scene-backdrop" aria-hidden="true"><img data-scene-image src="assets/field-landscape.webp" alt="" width="1280" height="853" loading="lazy" decoding="async"></div>
+      <div class="wrap scene-content" data-scene-content>
       <div class="section-heading"><div><h2>Research that serves decisions.</h2></div><p>For institutions, researchers and organisations that need documented evidence and defensible methods.</p></div>
       <div class="service-list">
         <a href="capabilities.html" class="service-item"><h3>Geospatial intelligence</h3><p>Earth observation, spatial assessment and environmental monitoring.</p><span aria-hidden="true">→</span></a>
@@ -57,7 +64,9 @@
         <a href="capabilities.html" class="service-item"><h3>Proposal &amp; policy research</h3><p>Technical briefs, project planning and institutional decision support.</p><span aria-hidden="true">→</span></a>
       </div>
       <div class="approach-band" id="approach"><div><h3>From sources to defensible findings.</h3><p>Traceable evidence, reproducible analysis and independent review.</p></div><a class="secondary" href="approach.html">Our research approach →</a></div>
-    </div></section>
+    </div>
+      <p class="scene-credit">Land and water systems · conceptual aerial illustration</p>
+    </section>
     <section class="section ecosystem"><div class="wrap"><div class="section-heading"><h2>The GeoKloud ecosystem.</h2><p>One place for research, geospatial utilities and skills development.</p></div><div class="ecosystem-grid">
       <a href="../" class="ecosystem-link"><strong>GeoKloud Consulting</strong><p>Professional geospatial and technology services.</p><span>Visit Consulting →</span></a>
       <a href="../geospatial-calculator/" class="ecosystem-link"><strong>Geospatial calculator</strong><p>Coordinate conversion, measurement and spatial utilities.</p><span>Open calculator →</span></a>
@@ -75,4 +84,5 @@
   </div></footer>
 </body>
 </html>
+
 
