@@ -1,0 +1,59 @@
+.planning .studio-shell{overflow:visible}
+#plan-layout.ready{display:block}
+#plan-layout.ready>div:first-child{display:none}
+#plan-output{min-width:0}
+.ready #plan-output{background:white;padding:0;border:none}
+#plan-title{font-size:clamp(1.4rem,3vw,2.2rem);line-height:1.14;letter-spacing:-.03em;scroll-margin-top:9rem}
+#plan-result details{border-top:1px solid #c8d8e6;padding:0 0 0 4px}
+#plan-result summary{cursor:pointer;font-weight:650;color:var(--navy);padding:17px 0}
+#plan-result details[open] summary{color:var(--blue)}
+#plan-result li,#plan-result .summary-text{font-size:.965rem;line-height:1.6;max-width:78ch}
+#plan-result li{padding:4px 0}
+#plan-result li::marker{color:var(--blue);font-weight:bold}
+#plan-result h4{margin:18px 0 8px}
+.brief-actions,.brief-links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 22px}
+.brief-actions{position:sticky;top:0;z-index:3;background:var(--navy);border-radius:5px;padding:9px;margin-top:0;box-shadow:0 4px 12px #09274415}
+.brief-actions button,.brief-links button{border:0;padding:10px 12px;font-size:.855rem;line-height:1.35;border-radius:3px;background:#ebf3fa;color:var(--blue-deep);font-weight:650}
+.brief-actions button{background:#173c62;color:white}
+.brief-actions button:last-child{background:white;color:var(--navy)}
+.brief-actions button:hover,.brief-links button:hover{background:#c5e6ff;color:var(--navy)}
+#plan-result button:focus-visible{outline:3px solid #3899e1}
+#plan-result details,#brief-metric,#brief-query{scroll-margin-top:9rem}
+#plan-result table{width:100%;border-collapse:collapse;text-align:left;font-size:.86rem}
+#plan-result th,#plan-result td{padding:10px 7px;vertical-align:top;border-bottom:1px solid var(--line)}
+#plan-result th{background:var(--light);color:var(--navy)}
+#plan-result td:last-child{white-space:nowrap}
+#plan-flow{width:min(100%,660px);height:auto;display:block;margin:0 auto 20px}
+#plan-result .small{margin:10px 0 14px}
+.brief-next{border-top:3px solid var(--blue);margin-top:16px}
+#brief-search-status{margin:8px 0}
+@media(max-width:800px){
+ .brief-actions{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+ .brief-actions button{flex:none;min-height:44px}
+ #plan-result table,#plan-result tbody,#plan-result td{display:block;width:100%}
+ #plan-result thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #plan-result tr{display:block;background:var(--light);padding:10px;margin-bottom:12px}
+ #plan-result td{border:none;padding:4px}
+ #plan-result td:first-child{font-size:1rem;font-weight:700}
+ #plan-result td:nth-child(2)::before{content:"Years · "}
+ #plan-result td:nth-child(3)::before{content:"Scale · "}
+ #plan-result td:last-child a{display:inline-block;padding:8px 0}
+}
+#brief-metric,#brief-query{width:100%;max-width:100%;padding:10px;border:1px solid #a7bfd3;border-radius:4px;background:white;color:var(--navy);font:inherit;margin-top:6px}
+#plan-result label{font-weight:650;font-size:.9rem}
+#plan-result .brief-choices{padding:12px 16px;margin-bottom:20px;background:var(--light)}
+#plan-result .brief-choices p{margin-bottom:0}
+@media(max-width:600px){
+ .brief-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:5px}
+ .brief-actions button{font-size:.75rem;padding:4px}
+}
+@media print{
+ @page{margin:17mm}
+ .planning .site-header,.planning .site-footer,.planning .tool-links,.planning .page-intro,.planning .studio-disclosure,.planning .skip-link,.brief-actions,.brief-links,.brief-next,.brief-choices,#brief-search,#plan-status,#brief-status{display:none!important}
+ .planning,.planning .studio-shell,.planning .tool-panel,.planning .studio,.planning .wrap,.planning main{display:block;width:100%;margin:0;padding:0;border:none;box-shadow:none;background:white}
+ #plan-result summary,#plan-result h4{break-after:avoid}
+ #plan-result li,#plan-result tr,#plan-flow{break-inside:avoid}
+ #plan-flow{max-height:205mm;object-fit:contain}
+ #plan-result a::after{content:" (" attr(href) ")";white-space:normal;overflow-wrap:anywhere}
+ #plan-result td:last-child{white-space:normal}
+}

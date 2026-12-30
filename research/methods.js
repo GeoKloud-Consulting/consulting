@@ -199,7 +199,7 @@ function design(input){
   if(/CHIRPS/.test(title)&&end<1981)return false;
   return true;
  }).map(([,title,url])=>({title,url}));
- return {title:base?.title||area+' — research brief',summary:summary+(names.length?'\nRequested methods: '+names.join(' + '):''),sources:[...new Set(sources)],steps,checks:[...new Set(checks)],methods:names,tags:[...tags],notes,outputs,datasets};
+ return {matched:ordered,title:base?.title||area+' — research brief',summary:summary+(names.length?'\nRequested methods: '+names.join(' + '):''),sources:[...new Set(sources)],steps,checks:[...new Set(checks)],methods:names,tags:[...tags],notes,outputs,datasets};
 }
 function attach(doc){
  for(const [id,items] of [['areas',suggestions],['approaches',presets.map(m=>m[0])]]){

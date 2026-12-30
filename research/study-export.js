@@ -58,5 +58,5 @@ function pack(run,draft,study){
  }
  return zip(files);
 }
-if(typeof module==='object')module.exports={pack};else root.StudyExport={pack};
+if(typeof module==='object')module.exports={pack,zip};else root.StudyExport={pack,zip};
 })(globalThis);

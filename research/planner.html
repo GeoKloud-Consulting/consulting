@@ -11,9 +11,15 @@
   <link rel="stylesheet" href="research.css">
   <script src="core.js" defer></script>
   <script src="suite.js" defer></script>
-  <script src="methods.js" defer></script><script src="research.js" defer></script>
+  <link rel="stylesheet" href="planner.css">
+  <script src="methods.js" defer></script>
+  <script src="brief.js" defer></script>
+  <script src="study-export.js" defer></script>
+  <script src="brief-export.js" defer></script>
+  <script src="planner-ui.js" defer></script>
+  <script src="research.js" defer></script>
 </head>
-<body>
+<body class="planning">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap header-inner">
@@ -33,7 +39,7 @@
     <section class="page-intro"><div class="wrap"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="tools.html">Research tools</a><span aria-hidden="true">/</span><span aria-current="page">Research planner</span></nav><h1>Research planner</h1><p>Define a reproducible study, from the question to the intended deliverables.</p></div></section>
     <section class="section studio tool-page"><div class="wrap"><div class="studio-shell"><nav class="tool-tabs tool-links" aria-label="Research tools"><span class="workspace-nav-heading">Research workspace</span><a href="discovery.html">Research discovery</a><a href="planner.html" aria-current="page">Research planner</a><a href="doi.html">DOI metadata checker</a><a href="imagery.html">Satellite imagery finder</a><a href="similarity.html">Text similarity</a><a href="map.html">Map studio</a></nav>
           <section id="panel-planner" class="tool-panel">
-            <div class="tool-layout">
+            <div class="tool-layout" id="plan-layout">
               <div>
                 <h2 class="tool-heading">Build a research brief</h2>
                 <p class="muted">Describe your question in your own words. The planner matches terms to a local library of methods and data sources. You can combine disciplines or leave the method blank.</p>
@@ -52,6 +58,11 @@
                     <div><label for="study-area">Study area / scope</label><input id="study-area" name="area" maxlength="180" placeholder="e.g. Abuja, Nigeria" required></div>
                     <div><label for="study-period">Study period</label><input id="study-period" name="period" maxlength="100" placeholder="e.g. 2000–2025" required></div>
                   </div>
+                  <details><summary>Map bounds for spatial tools (optional)</summary>
+                    <label for="plan-box">West, south, east, north · decimal degrees</label>
+                    <input id="plan-box" name="bbox" aria-describedby="bounds-help" maxlength="120" placeholder="Leave blank to draw your area later">
+                    <small id="bounds-help">Maximum width and height of 5° each.</small>
+                  </details>
                   <label for="deliverable">Intended output</label>
                   <input id="deliverable" name="deliverable" list="outputs" required maxlength="180" placeholder="Choose or describe your output"><datalist id="outputs"><option>Technical report and maps</option><option>Research methodology</option><option>Policy brief</option><option>Proposal or concept note</option><option>Dataset and reproducible workflow</option></datalist>
                   <button type="submit" class="primary">Build research brief <span aria-hidden="true">→</span></button>
@@ -60,17 +71,62 @@
               <div class="tool-output" id="plan-output" aria-live="polite" aria-atomic="false">
                 <div id="plan-empty" class="empty-state"><h3>Your research brief</h3><p>Enter your study objective and scope to receive suggested evidence, analysis steps, validation checks and deliverables.</p></div>
                 <div id="plan-result" hidden>
-                  <h3 id="plan-title"></h3><p id="plan-summary" class="summary-text"></p>
-                  <section id="plan-guidance" hidden><h4 class="result-subheading">Review the suggested design</h4><ul id="plan-notes"></ul></section>
-                  <section id="plan-access" hidden><h4 class="result-subheading">Find data</h4><ul id="plan-datasets"></ul>
-                    <p class="small muted">Check local coverage, dates, licence and access. National indicators may provide context only. The planner has not queried these catalogues.</p>
+                  <div class="brief-actions" role="group" aria-label="Export or continue">
+                    <button type="button" id="plan-word">Word</button>
+                    <button type="button" id="plan-pdf">PDF</button>
+                    <button type="button" id="plan-chart">Flowchart PNG</button>
+                    <button type="button" id="plan-download">Text</button>
+                    <button type="button" id="plan-script">Generate script</button>
+                    <button type="button" id="plan-enquiry">Request expert review</button>
+                  </div>
+                  <p class="status" id="brief-status" role="status"></p>
+                  <p class="section-kicker">GeoKloud Consulting · Draft for review</p>
+                  <h3 id="plan-title" tabindex="-1"></h3>
+                  <div class="brief-links">
+                    <button id="brief-print" type="button">Print or save searchable PDF</button>
+                    <button id="plan-edit" type="button">Edit inputs</button>
+                    <button id="plan-expand" type="button">Expand all</button>
+                  </div>
+                  <div class="brief-choices">
+                    <label for="brief-metric">Script workflow</label><select id="brief-metric"></select>
+                    <p id="brief-support" class="small"></p>
+                  </div>
+                  <details open><summary>01 · Research overview</summary>
+                    <p id="plan-summary" class="summary-text"></p>
+                    <section id="plan-guidance" hidden><ul id="plan-notes"></ul></section>
+                  </details>
+                  <details><summary>02 · Objectives and research questions</summary><ol id="plan-objectives"></ol></details>
+                  <details><summary>03 · Data requirements and acquisition</summary>
+                    <section id="plan-access" hidden>
+                      <table><thead><tr><th>Dataset</th><th>Years</th><th>Scale</th><th>Use and limitations</th><th>Access</th></tr></thead><tbody id="plan-datasets"></tbody></table>
+                      <p class="small">Candidate sources only. Verify local coverage, product dates, resolution and permissions before use.</p>
+                    </section>
+                    <h4>Evidence to collect</h4><ul id="plan-sources"></ul>
+                  </details>
+                  <details><summary>04 · Research methodology</summary><ol id="plan-steps"></ol><ul id="plan-procedures"></ul><h4>Suggested software</h4><ul id="plan-software"></ul></details>
+                  <details><summary>05 · Mathematical framework</summary><ul id="plan-formulas"></ul></details>
+                  <details><summary>06 · Statistical analysis and interpretation</summary><ul id="plan-stats"></ul></details>
+                  <details><summary>07 · Methodology flowchart</summary><canvas id="plan-flow" role="img" aria-label="Proposed workflow"></canvas></details>
+                  <details><summary>08 · Validation and quality assurance</summary><ul id="plan-checks"></ul></details>
+                  <details><summary>09 · Expected deliverables</summary><section id="plan-delivery" hidden><ul id="plan-outputs"></ul></section></details>
+                  <details><summary>10 · Relevant literature</summary>
+                    <label for="brief-query">Review your search terms</label>
+                    <input id="brief-query" maxlength="200">
+                    <p class="small">Only these terms go to Crossref when you search. Remove confidential details. Check each source before citing it.</p>
+                    <button class="secondary" id="brief-search" type="button">Search Crossref</button>
+                    <p id="brief-search-status" role="status"></p><ol id="brief-refs"></ol>
+                  </details>
+                  <details><summary>11 · Limitations and ethics</summary><ul id="plan-limitations"></ul></details>
+                  <section class="brief-next">
+                    <h4>Continue with this brief</h4>
+                    <p class="small">These tools receive the study context through a one-use transfer in this tab. Unused transfers expire after 30 minutes. Check dates and boundaries before running an analysis.</p>
+                    <div class="brief-links">
+                      <button type="button" data-tool="discovery">Research Discovery</button>
+                      <button type="button" data-tool="imagery">Data Hub</button>
+                      <button type="button" data-tool="map">Map Studio</button>
+                      <button type="button" data-tool="integrity">Research Integrity</button>
+                    </div>
                   </section>
-                  <h4 class="result-subheading">Candidate evidence and data</h4><ul id="plan-sources"></ul>
-                  <h4 class="result-subheading">Proposed workflow</h4><ol id="plan-steps"></ol>
-                  <h4 class="result-subheading">Quality and verification gates</h4><ul id="plan-checks"></ul>
-                  <section id="plan-delivery" hidden><h4 class="result-subheading">Suggested deliverables</h4><ul id="plan-outputs"></ul></section>
-                  <p class="small muted">This is a draft plan. Review the suggested methods and verify data availability before analysis.</p>
-                  <div class="actions small-actions"><button id="plan-download" type="button" class="secondary">Download brief</button><button id="plan-enquiry" type="button" class="secondary">Use for enquiry</button></div>
                 </div>
                 <p class="status" id="plan-status" role="status"></p>
               </div>

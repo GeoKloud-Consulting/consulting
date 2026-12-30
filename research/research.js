@@ -13,6 +13,7 @@ function save(filename,content,mime="text/plain"){
 const HANDOFF_KEY="gkResearch.enquiry.v1";
 if($('planner-form')){
 let plan;
+const planner=globalThis.GKPlanner;
 const focus=new URLSearchParams(location.search).get("focus");
 const guide=globalThis.GKMethods;
 if(guide){
@@ -39,6 +40,7 @@ function plannerDetails(p){
     list("plan-"+id,items||[]);
   }
   $("plan-access").hidden=!p.datasets?.length;
+  if(planner)return;
   $("plan-datasets").replaceChildren(...(p.datasets||[]).map(({title,url})=>{
     const item=node("li",""),link=node("a",title+" ↗");
     link.href=url;link.target="_blank";link.rel="noopener noreferrer";
@@ -46,18 +48,20 @@ function plannerDetails(p){
     return item;
   }));
 }
-$("planner-form").addEventListener("input",()=>{plan=null;show("plan",false);status("plan","");});
+$("planner-form").addEventListener("input",()=>{planner?.reset();plan=null;show("plan",false);status("plan","");});
 $("planner-form").addEventListener("submit",e=>{
   e.preventDefault();try{
-    plan=(guide?guide.design:core.makePlan)(values(e.currentTarget));
+    const input=values(e.currentTarget);
+    plan=(guide?guide.design:core.makePlan)(input);
     $("plan-title").textContent=plan.title;$("plan-summary").textContent=plan.summary;
     plannerDetails(plan);list("plan-sources",plan.sources);list("plan-steps",plan.steps);list("plan-checks",plan.checks);show("plan",true);status("plan","Research brief prepared.");
-  }catch(err){plan=null;show("plan",false);status("plan",err.message,true);}
+    planner?.render(input,plan);
+  }catch(err){planner?.reset();plan=null;show("plan",false);status("plan",err.message,true);}
 });
-$("plan-download").addEventListener("click",()=>{if(plan)save("geokloud-research-brief.txt",planText(plan));});
+$("plan-download").addEventListener("click",()=>{if(plan)save("geokloud-research-brief.txt",planner?planner.text():planText(plan));});
 $("plan-enquiry").addEventListener("click",()=>{
   if(!plan)return;
-  const project=(plan.title+"\n"+plan.summary+"\nPlease discuss the proposed research workflow and validation.").slice(0,1600);
+  const project=("Please review this research design and its validation requirements.\n"+plan.title+"\n"+plan.summary+"\n"+(plan.matched||[]).join(", ")).slice(0,1600);
   try {
     sessionStorage.setItem(HANDOFF_KEY,JSON.stringify({project,expires:Date.now()+300000}));
     location.assign("enquiry.html");

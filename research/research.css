@@ -331,3 +331,6 @@ form>button[type=submit]{justify-self:start;margin-top:6px}
   .service-study{grid-template-columns:1fr}
   .service-resources{flex-direction:column}
 }
+
+.brief-context{margin-block:18px;padding:14px 18px;background:var(--light);border-left:3px solid var(--blue);overflow-wrap:anywhere;font-size:.92rem}
+.brief-context p{color:var(--muted);margin-top:5px}
