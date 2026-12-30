@@ -199,7 +199,7 @@ test('research footers link to the three official social channels under the emai
 test('main navigation stays consistent and retired bookmarks lead to project delivery',()=>{
   for(const [name,html] of Object.entries(pages)){
     const nav=html.match(/<nav aria-label="Research centre navigation">([\s\S]*?)<\/nav>/)[1];
-    assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),['./','about.html','capabilities.html','tools.html','copilot.html','discovery.html','planner.html','doi.html','integrity.html','imagery.html','map.html','scripts.html','environment.html','enquiry.html'],name);
+    assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),['./','about.html','capabilities.html','tools.html','discovery.html','planner.html','doi.html','integrity.html','imagery.html','map.html','scripts.html','environment.html','enquiry.html'],name);
     assert.match(nav,/<summary>Research tools<\/summary>/);
     assert.doesNotMatch(html,/map-switch|tool-tabs|similarity\.html/);
     assert.doesNotMatch(html,/href="approach\.html|Methods &amp; sources/i,name);

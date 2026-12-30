@@ -1,0 +1,13 @@
+.about-story,.about-name .wrap{display:grid;grid-template-columns:2fr 3fr;gap:clamp(24px,6vw,92px)}
+.about-story h2{max-width:15ch}
+.about-story p:not(.section-kicker),.about-name p,#branches article p{font-size:1.05rem;line-height:1.7;max-width:66ch}
+.about-story p+p{margin-top:1em}
+.about-name{background:var(--light);padding:44px 0}
+.about-name strong{color:var(--blue)}
+.about-name h2,#branches h3{font:500 clamp(1.65rem,2.6vw,2.4rem)/1.16 Georgia,serif;letter-spacing:-.025em}
+#branches h2{margin-bottom:26px}
+#branches article a{font-weight:650;color:var(--blue);margin-top:auto;padding-top:10px}
+@media(max-width:740px){
+ .about-story,.about-name .wrap{grid-template-columns:1fr;gap:16px}
+ #branches article:first-child{border-bottom:1px solid var(--line)}
+}
