@@ -158,6 +158,7 @@ on('map-vector','change',()=>{
 on('map-vector-load','click',async()=>{
  const groups=D.groups(picker.files);if(!groups.length)return;
  const version=++vectorVersion,items=[];
+ let reading='';
  add.disabled=true;prompt('Reading layers…');
  try{
   if(groups.length+layers.length>12)throw Error('Choose at most '+(12-layers.length)+' more layers.');
@@ -165,18 +166,20 @@ on('map-vector-load','click',async()=>{
   for(const files of groups){
    const file=files.find(f=>/\.shp$/i.test(f.name))||files[0];
    if(/\.shp$/i.test(file.name)&&!files.some(f=>/\.prj$/i.test(f.name)))assumed=true;
+   reading=file.name;
    const raw=await globalThis.GKVector.read(files,true);if(version!==vectorVersion)return;
    const data=M.normalizeGeoJSON(raw,true);
    items.push(make(data,file.name.replace(/\.[^.]+$/,'').slice(0,65),file.name.slice(0,80)));
   }
-  insert(items);picker.value='';
+  reading='';insert(items);picker.value='';
   const message=items.length+' layer(s) added · '+items.reduce((n,l)=>n+l.data.features.length,0)+' feature(s).'+(assumed?' WGS84 assumed without .prj.':'');
   prompt(message);if(view)status(message);
  }catch(err){
   if(version!==vectorVersion)return;
   add.disabled=false;
   const message=err instanceof SyntaxError?'Invalid GeoJSON.':/fetch|importing a module/i.test(err.message)?'Cannot load the file reader. Check your connection.':err.message;
-  prompt(message,true);status(message,true);
+  const detail=reading?reading+' — '+message:message;
+  prompt(detail,true);status(detail,true);
  }
 });
 const rasterPick=$('map-raster'),rasterButton=$('map-raster-load'),rasterNote=$('raster-note');

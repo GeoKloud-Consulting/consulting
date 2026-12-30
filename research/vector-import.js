@@ -6,7 +6,7 @@ function decimal(v){
  if(!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(v))throw Error('Expected decimal coordinates in WGS84.');
  return Number(v);
 }
-function csv(text){
+function csv(text,limit=500){
  const rows=[];let row=[],field='',quoted=false,closed=false;
  for(let i=0;i<=text.length;i++){
   const c=text[i]??'\n';
@@ -19,7 +19,7 @@ function csv(text){
    if(row.length>256)throw Error('Too many CSV columns.');
    if(c!==','){
     if(row.length>1||row[0])rows.push(row);
-    row=[];if(rows.length>501)throw Error('Limit the CSV to 500 points.');
+    row=[];if(rows.length>limit+1)throw Error('Split the CSV into layers of at most '+limit.toLocaleString('en-US')+' points each.');
    }
   }else if(c==='"'&&!field&&!closed)quoted=true;
   else if(c==='"'||closed&&!/\s/.test(c))throw Error('Check CSV quotation marks.');
@@ -96,7 +96,7 @@ async function read(files,studio=false){
   return shape(Object.entries(entries));
  }
  const text=(await file.text()).replace(/^\uFEFF/,'');
- if(ext==='csv')return csv(text);
+ if(ext==='csv')return csv(text,studio?10000:500);
  if(ext==='kml')return kml(text);
  if(['json','geojson'].includes(ext))return JSON.parse(text);
  throw Error('Choose GeoJSON, KML, CSV or a Shapefile.');

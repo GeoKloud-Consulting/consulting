@@ -16,7 +16,10 @@
     const maxPositions=studio?300000:MAX_POSITIONS;
     if(!raw||typeof raw!=="object"||raw.crs)throw Error("Use WGS84 longitude/latitude GeoJSON without a custom CRS.");
     const input=raw.type==="FeatureCollection"?raw.features:raw.type==="Feature"?[raw]:[{type:"Feature",geometry:raw,properties:{}}];
-    if(!Array.isArray(input)||!input.length||input.length>MAX_FEATURES)throw Error("Provide 1–500 GeoJSON features.");
+    const limit=studio?10000:MAX_FEATURES;
+    if(!Array.isArray(input))throw Error("Invalid feature collection. Export the layer again with a features array.");
+    if(!input.length)throw Error("This layer is empty. Check your selection or export a layer containing features.");
+    if(input.length>limit)throw Error("This layer contains "+input.length.toLocaleString("en-US")+" features. Split it into layers of at most "+limit.toLocaleString("en-US")+" features each.");
     let count=0,bounds=[Infinity,Infinity,-Infinity,-Infinity];
     function position(p){
       if(!Array.isArray(p)||p.length<2||typeof p[0]!=="number"||typeof p[1]!=="number"||!Number.isFinite(p[0])||!Number.isFinite(p[1])||Math.abs(p[0])>180||Math.abs(p[1])>85)throw Error("Coordinates must be WGS84 longitude/latitude within ±85° latitude.");

@@ -145,3 +145,26 @@ test('bundled regional basemap decodes and includes Abuja',async()=>{
  assert.ok(atlas.places.some(p=>p[2]==='Abuja'));
  assert.ok(atlas.groups.every(g=>g.length>0));
 });
+
+test('sequential imports accept 774 polygons and a large CSV, preserving earlier layers on errors',async()=>{
+ const {elements}=mockMap(),get=id=>elements.get(id);
+ async function add(name,body){
+  get('map-vector').files=[{name,size:body.length,text:async()=>body}];
+  get('map-vector').handlers.change();
+  await get('map-vector-load').handlers.click();
+  return get('vector-note').textContent;
+ }
+ const collection=n=>JSON.stringify({type:'FeatureCollection',features:Array(n).fill(polygon)});
+ await add('boundary.geojson',collection(1));
+ assert.match(await add('districts.geojson',collection(774)),/774 feature/);
+ assert.match(await add('sites.csv','lon,lat\n'+'7,9\n'.repeat(600)),/600 feature/);
+ assert.match(await add('empty.geojson',collection(0)),/empty.geojson.*empty/);
+ assert.match(await add('large.geojson',collection(10001)),/large.geojson.*10,001.*10,000/);
+ assert.equal(get('layers').options.length,3);
+ assert.equal(get('map-export').disabled,false);
+});
+test('Map Studio accepts the upper feature limit and distinguishes malformed collections',()=>{
+ const fc={type:'FeatureCollection',features:Array(10000).fill(point)};
+ assert.equal(M.normalizeGeoJSON(fc,true).features.length,10000);
+ assert.throws(()=>M.normalizeGeoJSON({type:'FeatureCollection'},true),/features array/);
+});
