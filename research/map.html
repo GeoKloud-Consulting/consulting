@@ -23,6 +23,7 @@
   <script src="suite.js" defer></script>
   <script src="suite-ui.js" defer></script>
   <script src="brief-context.js" defer></script>
+  <script defer src="navigation.js"></script>
 </head>
 <body class="cartography">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -35,7 +36,21 @@
       <nav aria-label="Research centre navigation">
         <a href="./">Overview</a>
         <a href="capabilities.html">Capabilities</a>
-        <a href="tools.html" aria-current="location">Research tools</a>
+        <details class="tools-menu">
+          <summary>Research tools</summary>
+          <div class="tools-list">
+            <a href="tools.html">All research tools</a>
+            <a href="copilot.html">GeoKloud Copilot</a>
+            <a href="discovery.html">Research Discovery</a>
+            <a href="planner.html">Research Planner</a>
+            <a href="doi.html">Reference verification</a>
+            <a href="integrity.html">Research Integrity Centre</a>
+            <a href="imagery.html">Data Hub · Satellite imagery</a>
+            <a href="map.html" aria-current="page">GeoKloud Map Studio</a>
+            <a href="scripts.html">Geospatial Script Generator</a>
+            <a href="environment.html">Environmental Intelligence</a>
+          </div>
+        </details>
         <a href="enquiry.html" class="nav-cta">Discuss a project</a>
       </nav>
     </div>
@@ -43,7 +58,7 @@
   <main id="main">
     <section class="page-intro"><div class="wrap"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="tools.html">Research tools</a><span aria-hidden="true">/</span><span aria-current="page">GeoKloud Map Studio</span></nav><h1>GeoKloud Map Studio</h1><p>Combine local layers, label features and export a map or a side-by-side comparison. Files stay in your browser.</p><a class="secondary" href="enquiry.html?quote=map">Commission a map series →</a></div></section>
     <section class="section studio tool-page"><div class="wrap">
-      <nav class="map-switch" aria-label="Research tools"><a href="discovery.html">Research discovery</a><a href="planner.html">Research planner</a><a href="doi.html">Reference verification</a><a href="imagery.html">Satellite imagery finder</a><a href="similarity.html">Text comparison</a><a href="map.html" aria-current="page">GeoKloud Map Studio</a></nav>
+      
       <div class="map-workbench">
         <aside class="map-controls" aria-label="Map editing controls">
           <h2>Layers</h2>

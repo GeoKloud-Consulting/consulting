@@ -22,7 +22,7 @@ test('literature skips malformed and repeated DOIs, keeping unrelated studies se
  assert.equal(r.refs.length,1);
  assert.equal(r.links.length,0);
  assert.equal(prepareInput(study.input(r)).sources.length,1);
- assert.match(study.audit(item.abstractText,r.refs).join(' '),/100.0%/);
+ assert.match(study.audit(item.abstractText,r.refs).join(' '),/uncited/);
 });
 test('scene links remain associated with dates and band identifiers',async()=>{
  const r=await study.collect('Nigeria flooding',async url=>url.includes('ebi.ac.uk')?Response.json({resultList:{result:[]}}):Response.json({features:[{collection:'sentinel-2-l2a',id:'scene',properties:{datetime:'2026-09-10','eo:cloud_cover':8},assets:{red:{href:'https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/33/P/test/red.tif'}}}]}));

@@ -1,23 +1,23 @@
 const {test}=require("node:test"),assert=require("node:assert/strict");
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,"../research"),html=fs.readFileSync(path.join(root,"index.html"),"utf8"),css=fs.readFileSync(path.join(root,"overview.css"),"utf8"),js=fs.readFileSync(path.join(root,"overview-deck.js"),"utf8");
-test("overview uses six navigable snap destinations and progressive mobile fallback",()=>{
+test("overview uses five navigable snap destinations and progressive mobile fallback",()=>{
   assert.match(html,/<html[^>]*class="overview-deck"/);
   const ids=Array.from(html.matchAll(/<(?:section|div|footer)[^>]*id="([^"]+)"[^>]*\bdata-slide(?:\s|>)/g),m=>m[1]);
-  assert.deepEqual(ids,["overview-intro","capabilities","studio","featured","ecosystem","research-footer"]);
+  assert.deepEqual(ids,["overview-intro","capabilities","studio","ecosystem","research-footer"]);
   for(const id of ids)assert.match(html,new RegExp('href="#'+id+'" data-slide-link'));
   assert.match(html,/src="overview-deck.js" defer/);
   assert.match(css,/min-width: 980px\) and \(min-height: 650px\) and \(prefers-reduced-motion: no-preference\)/);
   assert.match(css,/scroll-snap-type: y mandatory/);assert.match(css,/scroll-snap-stop: always/);
   assert.match(css,/position: sticky/);
-  for(const name of ["tools","planner","doi","imagery","similarity","map","capabilities","approach","enquiry"]){
+  for(const name of ["tools","copilot","planner","doi","imagery","map","capabilities","approach","enquiry"]){
     assert.doesNotMatch(fs.readFileSync(path.join(root,name+".html"),"utf8"),/overview-deck/);
   }
 });
 function simulate({enabled=true,oversized=false}={}){
   const handlers={},mediaHandlers={},properties=new Map(),links=[],calls=[],heights=[oversized?910:718,718,718,718,718,718];
   let t=0,frame;
-  const ids=["overview-intro","capabilities","studio","featured","ecosystem","research-footer"];
+  const ids=["overview-intro","capabilities","studio","ecosystem","research-footer"];
   let top=82;const slides=ids.map((id,i)=>{
     const start=top;top+=heights[i];
     const attrs=new Map();attrs.set("href","#"+id);
@@ -66,7 +66,7 @@ test("tall slides and nested scroll areas remain scrollable without skipping con
 });
 test("each Overview destination is reachable by wheel in both directions",()=>{
   const e=simulate();e.flush();
-  for(const i of [1,2,3,4,5,4,3,2,1,0]){
+  for(const i of [1,2,3,4,3,2,1,0]){
     e.wheel(i*718>e.window.scrollY?110:-110,{dt:900});
     e.handlers.scroll.fn();e.flush();
     assert.equal(e.window.scrollY,i*718);

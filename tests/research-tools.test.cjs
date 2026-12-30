@@ -28,16 +28,9 @@ test("only in-scope cloud-cover scene records returned",async()=>{
   features.unshift({id:"bad",collection:"other",properties:{"eo:cloud_cover":1}});
   const r=await api.searchImagery(query,async()=>response(200,{features}));assert.equal(r.scenes.length,10);assert.equal(r.scenes[0].id,"id-1");assert.ok(r.scenes.every(s=>s.url.startsWith("https://earth-search.aws.element84.com/")));
 });
-test("text overlap is directional, normalised, bounded and does not double count",()=>{
-  const a="One two three four five six seven eight nine ten";
-  const r=api.compareText(a,a.toUpperCase()+" plus bonus unrelated additional words"); assert.equal(r.draftCoverage,100);assert.equal(r.sourceCoverage,100*10/15);assert.ok(r.examples.length);
-  assert.equal(api.compareText(a,"red orange yellow green blue indigo violet black white brown").draftCoverage,0);
-  assert.throws(()=>api.compareText("short",a));assert.throws(()=>api.compareText("x".repeat(30001),a));
-});
-
 const path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,"../research");
-const pageNames=["index","capabilities","geospatial-analysis","research-design-review","policy-programme-design","project-delivery","tools","planner","doi","imagery","similarity","discovery","environment","integrity","scripts","enquiry","map"];
+const pageNames=["index","capabilities","geospatial-analysis","research-design-review","policy-programme-design","project-delivery","tools","copilot","planner","doi","imagery","discovery","environment","integrity","scripts","enquiry","map"];
 const pages=Object.fromEntries(pageNames.map(name=>[name,fs.readFileSync(path.join(root,name+".html"),"utf8")]));
 const js=fs.readFileSync(path.join(root,"research.js"),"utf8");
 const ids=html=>Array.from(html.matchAll(/\bid="([^"]+)"/g),m=>m[1]);
@@ -61,7 +54,7 @@ test("research centre has separate navigable pages, unique titles and current-lo
     for(const m of html.matchAll(/\bfor="([^"]+)"/g))assert.ok(found.includes(m[1]),name+" broken label "+m[1]);
   }
   for(const name of ["index","capabilities","tools"])assert.doesNotMatch(pages[name],/<form\b/);
-  for(const name of ["planner","doi","imagery","similarity","enquiry"]){
+  for(const name of ["planner","doi","imagery","enquiry"]){
     const html=pages[name];assert.equal((html.match(/<form\b/g)||[]).length,1,name);
     assert.match(html,/src="core.js" defer/);assert.match(html,/src="research.js" defer/);
     assert.ok(ids(html).includes(name+"-form"));
@@ -97,7 +90,7 @@ function simulatePage(name,{search="",storage=new Map(),blocked=false,researchAp
   return {elements,storage,navigation};
 }
 test("page-scoped controller initialises every dedicated tool without missing DOM IDs",()=>{
-  for(const name of ["planner","doi","imagery","similarity","enquiry"]){
+  for(const name of ["planner","doi","imagery","enquiry"]){
     const {elements}=simulatePage(name);
     assert.equal(typeof elements.get(name+"-form").listeners.submit,"function");
   }
@@ -206,7 +199,9 @@ test('research footers link to the three official social channels under the emai
 test('main navigation stays consistent and retired bookmarks lead to project delivery',()=>{
   for(const [name,html] of Object.entries(pages)){
     const nav=html.match(/<nav aria-label="Research centre navigation">([\s\S]*?)<\/nav>/)[1];
-    assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),['./','capabilities.html','tools.html','enquiry.html'],name);
+    assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),['./','capabilities.html','tools.html','copilot.html','discovery.html','planner.html','doi.html','integrity.html','imagery.html','map.html','scripts.html','environment.html','enquiry.html'],name);
+    assert.match(nav,/<summary>Research tools<\/summary>/);
+    assert.doesNotMatch(html,/map-switch|tool-tabs|similarity\.html/);
     assert.doesNotMatch(html,/href="approach\.html|Methods &amp; sources/i,name);
   }
   assert.match(fs.readFileSync(path.join(root,'approach.html'),'utf8'),/url=project-delivery\.html/);
@@ -215,11 +210,11 @@ test('main navigation stays consistent and retired bookmarks lead to project del
   assert.match(pages.imagery,/Earth Search/);
   assert.match(pages.doi,/DataCite/);
 });
-test("Overview opens matching Yola study areas for the two Sentinel-2 periods",()=>{
+test("Overview retires Yola while bookmarked imagery searches still work",()=>{
   const overview=fs.readFileSync(path.join(__dirname,"../research/index.html"),"utf8");
+  assert.doesNotMatch(overview,/yola|#featured|id="featured"/i);
   for(const [slug,start,end] of [["feb","2026-02-01","2026-02-28"],["sep","2026-09-01","2026-09-30"]]){
     const search="?study=yola-"+slug;
-    assert.ok(overview.includes('href="imagery.html'+search+'#imagery-form"'));
     const {elements}=simulatePage("imagery",{search});
     assert.deepEqual(["collection","bbox","start-date","end-date","cloud"].map(id=>elements.get(id).value),
       ["sentinel-2-l2a","12.25, 9.1, 12.65, 9.45",start,end,"40"]);

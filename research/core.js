@@ -194,21 +194,5 @@
     }
     return {query:q,scenes};
   }
-  function words(s){return String(s).normalize("NFKC").toLowerCase().match(/[\p{L}\p{N}]+/gu)||[];}
-  // Original browser-only implementation: directional coverage of exact 8-word sequences.
-  function compareText(draft,source){
-    if(String(draft).length>30000||String(source).length>30000)throw Error("Each text must be at most 30,000 characters.");
-    const a=words(draft),b=words(source),k=8;
-    if(a.length<k||b.length<k)throw Error("Provide at least eight words in each text.");
-    function index(w){const m=new Map();for(let i=0;i<=w.length-k;i++){const key=w.slice(i,i+k).join(" ");if(!m.has(key))m.set(key,[]);m.get(key).push(i);}return m;}
-    const ai=index(a),bi=index(b),ad=new Int32Array(a.length+1),bd=new Int32Array(b.length+1),examples=[];
-    for(const [key,positions] of ai){const other=bi.get(key);if(!other)continue;
-      for(const i of positions){ad[i]++;ad[i+k]--;}for(const i of other){bd[i]++;bd[i+k]--;}
-      if(examples.length<10 && !examples.some(x=>x.draftWord+k>positions[0]+1))examples.push({text:key,draftWord:positions[0]+1,sourceWord:other[0]+1});
-    }
-    const count=d=>{let active=0,total=0;for(let i=0;i<d.length-1;i++){active+=d[i];if(active>0)total++;}return total;};
-    const draftMatched=count(ad),sourceMatched=count(bd);
-    return {method:"Exact 8-word sequences (case and punctuation normalised)",draftWords:a.length,sourceWords:b.length,draftMatched,sourceMatched,draftCoverage:100*draftMatched/a.length,sourceCoverage:100*sourceMatched/b.length,examples};
-  }
-  return {collectionInfo,discoverCollections,makePlan,normalizeDoi,lookupDoi,compareMetadata,buildImageryQuery,searchImagery,extractSceneAssets,compareText};
+  return {collectionInfo,discoverCollections,makePlan,normalizeDoi,lookupDoi,compareMetadata,buildImageryQuery,searchImagery,extractSceneAssets};
 });

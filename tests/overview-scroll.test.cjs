@@ -26,7 +26,7 @@ test("only Overview has three distinct image chapters with visible content and a
   assert.match(scenes[2],/loading="lazy"/);
   assert.match(html,/href="#studio"/);
   assert.match(html,/src="overview-scroll.js" defer/);
-  for(const name of ["capabilities","tools","planner","doi","imagery","similarity","map","approach","enquiry"]){
+  for(const name of ["capabilities","tools","copilot","planner","doi","imagery","map","approach","enquiry"]){
     const page=fs.readFileSync(path.join(root,name+".html"),"utf8");
     assert.doesNotMatch(page,/overview-scroll\.js|overview\.css|data-scene-image/);
   }

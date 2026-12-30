@@ -17,7 +17,10 @@
   <link rel="stylesheet" href="aoi.css">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
   <script defer src="map-core.js"></script><script defer src="vector-import.js"></script><script defer src="aoi.js"></script>
-<script defer src="environment.js"></script></head>
+<script defer src="environment.js"></script>
+  <script src="brief-context.js" defer></script>
+  <script defer src="navigation.js"></script>
+</head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
@@ -29,7 +32,21 @@
       <nav aria-label="Research centre navigation">
         <a href="./">Overview</a>
         <a href="capabilities.html">Capabilities</a>
-        <a href="tools.html" aria-current="location">Research tools</a>
+        <details class="tools-menu">
+          <summary>Research tools</summary>
+          <div class="tools-list">
+            <a href="tools.html">All research tools</a>
+            <a href="copilot.html">GeoKloud Copilot</a>
+            <a href="discovery.html">Research Discovery</a>
+            <a href="planner.html">Research Planner</a>
+            <a href="doi.html">Reference verification</a>
+            <a href="integrity.html">Research Integrity Centre</a>
+            <a href="imagery.html">Data Hub · Satellite imagery</a>
+            <a href="map.html">GeoKloud Map Studio</a>
+            <a href="scripts.html">Geospatial Script Generator</a>
+            <a href="environment.html" aria-current="page">Environmental Intelligence</a>
+          </div>
+        </details>
         <a href="enquiry.html" class="nav-cta">Discuss a project</a>
       </nav>
     </div>

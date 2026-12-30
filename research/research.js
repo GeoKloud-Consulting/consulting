@@ -189,24 +189,6 @@ $("imagery-map").addEventListener("click",()=>{
 
 }
 
-if($('similarity-form')){
-let similarity;
-$("similarity-form").addEventListener("submit",e=>{
-  e.preventDefault();const input=values(e.currentTarget);
-  try{
-    similarity=core.compareText(input.draft,input.source);
-    facts("similarity-facts",[["Draft",similarity.draftCoverage.toFixed(1)+"% ("+similarity.draftMatched+" of "+similarity.draftWords+" words)"],["Reference",similarity.sourceCoverage.toFixed(1)+"% ("+similarity.sourceMatched+" of "+similarity.sourceWords+" words)"]]);
-    list("similarity-matches",similarity.examples.length?similarity.examples.map(x=>x.text+" — draft word "+x.draftWord+", reference word "+x.sourceWord):["No exact shared eight-word sequences found."]);
-    show("similarity",true);status("similarity","Comparison completed locally.");
-  }catch(err){similarity=null;show("similarity",false);status("similarity",err.message,true);}
-});
-function clearSimilarity(){similarity=null;show("similarity",false);$("similarity-facts").replaceChildren();$("similarity-matches").replaceChildren();status("similarity","");}
-$("similarity-form").addEventListener("input",clearSimilarity);
-$("similarity-clear").addEventListener("click",()=>{$("similarity-form").reset();clearSimilarity();$("draft-text").focus();});
-$("similarity-download").addEventListener("click",()=>{if(similarity)save("geokloud-text-comparison.json",JSON.stringify({...similarity,limitation:"Only the two supplied texts were checked; overlap is not evidence of plagiarism."},null,2),"application/json");});
-
-}
-
 if($('enquiry-form')){
 const service=new URLSearchParams(location.search).get("service");
 const areas=new Map([

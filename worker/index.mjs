@@ -43,6 +43,7 @@ export default {
       if(p==='/'||p==='/research'||p==='/research/')return Response.redirect(url.origin+'/research/index.html',302);
       if(/^\/opportunities\/?$/.test(p))return Response.redirect(url.origin+'/'+p.split('/')[1]+'/index.html',302);
       if(/^\/research\/approach(?:\.html|\/)?$/.test(p))return Response.redirect(url.origin+'/research/project-delivery.html',301);
+      if(/^\/research\/similarity(?:\.html|\/)?$/.test(p))return Response.redirect(url.origin+'/research/integrity.html',301);
       if(p==='/research/paper.html')return Response.redirect(url.origin+'/research/discovery.html',302);
       if(p.startsWith('/geospatial-calculator/'))return Response.redirect('https://geokloudconsulting.com/geospatial-calculator/',302);
       return env.ASSETS.fetch(req);

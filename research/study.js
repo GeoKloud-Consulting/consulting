@@ -76,11 +76,9 @@ function input(run){
 function audit(draft,refs){
  const ids=[...draft.matchAll(/\[R(\d+)\]/g)].map(m=>Number(m[1]));
  const unknown=[...new Set(ids.filter(i=>!refs[i-1]))];
- const lines=['Exact eight-word matches against supplied notes and retrieved excerpts only. No full-text plagiarism or AI detector service ran.','Unrecognised citation IDs: '+(unknown.join(', ')||'none'), 'Missing evidence markers: '+(draft.match(/\[EVIDENCE NEEDED\]/gi)||[]).length];
+ const lines=['Citation IDs and evidence markers only.','Unrecognised citation IDs: '+(unknown.join(', ')||'none'), 'Missing evidence markers: '+(draft.match(/\[EVIDENCE NEEDED\]/gi)||[]).length];
  refs.forEach((r,i)=>{
-   let score='insufficient text';
-   try{score=core.compareText(draft,r.note).draftCoverage.toFixed(1)+'% of draft words matched';}catch{}
-   lines.push('[R'+(i+1)+'] '+(ids.includes(i+1)?'cited':'uncited')+' · '+r.kind+' · '+score);
+   lines.push('[R'+(i+1)+'] '+(ids.includes(i+1)?'cited':'uncited')+' · '+r.kind);
  });
  return lines;
 }
