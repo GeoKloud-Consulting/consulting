@@ -21,9 +21,7 @@ function render(ctx,layers,o,atlas){
  rect(0,0,1800,1200,'white');
  if(!publication){
   rect(0,0,1800,134,navy);
-  text('GEOKLOUD CONSULTING   /   MAP STUDIO',56,45,22,990,'#98d6ff',true);
-  text(title,55,107,50,1675,'white',true);
-  text(compare?'COMPARISON':study?'STUDY AREA':'THEMATIC MAP',1480,45,20,260,'#98d6ff',true);
+  text(title,55,84,50,1675,'white',true);
  }
  if(!visible.length){
   rect(main.x,main.y,main.width,main.height,'#eef4fa');

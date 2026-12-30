@@ -200,6 +200,7 @@ test('each template draws a single GeoKloud credit below the scale and above the
   calls.length=0;
   get('layout').value=type;get('layout').handlers.change();
   const find=re=>calls.find(([t])=>re.test(t));
+  assert.ok(!find(/MAP STUDIO|^THEMATIC MAP$|^STUDY AREA$|^COMPARISON$/));
   const [,x,y]=find(/approximate/);
   const [,cx,cy]=find(/^Map by GeoKloud Consulting$/);
   const [,dx,dy]=find(/^Research & Intelligence Centre$/);
