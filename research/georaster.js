@@ -93,5 +93,5 @@ async function read(file){
  ctx.putImageData(pixels,0,0);
  return {image,bounds,info:'EPSG:'+g.epsg+' · '+style};
 }
-if(typeof module==='object')module.exports={grid,extent,projection,render,read};else root.GKRaster={read,projection,library};
+if(typeof module==='object')module.exports={grid,extent,projection,render,read};else root.GKRaster={read,projection,library,grid};
 })(globalThis);

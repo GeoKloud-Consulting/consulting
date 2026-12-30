@@ -4,7 +4,7 @@ const A=typeof module==='object'?require('./aoi.js'):root.GKAoi;
 const methods={
  rainfall:'Daily NASA POWER rainfall at the centre of your rectangle. For area averages use the CHIRPS script within 50° of the equator.',
  vegetation:'Find Sentinel-2 images. Run the script for median NDVI across clear observations from March 2017 onwards.',
- flood:'Find optical images. Use a short event window. The script compares visible water against the preceding 60 days. New water may be seasonal. Clouds can hide flooding.',
+ flood:'Screen for new water against the preceding 60 days. Choose a short event window or up to six intervals across a year. Tile downloads can use about 120 MB.',
  'land-cover':'Find reference images. The script maps the most frequent Dynamic World class from mid-2015 onwards and reports area by class.'
 };
 function rainRows(json,start,end){
@@ -115,8 +115,12 @@ const today=new Date().toISOString().slice(0,10);
 $('year').max=today.slice(0,4);$('year').value=String(+today.slice(0,4)-1);
 $('start').value=$('year').value+'-01-01';$('end').value=$('year').value+'-12-31';
 $('start').max=$('end').max=today;
-let revision=0;
+let revision=0,active;
 function reset(){
+ active?.abort();active=null;
+ root.GKFloodUI.clear();
+ $('stop-analysis').hidden=true;
+ $('analyse').textContent=$('indicator').value==='flood'?'Estimate new water':'Explore area';
  revision++;links.replaceChildren();status.textContent='';$('analyse').disabled=false;
  $('year-wrap').hidden=$('mode').value!=='year';
  $('from-wrap').hidden=$('to-wrap').hidden=!$('year-wrap').hidden;
@@ -124,7 +128,10 @@ function reset(){
  document.dispatchEvent(new Event('aoi-reset'));
 }
 for(const id of ['indicator','bbox','mode','year','start','end'])$(id).addEventListener('input',reset);
-$('observations').addEventListener('input',()=>{revision++;status.textContent='';links.replaceChildren();$('analyse').disabled=false;});
+$('observations').addEventListener('input',()=>{
+ active?.abort();active=null;root.GKFloodUI.clear();$('stop-analysis').hidden=true;
+ revision++;status.textContent='';links.replaceChildren();$('analyse').disabled=false;
+});
 reset();
 function selection(){
  const bbox=A.parse($('bbox').value);
@@ -146,12 +153,20 @@ $('workflow').onclick=()=>{
   }
  }catch(error){status.textContent=error.message;}
 };
+$('stop-analysis').onclick=()=>{reset();status.textContent='Analysis cancelled.';};
 $('analyse').onclick=async()=>{
  reset();const ticket=revision;
  try{
   const {kind,bbox,start,end}=selection(),[w,s,e,n]=bbox;
   $('analyse').disabled=true;status.textContent='Searching for observations…';
-  if(kind==='rainfall'){
+  if(kind==='flood'){
+   active=new AbortController();
+   $('stop-analysis').hidden=false;
+   const result=await root.GKFlood.analyse({bbox,start,end},active.signal,text=>{
+    if(ticket===revision)status.textContent=text;
+   });
+   if(ticket===revision)root.GKFloodUI.show(result);
+  }else if(kind==='rainfall'){
    const lat=(s+n)/2,lon=(w+e)/2,url=root.GKSuite.rainfall(lat,lon,start,end);
    const response=await fetch(url,{signal:AbortSignal.timeout(25000)});
    if(!response.ok)throw Error('NASA POWER is unavailable. Try again later.');
@@ -174,7 +189,7 @@ $('analyse').onclick=async()=>{
     links.append(panel);
    }
   }
- }catch(error){if(ticket===revision)status.textContent=error.message;}
- finally{if(ticket===revision)$('analyse').disabled=false;}
+ }catch(error){if(ticket===revision){active?.abort();status.textContent=error.message;}}
+ finally{if(ticket===revision){$('analyse').disabled=false;$('stop-analysis').hidden=true;active=null;}}
 };
 })(globalThis);

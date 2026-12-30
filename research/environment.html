@@ -17,7 +17,10 @@
   <link rel="stylesheet" href="aoi.css">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
   <script defer src="map-core.js"></script><script defer src="vector-import.js"></script><script defer src="aoi.js"></script>
-<script defer src="environment.js"></script>
+  <script defer src="georaster.js"></script>
+  <script defer src="flood.js"></script>
+  <script defer src="flood-ui.js"></script>
+  <script defer src="environment.js"></script>
   <script src="brief-context.js" defer></script>
   <script defer src="navigation.js"></script>
 </head>
@@ -31,6 +34,7 @@
       </a>
       <nav aria-label="Research centre navigation">
         <a href="./">Overview</a>
+        <a href="about.html">About us</a>
         <a href="capabilities.html">Capabilities</a>
         <details class="tools-menu">
           <summary>Research tools</summary>
@@ -52,14 +56,36 @@
     </div>
   </header>
 <main id="main"><section class="page-intro"><div class="wrap"><nav class="breadcrumbs"><a href="tools.html">Research tools</a></nav><h1>Environmental Intelligence Portal</h1><p>Select an area and a period to explore rainfall, vegetation, flood extent or land cover.</p><a class="secondary" href="enquiry.html?quote=environment">Request a monitoring report →</a></div></section><section class="section"><div class="wrap suite-grid"><div id="analysis"><h2>Study area</h2><div class="aoi-picker"><div id="aoi-map" role="region" aria-label="Study area basemap"></div>
+<div id="flood-legend" hidden><span>New water</span><span>Water seen before</span><span>Unknown</span></div>
 <div id="aoi-actions"><button type="button" class="primary" id="pick" aria-pressed="false">Select area</button><button type="button" class="secondary" id="extent">Use map view</button><button type="button" class="secondary" id="fit-area">Fit selection</button><button type="button" class="secondary" id="aoi-clear">Clear</button></div>
 <details><summary>Use a file’s bounds</summary><label for="aoi-file">Shapefile, KML, CSV or GeoJSON</label><input type="file" multiple id="aoi-file" accept=".geojson,.json,.kml,.csv,.zip,.shp,.shx,.dbf,.prj,.cpg"><p class="small">Shapefile ZIP or matching .shp, .dbf and .prj files together. Without .prj use WGS84. CSV needs longitude and latitude columns. Up to 4 MB, 500 features and 30,000 coordinates. The blue rectangle sets the search area. Single points receive a small margin.</p></details><span id="aoi-note" role="status"></span><span id="aoi-error"></span></div><label for="bbox">West, south, east, north · maximum 5° × 5°</label><input id="bbox" maxlength="120" placeholder="7.25, 8.8, 7.65, 9.2"><label for="indicator">Indicator</label><select id="indicator"><option value="rainfall">Rainfall</option><option value="flood">Flood extent</option><option value="vegetation">Vegetation</option><option value="land-cover">Land cover</option></select><div class="period"><div><label for="mode">Period</label><select id="mode"><option value="year">Year</option><option value="range">Date range</option></select></div>
 <div id="year-wrap"><label for="year">Year</label><input type="number" min="1981" id="year"></div>
 <div id="from-wrap" hidden><label for="start">Start date</label><input type="date" id="start"></div><div id="to-wrap" hidden><label for="end">End date</label><input type="date" id="end"></div></div>
-<p id="method" class="small"></p><div class="actions"><button type="button" class="primary" id="analyse">Explore area</button><button type="button" class="secondary" id="workflow">Download Earth Engine script</button></div>
-<p class="small">Map tiles come from OpenStreetMap. NASA POWER receives the centre point and dates for rainfall. Earth Search receives the bounds and dates for imagery. Scene matches alone cannot confirm flooding or vegetation change. Run the script in an authorised Earth Engine project for area-wide calculations.</p>
+<p id="method" class="small"></p><div class="actions"><button type="button" class="primary" id="analyse">Explore area</button><button type="button" class="secondary" id="stop-analysis" hidden>Cancel</button><button type="button" class="secondary" id="workflow">Download Earth Engine script</button></div>
+<p class="small">Map tiles come from OpenStreetMap. NASA POWER receives the centre point and dates for rainfall. Earth Search receives the bounds and dates for imagery. Flood screening reads public Sentinel-2 classification tiles from AWS in your browser. Vegetation and land-cover calculations require an authorised Earth Engine project.</p>
 <details><summary>Plot your own observations</summary><form id="indicators"><label for="observations">Paste observations · <span id="unit"></span></label><textarea id="observations" rows="6" placeholder="Label,value&#10;Area A,12&#10;Area B,19"></textarea><p class="small">One label and number per line. Use consistent dates, areas and units. For land cover enter mutually exclusive class shares.</p><button class="primary">Plot observations</button></form></details></div>
-<div><h2>Study results</h2><p id="analysis-status" role="status"></p><div class="result-links" id="scene-links"></div><p role="status" id="summary"></p><div id="bars"></div><button class="secondary" id="csv-save" hidden>Download CSV</button><h2>Source datasets</h2><div id="related" class="resource-list"></div></div></div></section></main>
+<div><h2>Study results</h2><p id="analysis-status" role="status"></p><section id="flood-result" hidden aria-label="Flood screening results">
+ <div id="flood-compare"><label for="flood-period">Compare intervals</label>
+ <select id="flood-period"></select></div>
+ <div class="water-card">
+  <h3>Estimated new surface water</h3>
+  <strong id="flood-value"></strong>
+  <p id="flood-coverage"></p>
+  <p>Water also seen in the baseline · <b id="flood-existing"></b></p>
+ </div>
+ <p id="flood-interpretation"></p>
+ <p id="flood-warning"></p>
+ <p class="small" id="flood-dates"></p>
+ <p><strong>Possible flooding.</strong> Seasonal rivers, reservoirs and irrigation can also produce new water. Confirm the cause independently before using this estimate.</p>
+ <button type="button" class="secondary" id="flood-csv">Download interval results CSV</button>
+ <details><summary>How to interpret this estimate</summary>
+  <p id="flood-grid"></p>
+  <p>The portal samples the selected rectangle. It compares one clear Sentinel-2 classification per point per interval against two 30-day periods before the study. A point must be vegetated or bare in both baseline periods and water in the selected interval to count as new water.</p>
+  <p>For wider areas, reduced-resolution classification images can miss small features. See the scene list for resolutions. Each interval uses up to ten tiles from up to 100 catalogue records. Cloud, shadow and missing pixels are excluded. Areas use latitude-weighted sample cells without extrapolating over gaps. The first view shows the largest sampled new-water area. Coverage varies by interval, so this cannot establish the flood peak or duration.</p>
+  <p>For an event, choose a short date range around it. The optional Earth Engine script uses more observations and a different baseline rule. Its estimate can differ.</p>
+ </details>
+</section>
+<div class="result-links" id="scene-links"></div><p role="status" id="summary"></p><div id="bars"></div><button class="secondary" id="csv-save" hidden>Download CSV</button><h2>Source datasets</h2><div id="related" class="resource-list"></div></div></div></section></main>
   <footer class="site-footer"><div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand"><strong>GeoKloud Consulting</strong><p>Research &amp; Intelligence Centre</p><a href="mailto:geokloudconsulting@gmail.com">geokloudconsulting@gmail.com</a>
@@ -74,5 +100,9 @@
     </div>
     <div class="footer-bottom"><span>© 2027 GeoKloud Consulting</span><span>Geospatial intelligence · Research · Technology</span></div>
   </div></footer>
+  <a class="pilot-launch" href="copilot.html" target="_blank" rel="noopener noreferrer" aria-label="Open GeoKloud Copilot in a new tab" title="Open GeoKloud Copilot">
+    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20 11a8 8 0 0 1-8 8H8l-5 3 1.5-6A8.5 8.5 0 1 1 20 11Z"/><path fill="#8ad6ff" stroke="none" d="m12 5 1.6 4.4L18 11l-4.4 1.6L12 17l-1.6-4.4L6 11l4.4-1.6Z"/></svg>
+    <span>GeoKloud Copilot ↗</span>
+  </a>
 </body>
 </html>

@@ -30,7 +30,7 @@ test("only in-scope cloud-cover scene records returned",async()=>{
 });
 const path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,"../research");
-const pageNames=["index","capabilities","geospatial-analysis","research-design-review","policy-programme-design","project-delivery","tools","copilot","planner","doi","imagery","discovery","environment","integrity","scripts","enquiry","map"];
+const pageNames=["index","about","capabilities","geospatial-analysis","research-design-review","policy-programme-design","project-delivery","tools","copilot","planner","doi","imagery","discovery","environment","integrity","scripts","enquiry","map"];
 const pages=Object.fromEntries(pageNames.map(name=>[name,fs.readFileSync(path.join(root,name+".html"),"utf8")]));
 const js=fs.readFileSync(path.join(root,"research.js"),"utf8");
 const ids=html=>Array.from(html.matchAll(/\bid="([^"]+)"/g),m=>m[1]);
@@ -199,7 +199,7 @@ test('research footers link to the three official social channels under the emai
 test('main navigation stays consistent and retired bookmarks lead to project delivery',()=>{
   for(const [name,html] of Object.entries(pages)){
     const nav=html.match(/<nav aria-label="Research centre navigation">([\s\S]*?)<\/nav>/)[1];
-    assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),['./','capabilities.html','tools.html','copilot.html','discovery.html','planner.html','doi.html','integrity.html','imagery.html','map.html','scripts.html','environment.html','enquiry.html'],name);
+    assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),['./','about.html','capabilities.html','tools.html','copilot.html','discovery.html','planner.html','doi.html','integrity.html','imagery.html','map.html','scripts.html','environment.html','enquiry.html'],name);
     assert.match(nav,/<summary>Research tools<\/summary>/);
     assert.doesNotMatch(html,/map-switch|tool-tabs|similarity\.html/);
     assert.doesNotMatch(html,/href="approach\.html|Methods &amp; sources/i,name);

@@ -26,3 +26,16 @@
 #aoi-map .leaflet-control-zoom a{padding:0;margin:0;color:#103c63;text-decoration:none}
 #aoi-map .leaflet-tile{max-width:none!important;max-height:none!important}
 #aoi-map .leaflet-control-attribution a{display:inline;font-size:inherit}
+#flood-result[hidden],#flood-legend[hidden]{display:none}
+#flood-legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.85rem;padding:9px 0}
+#flood-legend span::before{content:"";display:inline-block;width:11px;height:11px;margin-right:6px;background:#ff610c}
+#flood-legend span:nth-child(2)::before{background:#124f99}
+#flood-legend span:last-child::before{background:#88939e}
+.water-card{background:var(--navy);color:white;border-radius:8px;padding:22px;margin:16px 0}
+.water-card h3,.water-card p{color:white}
+#flood-value{display:block;font-size:clamp(1.7rem,3vw,2.6rem);line-height:1.3;color:#96d7ff;margin-block:7px}
+#flood-result>p,#flood-result details p{margin:12px 0}
+#flood-result summary{color:var(--blue);font-weight:650;cursor:pointer;margin-top:16px}
+#flood-warning{color:#933e00}
+#flood-result select{max-width:100%}
+#aoi-map img.leaflet-image-layer{image-rendering:pixelated}

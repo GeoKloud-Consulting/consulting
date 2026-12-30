@@ -62,6 +62,15 @@ $('aoi-file').onchange=async e=>{
 };
 if(!L){host.hidden=true;$('aoi-actions').hidden=true;note.textContent='Basemap unavailable. Enter coordinates manually.';return;}
 const map=L.map(host,{maxBounds:[[-85,-180],[85,180]],minZoom:2,scrollWheelZoom:false,worldCopyJump:false}).setView([9.08,7.4],9);
+let resultLayer;
+root.GKAoi.showResult=(url,bounds)=>{
+ resultLayer?.remove();resultLayer=null;
+ if(!url)return;
+ const [w,s,e,n]=bounds;
+ const area=[[s,w],[n,e]];
+ resultLayer=L.imageOverlay(url,area,{interactive:false,opacity:.88}).addTo(map);
+ map.fitBounds(area,{padding:[15,15],maxZoom:17,animate:false});
+};
 const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{referrerPolicy:"strict-origin-when-cross-origin",noWrap:true,maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(map);
 tiles.on('tileerror',()=>{$('aoi-error').textContent='Some map tiles could not load. You can still enter coordinates.';});
 let first,marker,rect,active=false,internal=false;
