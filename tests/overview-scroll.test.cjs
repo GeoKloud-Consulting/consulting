@@ -19,7 +19,7 @@ test("only Overview has three distinct image chapters with visible content and a
     sources.add(img[1]);
   }
   assert.equal(sources.size,3);
-  assert.match(fs.readFileSync(path.join(root,"approach.html"),"utf8"),/decorative, generated aerial illustrations, not measured satellite observations/);
+  assert.match(html,/aerial backgrounds are generated illustrations/);
   assert.match(scenes[0],/fetchpriority="high"/);
   assert.doesNotMatch(scenes[0],/loading="lazy"/);
   assert.match(scenes[1],/loading="lazy"/);
@@ -84,4 +84,3 @@ test("mobile travel is bounded and reduced-motion removes the transforms",()=>{
   reduced.flush();
   assert.equal(reduced.sections[0].style.has("--scene-offset"),false);
 });
-

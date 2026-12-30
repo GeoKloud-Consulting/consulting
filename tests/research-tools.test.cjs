@@ -37,7 +37,7 @@ test("text overlap is directional, normalised, bounded and does not double count
 
 const path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,"../research");
-const pageNames=["index","capabilities","tools","planner","doi","imagery","similarity","approach","enquiry","map"];
+const pageNames=["index","capabilities","tools","planner","doi","imagery","similarity","discovery","environment","integrity","scripts","enquiry","map"];
 const pages=Object.fromEntries(pageNames.map(name=>[name,fs.readFileSync(path.join(root,name+".html"),"utf8")]));
 const js=fs.readFileSync(path.join(root,"research.js"),"utf8");
 const ids=html=>Array.from(html.matchAll(/\bid="([^"]+)"/g),m=>m[1]);
@@ -60,7 +60,7 @@ test("research centre has separate navigable pages, unique titles and current-lo
     }
     for(const m of html.matchAll(/\bfor="([^"]+)"/g))assert.ok(found.includes(m[1]),name+" broken label "+m[1]);
   }
-  for(const name of ["index","capabilities","tools","approach"])assert.doesNotMatch(pages[name],/<form\b/);
+  for(const name of ["index","capabilities","tools"])assert.doesNotMatch(pages[name],/<form\b/);
   for(const name of ["planner","doi","imagery","similarity","enquiry"]){
     const html=pages[name];assert.equal((html.match(/<form\b/g)||[]).length,1,name);
     assert.match(html,/src="core.js" defer/);assert.match(html,/src="research.js" defer/);
@@ -191,7 +191,7 @@ test("image search UI advertises original source assets and never proxies large 
 });
 
 test('research footers link to the three official social channels under the email',()=>{
-  for(const file of fs.readdirSync(root).filter(f=>f.endsWith('.html')&&f!=='paper.html')){
+  for(const file of fs.readdirSync(root).filter(f=>f.endsWith('.html')&&!['paper.html','approach.html'].includes(f))){
     const html=fs.readFileSync(path.join(root,file),'utf8');
     const nav=html.match(/geokloudconsulting@gmail.com<\/a>\s*<nav class="footer-social"[^>]*>([\s\S]*?)<\/nav>/);
     assert.ok(nav,file);
@@ -199,4 +199,19 @@ test('research footers link to the three official social channels under the emai
       'https://www.youtube.com/@GeoKloudAcademy','https://wa.me/2347070843632','https://www.linkedin.com/company/geokloud-consulting'
     ]);
   }
+});
+
+test('the four main links lead to active pages and project delivery lives in Capabilities',()=>{
+  for(const [name,html] of Object.entries(pages)){
+    const nav=html.match(/<nav aria-label="Research centre navigation">([\s\S]*?)<\/nav>/)[1];
+    assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),['./','capabilities.html','tools.html','enquiry.html'],name);
+    assert.doesNotMatch(html,/href="approach\.html|Methods &amp; sources/i,name);
+  }
+  assert.match(fs.readFileSync(path.join(root,'approach.html'),'utf8'),/url=capabilities.html#project-delivery/);
+  assert.match(pages.index,/href="capabilities.html#project-delivery"/);
+  assert.match(pages.capabilities,/id="project-delivery"/);
+  assert.equal(pages.capabilities.match(/<ol class="process">([\s\S]*?)<\/ol>/)[1].match(/<li>/g).length,4);
+  assert.match(pages.map,/nearest-neighbour/);
+  assert.match(pages.imagery,/Earth Search/);
+  assert.match(pages.doi,/DataCite/);
 });
