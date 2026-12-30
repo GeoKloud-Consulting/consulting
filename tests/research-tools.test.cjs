@@ -155,7 +155,7 @@ test("all pages keep one main header without a redundant utility strip",()=>{
     assert.doesNotMatch(html,/class="utility-bar"/,name);
     assert.equal((html.match(/<header class="site-header">/g)||[]).length,1,name);
     assert.match(html,/<b>GeoKloud Consulting<\/b>/, name);
-    assert.doesNotMatch(html,/<small>Research &amp; Intelligence<\/small>/,name);
+    assert.match(html,/<b>GeoKloud Consulting<\/b><small>Research &amp; Intelligence Centre<\/small>/,name);
     assert.match(html,/<footer[^>]*class="site-footer"[^>]*>[\s\S]*?href="\.\.\/geospatial-calculator\/"[\s\S]*?href="https:\/\/academy\.geokloudconsulting\.com\//,name);
   }
 });

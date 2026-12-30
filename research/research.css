@@ -28,7 +28,9 @@ p{overflow-wrap:anywhere}
 .skip-link:focus{transform:none}
 .site-header{background:#fff;border-bottom:1px solid var(--line)}
 .header-inner{min-height:82px;display:flex;align-items:center;justify-content:space-between;gap:30px}
-.brand{display:flex;gap:12px;align-items:center;color:var(--navy);text-decoration:none;flex-shrink:0}
+.brand{max-width:100%;display:flex;gap:12px;align-items:center;color:var(--navy);text-decoration:none;flex-shrink:0}
+.brand span{min-width:0;overflow-wrap:anywhere}
+.brand small{display:block;margin-top:5px;font-size:clamp(.7rem,.85vw,.77rem);line-height:1.2;font-weight:600;letter-spacing:.015em;color:var(--blue)}
 .brand img{width:47px;height:47px;object-fit:contain}
 .brand b{display:block;font-size:1.32rem;line-height:1;letter-spacing:-.05em}
 .site-header nav{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
