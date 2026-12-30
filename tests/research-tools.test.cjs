@@ -189,3 +189,14 @@ test("image search UI advertises original source assets and never proxies large 
   assert.match(js,/Load scene preview/);
   assert.match(js,/GeoKloud does not automatically download them/);
 });
+
+test('research footers link to the three official social channels under the email',()=>{
+  for(const file of fs.readdirSync(root).filter(f=>f.endsWith('.html')&&f!=='paper.html')){
+    const html=fs.readFileSync(path.join(root,file),'utf8');
+    const nav=html.match(/geokloudconsulting@gmail.com<\/a>\s*<nav class="footer-social"[^>]*>([\s\S]*?)<\/nav>/);
+    assert.ok(nav,file);
+    assert.deepEqual([...nav[1].matchAll(/href="([^"]+)" target="_blank" rel="noopener noreferrer"/g)].map(m=>m[1]),[
+      'https://www.youtube.com/@GeoKloudAcademy','https://wa.me/2347070843632','https://www.linkedin.com/company/geokloud-consulting'
+    ]);
+  }
+});

@@ -185,6 +185,11 @@ form>button[type=submit]{justify-self:start;margin-top:6px}
 .footer-brand strong{font-weight:700;color:white;font-size:1.2rem}
 .footer-grid h3{font-size:.86rem;color:#fff;letter-spacing:.02em;font-weight:700;margin:0 0 5px}
 .footer-grid a,.footer-grid p{color:#c9d8e6;font-size:.83rem;overflow-wrap:anywhere}
+.footer-social{display:flex;flex-wrap:wrap;gap:0 18px;max-width:100%}
+.footer-social a{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#eef6ff;font-weight:600;text-decoration:none}
+.footer-social svg{color:#79c2ff}
+.footer-social a:is(:hover,:focus-visible){color:white;text-decoration:underline}
+.footer-social a:is(:hover,:focus-visible) svg{color:white}
 .footer-bottom{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;border-top:1px solid #38506b;margin-top:32px;padding-top:17px;color:#b8c8da;font-size:.77rem}
 .map-workbench{display:grid;grid-template-columns:320px minmax(0,1fr);gap:18px;align-items:start}
 .map-controls,.map-preview{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0}
