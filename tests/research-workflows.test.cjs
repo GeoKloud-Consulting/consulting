@@ -33,3 +33,49 @@ test('open areas, mixed methods, outputs and free text survive the brief',()=>{
  assert.match(M.design({...input,focus:'Flood extent and exposure'}).sources[0],/Sentinel-1/);
  for(const [primary] of M.presets)assert.doesNotMatch(M.design({...input,primary}).steps[0],/Custom method/);
 });
+
+test('Abuja urban change recognises combined methods, alternatives and comparable epochs',()=>{
+ const p=M.design({
+  focus:'Urban Land Use & Environmental Change / Geospatial Intelligence',
+  primary:'Multi-temporal remote sensing & land-cover classification (NDVI / NDBI change detection)',
+  question:'Assess built-up expansion, vegetation loss, and associated surface-temperature or flood-risk shifts across the study area.',
+  area:'Abuja Municipal Area Council & peri-urban corridors, Nigeria',
+  period:'2000–2025',deliverable:'Technical brief, validated land-cover/change maps, accuracy report, and policy recommendations'
+ });
+ const workflow=p.steps.join(' ');
+ for(const term of ['2000, 2005, 2010, 2015, 2020, 2025','NDVI =','NDBI =','Random Forest','temperature changes','fixed flood hazard','hectares'])assert.ok(workflow.includes(term),term);
+ assert.match(p.notes.join(' '),/Choose a temperature or flood/);
+ assert.match(p.checks.join(' '),/confusion matrices/);
+ assert.match(p.outputs.join(' '),/transition matrix/);
+ assert.ok(p.datasets.some(d=>d.url==='https://earthexplorer.usgs.gov/'));
+ assert.equal(p.steps.filter(step=>step.startsWith('Land-cover classification')).length,1);
+});
+test('subject guidance includes data access and validation across disciplines',()=>{
+ for(const [focus,host,check] of [
+  ['Economics','databank.worldbank.org','inflation'],
+  ['Social sciences','microdata.worldbank.org','selection bias'],
+  ['Agriculture','www.fao.org','harvests'],
+  ['Climate variability','cds.climate.copernicus.eu','stations'],
+  ['Public health','www.who.int','reporting completeness']
+ ]){
+  const plan=M.design({...input,focus,question:'Compare regions.'});
+  assert.ok(plan.datasets.some(d=>new URL(d.url).hostname===host),focus);
+  assert.ok(plan.checks.join(' ').includes(check),focus);
+  assert.doesNotMatch(plan.steps.join(' '),/Landsat|composites/);
+ }
+ const joint=M.design({...input,focus:'Agriculture and climate',question:'How does rainfall affect maize yield?'});
+ assert.match(joint.steps.join(' '),/Match seasonal weather/);
+ const mixed=M.design({...input,focus:'Social sciences',question:'Survey responses and focus groups'});
+ assert.match(mixed.steps.join(' '),/joint table/);
+});
+test('old periods, unsupported entries and evidence reviews are distinguished',()=>{
+ const p=M.design({...input,focus:'Land-cover change',question:'Map built-up expansion',period:'1990–2000',primary:'Unlisted protocol'});
+ assert.doesNotMatch(JSON.stringify(p),/Sentinel|WorldCover/);
+ assert.match(p.notes.join(' '),/Unlisted protocol/);
+ assert.throws(()=>M.design({...input,period:'2025–2000'}),/earlier year/);
+ const review=M.design({...input,focus:'Systematic review of household surveys',question:'Review public health studies'});
+ assert.doesNotMatch(review.steps.join(' '),/obtain consent|Calculate the chosen rate/);
+ const general=M.design({...input,focus:'Open topic',question:'Describe the context',primary:'Custom protocol'});
+ assert.match(general.notes.join(' '),/General plan only/);
+ assert.ok(general.steps.length&&general.checks.length);
+});

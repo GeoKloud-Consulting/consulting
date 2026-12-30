@@ -10,6 +10,7 @@
   <title>Research planner | GeoKloud Consulting</title>
   <link rel="stylesheet" href="research.css">
   <script src="core.js" defer></script>
+  <script src="suite.js" defer></script>
   <script src="methods.js" defer></script><script src="research.js" defer></script>
 </head>
 <body>
@@ -35,15 +36,15 @@
             <div class="tool-layout">
               <div>
                 <h2 class="tool-heading">Build a research brief</h2>
-                <p class="muted">Choose a suggestion or type your own area, methods and output. The planner uses local templates. Custom entries receive a general checklist. Confirm the methods and data requirements with your research team.</p>
+                <p class="muted">Describe your question in your own words. The planner matches terms to a local library of methods and data sources. You can combine disciplines or leave the method blank.</p>
                 <form id="planner-form">
                   <label for="research-focus">Research area</label>
                   <input id="research-focus" name="focus" list="areas" maxlength="180" required placeholder="Choose or type any research area" autocomplete="off"><datalist id="areas"></datalist>
 <label for="primary-method">Methodology (optional)</label>
-<input id="primary-method" name="primary" maxlength="120" list="approaches" placeholder="Choose or type your own method" autocomplete="off">
+<input id="primary-method" name="primary" maxlength="500" list="approaches" placeholder="Choose or type your own method" autocomplete="off">
 <datalist id="approaches"></datalist>
 <details><summary>Combine methods</summary><label for="secondary-method">Additional approach</label>
-<input id="secondary-method" name="secondary" maxlength="120" list="approaches" placeholder="e.g. Qualitative interviews">
+<input id="secondary-method" name="secondary" maxlength="500" list="approaches" placeholder="e.g. Qualitative interviews">
 <label for="extra-methods">More methods, one per line</label>
 <textarea rows="3" id="extra-methods" name="additional" maxlength="1000" placeholder="Field validation&#10;Participatory mapping"></textarea></details><label for="question">Research question or project objective</label>
                   <textarea id="question" name="question" rows="3" maxlength="1200" placeholder="e.g. Assess built-up expansion and vegetation loss…" required></textarea>
@@ -60,10 +61,15 @@
                 <div id="plan-empty" class="empty-state"><h3>Your research brief</h3><p>Enter your study objective and scope to receive suggested evidence, analysis steps, validation checks and deliverables.</p></div>
                 <div id="plan-result" hidden>
                   <h3 id="plan-title"></h3><p id="plan-summary" class="summary-text"></p>
+                  <section id="plan-guidance" hidden><h4 class="result-subheading">Review the suggested design</h4><ul id="plan-notes"></ul></section>
+                  <section id="plan-access" hidden><h4 class="result-subheading">Find data</h4><ul id="plan-datasets"></ul>
+                    <p class="small muted">Check local coverage, dates, licence and access. National indicators may provide context only. The planner has not queried these catalogues.</p>
+                  </section>
                   <h4 class="result-subheading">Candidate evidence and data</h4><ul id="plan-sources"></ul>
                   <h4 class="result-subheading">Proposed workflow</h4><ol id="plan-steps"></ol>
                   <h4 class="result-subheading">Quality and verification gates</h4><ul id="plan-checks"></ul>
-                  <p class="small muted">Preliminary template, not a completed research analysis or a verified proposal.</p>
+                  <section id="plan-delivery" hidden><h4 class="result-subheading">Suggested deliverables</h4><ul id="plan-outputs"></ul></section>
+                  <p class="small muted">This is a draft plan. Review the suggested methods and verify data availability before analysis.</p>
                   <div class="actions small-actions"><button id="plan-download" type="button" class="secondary">Download brief</button><button id="plan-enquiry" type="button" class="secondary">Use for enquiry</button></div>
                 </div>
                 <p class="status" id="plan-status" role="status"></p>

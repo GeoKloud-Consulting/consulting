@@ -20,13 +20,38 @@ if(guide){
  if(Object.hasOwn(guide.areas,focus))$("research-focus").value=guide.areas[focus];
 }
 else if(focus && Array.from($("research-focus").options).some(option=>option.value===focus)) $("research-focus").value=focus;
-function planText(p){return [p.title,p.summary,"Candidate evidence and data",...p.sources.map(s=>"- "+s),"Proposed workflow",...p.steps.map((s,i)=>(i+1)+". "+s),"Quality and verification gates",...p.checks.map(s=>"- "+s),"Preliminary guided template, not validated research."].join("\n");}
+function planText(p){
+  const lines=[p.title,p.summary];
+  function section(title,items,ordered=false){
+    if(items?.length)lines.push("",title,...items.map((item,i)=>(ordered?(i+1)+". ":"- ")+item));
+  }
+  section("Review the suggested design",p.notes);
+  section("Candidate data portals · verify coverage, access and licence",p.datasets?.map(d=>d.title+" — "+d.url));
+  section("Candidate evidence and data",p.sources);
+  section("Proposed workflow",p.steps,true);
+  section("Quality and verification gates",p.checks);
+  section("Suggested deliverables",p.outputs);
+  return lines.concat("Draft only. Confirm the methods and data availability before analysis.").join("\n");
+}
+function plannerDetails(p){
+  for(const [section,id,items] of [["guidance","notes",p.notes],["delivery","outputs",p.outputs]]){
+    $("plan-"+section).hidden=!items?.length;
+    list("plan-"+id,items||[]);
+  }
+  $("plan-access").hidden=!p.datasets?.length;
+  $("plan-datasets").replaceChildren(...(p.datasets||[]).map(({title,url})=>{
+    const item=node("li",""),link=node("a",title+" ↗");
+    link.href=url;link.target="_blank";link.rel="noopener noreferrer";
+    item.append(link);
+    return item;
+  }));
+}
 $("planner-form").addEventListener("input",()=>{plan=null;show("plan",false);status("plan","");});
 $("planner-form").addEventListener("submit",e=>{
   e.preventDefault();try{
     plan=(guide?guide.design:core.makePlan)(values(e.currentTarget));
     $("plan-title").textContent=plan.title;$("plan-summary").textContent=plan.summary;
-    list("plan-sources",plan.sources);list("plan-steps",plan.steps);list("plan-checks",plan.checks);show("plan",true);status("plan","Research brief prepared.");
+    plannerDetails(plan);list("plan-sources",plan.sources);list("plan-steps",plan.steps);list("plan-checks",plan.checks);show("plan",true);status("plan","Research brief prepared.");
   }catch(err){plan=null;show("plan",false);status("plan",err.message,true);}
 });
 $("plan-download").addEventListener("click",()=>{if(plan)save("geokloud-research-brief.txt",planText(plan));});

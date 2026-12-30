@@ -68,7 +68,7 @@ test("research centre has separate navigable pages, unique titles and current-lo
     if(name!=="enquiry"){assert.match(html,new RegExp('id="panel-'+name+'"'));assert.match(html,new RegExp('href="'+name+'\\.html" aria-current="page"'));}
   }
 });
-function simulatePage(name,{search="",storage=new Map(),blocked=false,researchApi=api}={}){
+function simulatePage(name,{search="",storage=new Map(),blocked=false,researchApi=api,guide,download}={}){
   const html=pages[name],elements=new Map(),navigation=[];
   function el(id){
     const e={id,textContent:"",hidden:false,value:"",disabled:false,listeners:{},
@@ -83,7 +83,9 @@ function simulatePage(name,{search="",storage=new Map(),blocked=false,researchAp
     elements.get("research-focus").value="land-cover";
   }
   const context={
-    GKResearch:researchApi,document:{getElementById(id){return elements.get(id)||null;},createElement:el,body:{append(){}}},
+    GKResearch:researchApi,GKMethods:guide,Blob,
+    URL:{createObjectURL(blob){download(blob);return "blob:test";},revokeObjectURL(){}},setTimeout:fn=>fn(),
+    document:{getElementById(id){return elements.get(id)||null;},createElement:el,body:{append(){}}},
     URLSearchParams,location:{search,assign(url){navigation.push(url);}},
     sessionStorage:{
       setItem(k,v){if(blocked)throw Error("Blocked");storage.set(k,v);},getItem(k){if(blocked)throw Error("Blocked");return storage.get(k)||null;},
@@ -244,4 +246,24 @@ test("Overview and directory have four separate destinations with matching consu
     assert.ok(pages.enquiry.includes('<option>'+area+'</option>'));
     assert.equal(simulatePage('enquiry',{search}).elements.get('enquiry-service').value,area);
   }
+});
+test('planner renders local guidance and exports the same sources, workflow and checks',async()=>{
+  const guide=require('../research/methods.js');
+  let file;
+  const {elements}=simulatePage('planner',{guide,download:blob=>{file=blob;}});
+  const form=elements.get('planner-form');
+  form.fields={focus:'Urban land use',question:'Track built-up expansion and vegetation loss',area:'Abuja',period:'2000–2025',deliverable:'Report',primary:'NDVI / NDBI change detection'};
+  form.listeners.submit({preventDefault(){},currentTarget:form});
+  assert.equal(elements.get('plan-result').hidden,false);
+  assert.equal(elements.get('plan-access').hidden,false);
+  elements.get('plan-download').listeners.click();
+  const text=await file.text();
+  const plan=guide.design(form.fields);
+  for(const group of ['notes','sources','steps','checks','outputs']){
+    assert.deepEqual(elements.get('plan-'+group).children.map(el=>el.textContent),plan[group]);
+    for(const item of plan[group])assert.ok(text.includes(item));
+  }
+  for(const item of plan.datasets)assert.ok(text.includes(item.url));
+  form.listeners.input();
+  assert.equal(elements.get('plan-result').hidden,true);
 });
