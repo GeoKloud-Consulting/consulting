@@ -3,6 +3,7 @@
 const M=globalThis.GKMap,D=globalThis.GKDesign,$=id=>document.getElementById(id);
 const canvas=$('map-canvas'),ctx=canvas.getContext('2d'),layers=[];
 const value=id=>$(id).value.trim(),on=(id,event,handler)=>$(id).addEventListener(event,handler);
+let tools=null;
 let current=null,serial=0,view=null,atlas=null,vectorVersion=0,rasterVersion=0;
 function status(message,error=false){
  $('map-status').textContent=message;$('map-status').classList.toggle('error',error);
@@ -18,15 +19,17 @@ function draw(){
  for(const key of ['layout','focus','a','b','legend','base'])options[key]=value(key);
  for(const key of ['title','source','background'])options[key]=value('map-'+key);
  options.grid=$('map-grid').checked;options.places=$('places').checked;
- const multi=options.layout==='study'||options.layout==='compare';
+ const multi=['study','nested','quad','compare','satellite','stats'].includes(options.layout);
  $('caption-options').hidden=!multi;
  options.publication=options.layout==='publication'||(multi&&$('caption-only').checked);
  $('title-controls').hidden=options.publication;
  $('caption-hint').hidden=!options.publication;
- $('compare-options').hidden=options.layout!=='compare';
+ $('compare-options').hidden=!['compare','quad','satellite'].includes(options.layout);
  $('map-background').disabled=options.base!=='none'&&!!atlas;
  try{
+  if(tools)tools.prepare(options);
   view=globalThis.GKRender(ctx,layers,options,atlas);
+  tools?.after(view);
   if(!view){
    $('map-info').textContent='No visible layers.';
    status(layers.length?'Show a layer to preview the map.':'Add layers or load the sample to start.');
@@ -37,6 +40,7 @@ function draw(){
   $('map-export').disabled=false;
   status('Review the legend, scale and source credit before export.');
  }catch(error){
+  if(tools){canvas.width=1800;canvas.height=1200;tools.after(null);}
   ctx.fillStyle='#eef5fa';ctx.fillRect(0,0,1800,1200);
   ctx.fillStyle='#173b59';ctx.font='30px Arial';ctx.fillText(error.message,80,570,1630);
   $('map-info').textContent='Adjust the selected settings.';status(error.message,true);
@@ -55,9 +59,9 @@ function stack(){
  $('lower').disabled=!current||layers.at(-1)===current;
  $('visibility').textContent=current?.visible?'Hide':'Show';
  $('remove').disabled=$('visibility').disabled=$('legend-show').disabled=!current;
- $('map-sample').disabled=!!layers.length;
+ $('map-sample').disabled=!!layers.length;tools?.refresh();
 }
-const controls={'layer-name':'name',panel:'panel',mode:'mode',palette:'palette','map-colour':'colour',outline:'outline',
+const controls={marker:'marker',pattern:'pattern',method:'method',cuts:'cuts',reverse:'reverse',family:'family',rotation:'rotation',halo:'halo',dx:'dx',dy:'dy','layer-name':'name',panel:'panel',mode:'mode',palette:'palette','map-colour':'colour',outline:'outline',
  'map-opacity':'opacity','map-stroke':'width',dash:'dash',radius:'radius',labels:'labels',font:'font',ink:'ink',
  'map-raster-opacity':'opacity','map-raster-legend':'legendText','map-field':'field'};
 function legendEditor(){
@@ -103,12 +107,13 @@ function select(l){
 }
 for(const [id,key] of Object.entries(controls))on(id,'input',()=>{
  const l=current;if(!l)return;
- l[key]=typeof l[key]==='number'?Number(value(id)):value(id);
+ l[key]=typeof l[key]==='number'?Math.min(Number($(id).max||Infinity),Math.max(Number($(id).min||-Infinity),Number(value(id)))):value(id);
+ if(key==='panel'&&['c','d'].includes(l.panel)&&['compare','satellite'].includes(value('layout'))){l.panel='both';$('panel').value='both';}
  if(key==='name'){l.name=l.name||'Untitled layer';stack();}
- if(['field','mode','palette'].includes(key)){
+ if(['field','mode','palette','method','cuts','reverse'].includes(key)){
   l.edits.clear();
   if(key==='mode'){
-   l.palette=l.mode==='graduated'?'blues':'coast';$('palette').value=l.palette;
+   l.palette=['graduated','proportional'].includes(l.mode)?'blues':'coast';$('palette').value=l.palette;
    fields();
    if(l.mode!=='single'&&!l.field){
     l.mode='single';$('mode').value=l.mode;fields();legendEditor();draw();
@@ -117,13 +122,13 @@ for(const [id,key] of Object.entries(controls))on(id,'input',()=>{
   }
  }
  if(key==='labels')$('type-options').hidden=!l.labels;
- if(['name','mode','field','palette','colour'].includes(key))legendEditor();
+ if(['name','mode','field','palette','colour','method','cuts','reverse'].includes(key))legendEditor();
  draw();
 });
-on('layers','change',()=>{select(layers.find(l=>l.id===value('layers')));$('symbols').open=true;});
+on('layers','change',()=>{select(layers.find(l=>l.id===value('layers')));$('symbols').open=true;draw();});
 on('legend-show','change',()=>{if(current)current.legend=$('legend-show').checked;draw();});
 on('visibility','click',()=>{if(current)current.visible=!current.visible;stack();draw();});
-on('remove','click',()=>{const i=layers.indexOf(current);if(i<0)return;layers.splice(i,1);select(layers[i]||layers.at(-1)||null);draw();});
+on('remove','click',()=>{tools?.clearZoom();const i=layers.indexOf(current);if(i<0)return;layers.splice(i,1);select(layers[i]||layers.at(-1)||null);draw();});
 for(const [id,delta] of [['raise',-1],['lower',1]])on(id,'click',()=>{
  const i=layers.indexOf(current);
  if(i<0||!layers[i+delta])return;
@@ -132,14 +137,21 @@ for(const [id,delta] of [['raise',-1],['lower',1]])on(id,'click',()=>{
 for(const id of ['caption-only','a','b','focus','map-title','map-source','legend','base','places','map-grid','map-background'])on(id,'input',draw);
 function assignFrames(){
  const visible=layers.filter(l=>l.visible);
- if(value('layout')==='compare'&&visible.length>=2&&visible.every(l=>l.panel==='both')){
-  visible[0].panel='b';visible[1].panel='a';
+ const quad=value('layout')==='quad';
+ if(['compare','quad','satellite'].includes(value('layout'))){
+  if(!quad)for(const l of layers)if(['c','d'].includes(l.panel))l.panel='both';
+  const sides=quad?['a','b','c','d']:['a','b'];
+  const ordered=value('layout')==='satellite'?visible.filter(l=>l.data.image):visible;
+  if(ordered.length>=sides.length&&ordered.every(l=>l.panel==='both'))sides.forEach((side,i)=>ordered[sides.length-1-i].panel=side);
+  else if(quad&&ordered.length>=4&&!ordered.some(l=>['c','d'].includes(l.panel))){
+   const free=ordered.filter(l=>l.panel==='both');if(free.length>=2){free[0].panel='d';free[1].panel='c';}
+  }
   if(current)$('panel').value=current.panel;
  }
 }
 on('layout','change',()=>{
  assignFrames();
- if(value('layout')==='study'&&atlas&&value('base')==='none')$('base').value='light';
+ if(['study','nested'].includes(value('layout'))&&atlas&&value('base')==='none')$('base').value='light';
  draw();
 });
 function insert(items,bottom=false){
@@ -148,7 +160,7 @@ function insert(items,bottom=false){
  merged.reduce((b,l)=>M.unionBounds(b,l.data.bounds),null);
  if(merged.reduce((n,l)=>n+(l.data.positions||0),0)>1200000)throw Error('Simplify the layers to a combined 1,200,000 coordinates or fewer.');
  if(bottom)layers.push(...items);else layers.unshift(...items.reverse());
- $('focus').value='';assignFrames();select(items[0]);
+ tools?.clearZoom();$('focus').value='';assignFrames();select(items[0]);
  $('imports').open=false;$('symbols').open=true;draw();
 }
 function make(data,name,source){
@@ -172,6 +184,12 @@ on('map-vector-load','click',async()=>{
    const file=files.find(f=>/\.shp$/i.test(f.name))||files[0];
    if(/\.shp$/i.test(file.name)&&!files.some(f=>/\.prj$/i.test(f.name)))assumed=true;
    reading=file.name;
+   if(/\.gpkg$/i.test(file.name)){
+    const tables=await globalThis.GKSpatial.packageLayers(file,12-layers.length-items.length);
+    if(version!==vectorVersion)return;
+    for(const table of tables)items.push(make(M.normalizeGeoJSON(table.data,true),table.name.slice(0,65),file.name.slice(0,80)));
+    continue;
+   }
    const raw=await globalThis.GKVector.read(files,true);if(version!==vectorVersion)return;
    const data=M.normalizeGeoJSON(raw,true);
    items.push(make(data,file.name.replace(/\.[^.]+$/,'').slice(0,65),file.name.slice(0,80)));
@@ -230,7 +248,7 @@ on('map-sample','click',()=>{
  $('map-source').value=credit;insert([area,river]);select(area);
 });
 on('map-clear','click',()=>{
- vectorVersion++;rasterVersion++;layers.length=0;serial=0;
+ tools?.reset();vectorVersion++;rasterVersion++;layers.length=0;serial=0;
  picker.value='';add.disabled=true;prompt('Choose one or more layers.');
  rasterPick.value='';prepareRaster();
  for(const id of ['a','b','map-source'])$(id).value='';
@@ -240,6 +258,7 @@ on('map-clear','click',()=>{
 });
 on('map-export','click',()=>{
  if(!view||$('map-export').disabled)return;
+ if(tools)return tools.exportMap();
  const large=value('map-size')==='2';
  try{
   if(large){canvas.width=3600;canvas.height=2400;ctx.scale(2,2);draw();}
@@ -257,6 +276,8 @@ on('ee-download','click',()=>{
  }catch(err){$('ee-status').textContent=err.message;}
 });
 if(!ctx){status('Canvas is unavailable in this browser.',true);return;}
+if(globalThis.GKTools)tools=globalThis.GKTools({$,on,value,canvas,ctx,layers,draw,status,download,make,insert,select,choices,
+ current:()=>current,atlas:()=>atlas,view:()=>view,resetIds:n=>{serial=n;vectorVersion++;rasterVersion++;}});
 select(null);draw();
 if(globalThis.GKAtlas)D.atlas(globalThis.GKAtlas).then(data=>{atlas=data;if(value('base')!=='none')draw();}).catch(()=>{status('Local atlas unavailable. Use a plain background.',true);});
 try{

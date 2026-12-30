@@ -2,6 +2,8 @@
 'use strict';
 const M=typeof module==='object'?require('./map-core.js'):root.GKMap;
 const palettes={
+ safe:['#0072b2','#e69f00','#009e73','#cc79a7','#56b4e9','#d55e00','#f0e442','#222222'],
+ grey:['#f4f4f4','#d0d0d0','#aeaeae','#858585','#626262','#474747','#292929','#111111'],
  coast:['#186783','#29a182','#eab35b','#bc6046','#72629c','#6289ae','#aa466d','#7e9752'],
  blues:['#deeff7','#b7d8ef','#79b3d5','#3889b7','#124872','#397490','#264567','#091c38'],
  land:['#3f895c','#d8ac5f','#5495c1','#b95943','#a692c5','#99b85d','#96597c','#7e8e9e']
@@ -19,10 +21,49 @@ function groups(files){
 function layer(data,name,source,index){
  return {data,name,source,visible:true,legend:true,panel:'both',field:'',mode:'single',palette:'coast',
   colour:palettes.coast[index%8],outline:'#23435a',opacity:data.image?100:58,width:2,dash:'solid',radius:8,
-  labels:'',font:23,ink:'#132b40',legendText:'',edits:new Map()};
+  method:'equal',cuts:'',reverse:'no',pattern:'plain',marker:'circle',family:'Arial',rotation:0,halo:5,dx:0,dy:0,offsets:{},labels:'',font:23,ink:'#132b40',legendText:'',edits:new Map()};
 }
 function attributes(l){
  return [...new Set(l.data.features.flatMap(f=>Object.keys(f.properties)))].filter(Boolean).sort();
+}
+// Weighted Fisher–Jenks using monotone divide-and-conquer over sorted unique values.
+function boundaries(values,method,cuts){
+ const sorted=values.slice().sort((a,b)=>a-b),lo=sorted[0],hi=sorted.at(-1);
+ if(!Number.isFinite(hi-lo))throw Error('Numeric range too wide.');
+ if(lo===hi)return [lo,hi];
+ if(method==='manual'){
+  const mid=cuts.split(',').map(v=>v.trim()?Number(v):NaN);
+  if(mid.length>7||mid.some((x,i)=>!Number.isFinite(x)||x<=(i?mid[i-1]:lo)||x>=hi))throw Error('Enter 1–7 increasing breaks inside '+lo+' to '+hi+', separated by commas.');
+  return [lo,...mid,hi];
+ }
+ if(method==='quantile'){
+  const mid=Array.from({length:4},(_,i)=>sorted[Math.floor((i+1)*sorted.length/5)]);
+  return [...new Set([lo,...mid.filter(x=>x<hi),hi])];
+ }
+ if(method!=='jenks')return Array.from({length:6},(_,i)=>i===5?hi:lo+(hi-lo)*i/5);
+ const a=[],count=[0],sum=[0],sq=[0];
+ for(const v of sorted){
+  if(a.at(-1)!==v){a.push(v);for(const ar of [count,sum,sq])ar.push(ar.at(-1));}
+  const j=a.length,x=(v-lo)/(hi-lo);count[j]++;sum[j]+=x;sq[j]+=x*x;
+ }
+ const n=a.length,k=Math.min(5,n),back=[];
+ let prev=Array(n+1).fill(Infinity);prev[0]=0;
+ for(let c=1;c<=k;c++){
+  const next=Array(n+1).fill(Infinity),arg=[];
+  function solve(left,right,start,end){
+   if(left>right)return;
+   const j=(left+right)>>1;
+   for(let i=start;i<=Math.min(end,j-1);i++){
+    const loss=prev[i]+sq[j]-sq[i]-(sum[j]-sum[i])**2/(count[j]-count[i]);
+    if(loss<next[j]){next[j]=loss;arg[j]=i;}
+   }
+   solve(left,j-1,start,arg[j]);solve(j+1,right,arg[j],end);
+  }
+  solve(c,n,c-1,n-1);prev=next;back.push(arg);
+ }
+ const out=[hi];
+ for(let c=k-1,j=n;c>0;c--){j=back[c][j];out.unshift(a[j]);}
+ return [lo,...out];
 }
 function classify(l){
  if(l.data.image){
@@ -31,27 +72,39 @@ function classify(l){
  }
  const features=l.data.features;
  const values=features.map(f=>f.properties[l.field]);
+ const ramp=palettes[l.palette]||palettes.coast;
  let entries=[],indexes=features.map(()=>0);
  if(l.mode==='categories'&&l.field){
   const keys=[...new Set(values.map(v=>v===undefined?'(missing)':String(v)))];
   if(keys.length>8)throw Error('Select a category with eight or fewer values, or use graduated colours for numbers.');
-  entries=keys.map((label,i)=>({label,color:palettes[l.palette][i]}));
+  entries=keys.map((label,i)=>({label,color:ramp[i]}));
   indexes=values.map(v=>keys.indexOf(v===undefined?'(missing)':String(v)));
- }else if(l.mode==='graduated'&&l.field){
+ }else if(['graduated','proportional'].includes(l.mode)&&l.field){
   const nums=values.map(v=>typeof v==='number'||typeof v==='string'&&v.trim()?Number(v):NaN);
   const ok=nums.filter(Number.isFinite);
   if(!ok.length)throw Error('Choose a numeric field for graduated colours.');
-  const lo=Math.min(...ok),hi=Math.max(...ok),n=hi===lo?1:5;
-  if(!Number.isFinite(hi-lo))throw Error('Numeric range too wide.');
-  const breaks=Array.from({length:n+1},(_,i)=>i===n?hi:lo+(hi-lo)*(i/n));
+  if(l.mode==='proportional'&&(ok.some(n=>n<0)||features.some(f=>!f.geometry.type.includes('Point'))))throw Error('Proportional symbols require points with non-negative values.');
+  const breaks=boundaries(ok,l.method,l.cuts),n=breaks.length-1;
   const fmt=v=>String(Number(v.toPrecision(7)));
-  entries=breaks.slice(0,n).map((a,i)=>({label:n===1?fmt(a):fmt(a)+(i===n-1?' – ':' – <')+fmt(breaks[i+1]),color:palettes[l.palette][i]}));
-  if(ok.length<nums.length)entries.push({label:'No data',color:'#b3b9c0'});
+  entries=breaks.slice(0,n).map((a,i)=>({label:n===1?fmt(a):fmt(a)+(i===n-1?' – ':' – <')+fmt(breaks[i+1]),color:ramp[Math.round(i*7/Math.max(1,n-1))]}));
+  if(ok.length<nums.length)entries.push({label:'No data',color:'#b3b9c0',missing:true});
   indexes=nums.map(v=>!Number.isFinite(v)?n:breaks.slice(1,-1).filter(b=>v>=b).length);
  }else entries=[{label:l.name,color:l.colour}];
  const kinds=new Set(features.map(f=>f.geometry.type.replace('Multi','')));
  const kind=kinds.size===1?[...kinds][0]:'Polygon';
- return {entries:entries.map((e,i)=>({...e,kind,...l.edits.get(i)})),indexes};
+ const colours=entries.map(e=>e.color);
+ const classes=entries.length-(entries.at(-1).missing?1:0);
+ if(l.reverse==='yes')colours.splice(0,classes,...colours.slice(0,classes).reverse());
+ let radii;
+ if(l.mode==='proportional'){
+  const size=v=>typeof v==='boolean'||!Number.isFinite(Number(v))?0:Number(v);
+  const max=Math.max(0,...values.map(size));
+  radii=values.map(v=>size(v)>0?l.radius*Math.sqrt(size(v)/max):0);
+  const sizes=entries.map(()=>0);
+  indexes.forEach((j,i)=>sizes[j]=Math.max(sizes[j],radii[i]));
+  entries.forEach((e,i)=>e.radius=sizes[i]);
+ }
+ return {entries:entries.map((e,i)=>({...e,color:colours[i],kind,...l.edits.get(i)})),indexes,radii};
 }
 // Pick an interior horizontal chord, excluding holes and favouring the larger component.
 function anchor(geometry){
@@ -119,6 +172,6 @@ scenes.size().evaluate(function(count, error) {
     region: area, crs: 'EPSG:4326', dimensions: 2400, fileFormat: 'GeoTIFF', maxPixels: 6000000});
 });`;
 }
-const api={groups,layer,attributes,classify,anchor,atlas,earth,palettes};
+const api={boundaries,groups,layer,attributes,classify,anchor,atlas,earth,palettes};
 if(typeof module==='object')module.exports=api;else root.GKDesign=api;
 })(globalThis);

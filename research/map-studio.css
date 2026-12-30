@@ -44,3 +44,23 @@
  .cartography .map-switch a{flex:none}
  .cartography .map-toolbar>div{flex-basis:100%}
 }
+.cartography [hidden]{display:none!important}
+.studio-actions,.mini{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.studio-actions,#nested-controls,#report-controls{padding:10px 18px;background:#f2f7fb}
+.studio-actions button,.mini button{font-size:.81rem;min-height:36px;padding:7px 11px}
+.studio-tools{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.studio-tools details{padding:12px 18px;font-size:.9rem;flex:1 0 auto}
+.studio-tools details[open]{flex-basis:100%;min-width:0;background:#f7fbff;order:1}
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:10px;margin:9px 0}
+.cartography .tool-grid input,.cartography .tool-grid select,.cartography .studio-tools input:not([type=checkbox]){min-width:0;width:100%;min-height:36px;padding:6px}
+.cartography .map-toolbar{flex-wrap:wrap}
+.cartography .map-toolbar select{width:auto;min-width:0;max-width:100%;padding:8px}
+#dimensions{margin:0 20px 10px}
+.cartography #map-canvas{aspect-ratio:auto;margin:auto;max-height:none;max-width:100%;width:auto;height:auto}
+.canvas-wrap.editing canvas{cursor:move;touch-action:none}
+#table-wrap{max-height:300px;overflow:auto;margin-top:10px}
+#records-table{border-collapse:collapse;white-space:nowrap;font-size:.8rem}
+#records-table td,#records-table th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
+#records-table th{position:sticky;top:0;color:white;background:#143e62}
+#checks{padding-left:20px}
+@media(min-width:961px){.cartography .map-preview{max-height:calc(100vh - 20px);overflow:auto}}

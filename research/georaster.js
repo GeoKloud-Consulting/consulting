@@ -17,7 +17,7 @@ function projection(epsg,proj4){
  if(zone>=1&&zone<=60&&[326,327].includes(Math.floor(epsg/100))){
   return proj4('EPSG:4326','+proj=utm +zone='+zone+(epsg>=32700?' +south':'')+' +datum=WGS84 +units=m +no_defs');
  }
- throw Error('Unsupported or missing GeoTIFF CRS. Export as EPSG:4326, EPSG:3857 or WGS84 UTM.');
+ throw Error('Unsupported or missing CRS. Export as EPSG:4326, EPSG:3857 or WGS84 UTM.');
 }
 function grid(img){
  const fd=img.getFileDirectory(),keys=img.getGeoKeys()||{};
@@ -93,5 +93,5 @@ async function read(file){
  ctx.putImageData(pixels,0,0);
  return {image,bounds,info:'EPSG:'+g.epsg+' · '+style};
 }
-if(typeof module==='object')module.exports={grid,extent,projection,render,read};else root.GKRaster={read};
+if(typeof module==='object')module.exports={grid,extent,projection,render,read};else root.GKRaster={read,projection,library};
 })(globalThis);

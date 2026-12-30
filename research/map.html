@@ -15,6 +15,9 @@
   <script src="map-design.js" defer></script>
   <script src="map-render.js" defer></script>
   <script src="map-atlas.js" defer></script>
+  <script src="map-spatial.js" defer></script>
+  <script src="map-output.js" defer></script>
+  <script src="map-tools.js" defer></script>
   <script src="map-studio.js" defer></script>
 <link rel="stylesheet" href="suite.css">
   <script src="suite.js" defer></script>
@@ -53,9 +56,9 @@
             <button id="remove" type="button">Remove</button>
           </div>
           <details class="map-detail" id="imports" open><summary>Add layers</summary>
-          <label for="map-vector">Shapefile, KML, CSV or GeoJSON</label><input id="map-vector" type="file" multiple accept=".geojson,.json,.kml,.csv,.zip,.shp,.shx,.dbf,.prj,.cpg">
+          <label for="map-vector">Shapefile, GeoPackage, KML, CSV or GeoJSON</label><input id="map-vector" type="file" multiple accept=".gpkg,.geojson,.json,.kml,.csv,.zip,.shp,.shx,.dbf,.prj,.cpg">
           <button class="primary" type="button" disabled id="map-vector-load">Add to map</button>
-          <p id="vector-note" class="small" role="status">Select one or several datasets. Each becomes a separate layer.</p>
+          <p id="vector-note" class="small" role="status">Select one or several datasets. Each becomes a separate layer. GeoPackage accepts vector tables up to 64 MB per file, with EPSG metadata for 4326, 3857 or WGS84 UTM.</p>
           <p class="small">Shapefile ZIP or matching .shp, .dbf and .prj files together. Without .prj use WGS84. CSV needs longitude and latitude columns. Up to 16 MB, 10,000 features and 300,000 coordinates per dataset.</p>
           <details class="map-detail"><summary>Add a raster layer</summary>
           <label for="map-raster">GeoTIFF, PNG or JPEG</label>
@@ -69,28 +72,36 @@
             <div id="no-layer">Choose a layer first.</div>
             <div id="editor" hidden>
               <label for="layer-name">Layer name</label><input id="layer-name" maxlength="65">
-              <label for="panel">Comparison frame</label><select id="panel"><option value="both">Both frames</option><option value="a">A · Left</option><option value="b">B · Right</option></select>
+              <label for="panel">Comparison frame</label><select id="panel"><option value="both">All frames</option><option value="a">A · Left</option><option value="b">B · Right</option><option value="c">C · Bottom left</option><option value="d">D · Bottom right</option></select>
               <div id="raster-style" hidden>
           <label for="map-raster-opacity">Image opacity</label><input id="map-raster-opacity" type="range" min="0" max="100" value="100"><label for="map-raster-legend">Raster legend (optional)</label><textarea id="map-raster-legend" rows="3" maxlength="600" placeholder="#26875d | Vegetation"></textarea><p class="small">One colour and class per line, up to eight.</p>
               </div>
               <div id="vector-style">
-                <label for="mode">Renderer</label><select id="mode"><option value="single">Single symbol</option><option value="categories">Categorised · up to 8</option><option value="graduated">Graduated · 5 equal intervals</option></select>
+                <label for="mode">Renderer</label><select id="mode"><option value="single">Single symbol</option><option value="categories">Categorised · up to 8</option><option value="graduated">Graduated colours</option><option value="proportional">Proportional points</option></select>
                 <div id="classification" hidden>
                   <label for="map-field">Colour by attribute</label><select id="map-field"></select>
-                  <label for="palette">Palette</label><select id="palette"><option value="coast">Coastal</option><option value="land">Land cover</option><option value="blues">Blues · sequential</option></select>
+                  <label for="palette">Palette</label><select id="palette"><option value="coast">Coastal</option><option value="land">Land cover</option><option value="blues">Blues · sequential</option><option value="safe">Colour-blind friendly</option><option value="grey">Greyscale</option></select><label for="reverse">Colour order</label><select id="reverse"><option value="no">Original</option><option value="yes">Reversed</option></select><div id="break-options"><label for="method">Class boundaries</label><select id="method"><option value="equal">Equal intervals</option><option value="jenks">Jenks natural breaks</option><option value="quantile">Quantiles</option><option value="manual">Manual breaks</option></select><div id="manual-cuts" hidden><label for="cuts">Internal breaks, low to high</label><input id="cuts" placeholder="10, 25, 50, 100" maxlength="180"></div><p class="small">Up to five automatic classes. Tied values stay together. Proportional points use area to show magnitude. Zero and missing values have no marker.</p></div>
                 </div>
                 <div class="form-grid"><div><label for="map-colour">Fill / line</label><input type="color" id="map-colour" value="#186783"></div><div><label for="outline">Outline</label><input type="color" id="outline" value="#23435a"></div></div>
                 <label for="map-opacity">Fill opacity</label><input type="range" id="map-opacity" min="0" max="100" value="58">
                 <label for="map-stroke">Line / border width</label><input id="map-stroke" type="range" min="0" max="10" value="2">
                 <label for="dash">Stroke style</label><select id="dash"><option value="solid">Solid</option><option value="dash">Dashed</option><option value="dot">Dotted</option></select>
-                <label for="radius">Point size</label><input id="radius" type="range" min="3" max="22" value="8">
+<div class="form-grid"><div><label for="pattern">Polygon fill</label><select id="pattern"><option value="plain">Solid</option><option value="stripe">Hatched</option><option value="cross">Cross-hatched</option></select></div><div><label for="marker">Point symbol</label><select id="marker"><option value="circle">Circle</option><option value="hospital">Hospital</option><option value="school">School</option><option value="house">Settlement</option><option value="square">Infrastructure</option></select></div></div><label for="radius">Point size</label><input id="radius" type="range" min="3" max="22" value="8">
                 <label for="labels">Label from field</label><select id="labels"></select>
                 <div id="type-options" hidden><label for="font">Label size</label><input id="font" type="range" min="14" max="44">
-                  <label for="ink">Text colour</label><input id="ink" type="color"></div>
+                  <label for="ink">Text colour</label><input id="ink" type="color"><label for="family">Typeface</label><select id="family"><option value="Arial">Sans serif</option><option value="Georgia">Serif</option><option value="monospace">Monospace</option></select><div class="form-grid"><div><label for="rotation">Rotation °</label><input id="rotation" type="number" min="-180" max="180" value="0"></div><div><label for="halo">Halo</label><input id="halo" type="number" min="0" max="12" value="5"></div></div><div class="form-grid"><div><label for="dx">Offset X</label><input id="dx" type="number" min="-500" max="500" value="0"></div><div><label for="dy">Offset Y</label><input id="dy" type="number" min="-500" max="500" value="0"></div></div></div>
                 <p class="small">Overlapping labels are skipped. Higher layers take priority.</p>
               </div>
             </div>
           </details>
+          <details class="map-detail" id="records"><summary>Attributes &amp; spatial tools</summary>
+<p class="small">Select a vector layer. Tick rows or filter across fields. Actions use checked rows first, otherwise all matches. New layers preserve the original.</p>
+<label for="query">Filter records</label><input type="search" id="query" placeholder="Search all values">
+<div id="table-wrap" tabindex="0"><table id="records-table"></table></div><p class="small" id="counts"></p>
+<div class="mini"><button type="button" id="prev" class="secondary">Previous</button><button type="button" id="next" class="secondary">Next</button><button type="button" id="uncheck" class="secondary">Clear checks</button><button type="button" id="zoom" class="secondary">Zoom to rows</button><button type="button" id="unzoom" class="secondary">Full extent</button><button type="button" id="subset" class="secondary">Extract layer</button><button type="button" id="offset" class="secondary">Move one label</button></div>
+<p class="small">Approximate spherical areas in hectares and km². Overlapping features count separately. To position one label, check its row, click Move one label, then click its new position on a single map.</p>
+<label for="boundary">Clip to polygon layer</label><select id="boundary"></select><button type="button" id="clip" class="secondary">Create clipped layer</button><label for="epsg">Output EPSG code</label><input id="epsg" type="number" min="1" max="99999" value="4326"><p class="small">4326 (WGS84), 3857 (Web Mercator), 32601–32660 or 32701–32760 (WGS84 UTM). Projected JSON uses metres for GIS import. Page display stays in geographic coordinates.</p><button type="button" id="reproject" class="secondary">Download transformed features</button><p class="small">GeoPackage, clipping and reprojection load libraries on demand. Your files remain local.</p>
+</details>
           <details class="map-detail"><summary>Legend</summary>
             <label for="legend">Legend title</label><input id="legend" value="Legend" maxlength="60">
             <label class="check-label"><input id="legend-show" type="checkbox"> Include selected layer</label>
@@ -118,7 +129,7 @@
         </aside>
         <div class="map-preview" id="map-preview">
           <div class="layout-bar">
-            <div><label for="layout">Template</label><select id="layout"><option value="single">Thematic map</option><option value="publication">Publication · no title</option><option value="study">Study area + locator</option><option value="compare">Side by side</option></select></div>
+            <div><label for="layout">Template</label><select id="layout"><option value="single">Thematic map</option><option value="publication">Publication · no title</option><option value="study">Study area + locator</option><option value="compare">Side by side</option><option value="quad">Four-panel comparison</option><option value="nested">Nested study area</option><option value="satellite">Satellite comparison</option><option value="stats">Map &amp; statistics</option><option value="relief">Humanitarian situation</option><option value="report">Institutional report</option></select></div>
             <div><label for="focus">Fit extent to</label><select id="focus"><option value="">All visible layers</option></select></div>
             <button type="button" id="map-sample" class="secondary">Load sample</button>
           </div>
@@ -128,10 +139,23 @@
           </div>
           <div id="compare-options" hidden>
             <div class="form-grid"><div><label for="a">Left caption</label><input id="a" maxlength="50" placeholder="Layer name"></div><div><label for="b">Right caption</label><input id="b" maxlength="50" placeholder="Layer name"></div></div>
-            <p class="small">Choose a layer and set its frame in Symbology &amp; labels. Both panels share the same extent.</p>
+            <div id="quad-options" hidden><div class="form-grid"><div><label for="c">Bottom left</label><input id="c" maxlength="50"></div><div><label for="d">Bottom right</label><input id="d" maxlength="50"></div></div></div>
+            <p class="small">Assign each layer a frame under Symbology &amp; labels. Panels share one extent. For satellite comparisons, use georeferenced images.</p>
           </div>
-          <div class="map-toolbar"><div><h2>Layout preview</h2><p id="map-info" class="small">No map data loaded.</p></div><label for="map-size">PNG size</label><select id="map-size"><option value="1">1800 × 1200</option><option value="2">3600 × 2400</option></select><button type="button" id="map-export" class="primary" disabled>Download PNG →</button></div>
-          <div class="canvas-wrap"><canvas id="map-canvas" width="1800" height="1200" aria-label="Map layout preview"><p>Your browser does not support the map canvas.</p></canvas></div>
+          <div class="studio-actions"><button type="button" id="undo" class="secondary">Undo</button><button type="button" id="redo" class="secondary">Redo</button><button type="button" id="save-project" class="secondary">Save project</button><button type="button" id="open-project" class="secondary">Open project</button><input type="file" id="project-file" accept=".json" hidden></div>
+<div class="studio-tools">
+<details id="designer"><summary>Layout designer</summary>
+<p class="small">Select an element, then drag it or use the controls. Drag the lower-right handle to resize. Movement snaps to a 10-unit grid.</p>
+<div class="tool-grid"><div><label for="element">Element</label><select id="element"></select></div><div><label for="posx">Shift X</label><input id="posx" type="number" min="-1800" max="1800" value="0"></div><div><label for="posy">Shift Y</label><input id="posy" type="number" min="-10000" max="10000" value="0"></div><div><label for="scale-item">Size %</label><input id="scale-item" type="number" min="35" max="200" value="100"></div></div><div class="mini"><button type="button" id="reset-item" class="secondary">Reset placement</button><button type="button" id="delete-item" class="secondary">Delete annotation</button></div><div class="tool-grid"><div><label for="north">North arrow</label><select id="north"><option value="classic">Classic</option><option value="ring">Compass ring</option></select></div><div><label for="scale">Scale bar</label><select id="scale"><option value="line">Line</option><option value="blocks">Alternating blocks</option></select></div><div><label for="annotation">Annotation</label><input id="annotation" maxlength="90" placeholder="Field survey, 2025"></div><div><label for="note-colour">Colour</label><input type="color" value="#153f68" id="note-colour"></div></div>
+<div class="mini"><button type="button" id="add-text" class="secondary">Add text</button><button type="button" id="add-arrow" class="secondary">Add arrow</button><button type="button" id="add-box" class="secondary">Add box</button><button type="button" id="add-logo" class="secondary">Add logo</button><input type="file" id="logo" accept="image/png,image/jpeg" hidden></div></details>
+<details id="paper-tools"><summary>Page &amp; print</summary><div class="tool-grid"><div><label for="paper">Sheet</label><select id="paper"><option value="screen">Screen 3∶2</option><option value="A0">A0</option><option value="A1">A1</option><option value="A2">A2</option><option value="A3">A3</option><option value="A4">A4</option><option value="A5">A5</option><option value="custom">Custom</option></select></div><div><label for="direction">Orientation</label><select id="direction"><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></div><div><label for="margin">Margin (mm)</label><input id="margin" type="number" min="0" max="200" value="0"></div><div><label for="dpi">Print DPI</label><select id="dpi"><option value="300">300</option><option value="150">150</option><option value="600">600</option></select></div></div><div id="custom-size" hidden><div class="form-grid"><div><label for="pw">Width (mm)</label><input id="pw" type="number" min="40" max="2000" value="297"></div><div><label for="ph">Height (mm)</label><input id="ph" type="number" min="40" max="2000" value="210"></div></div></div>
+<label><input type="checkbox" id="transparent"> Transparent page and plain map background (PNG / SVG)</label>
+<p class="small">PDF embeds the rendered page at the selected print size. SVG keeps text and geometry editable. Large raster jobs are limited to 40 megapixels and 16,000 pixels per side.</p></details>
+<details id="quality"><summary>Map quality review</summary><ul id="checks"></ul><p class="small">Review the original data, class breaks and final print size. Automated checks cover common issues only.</p></details></div>
+<div id="nested-controls" hidden><p class="small">Fit the main map to your site. Select wider reference layers for each inset, or use automatic extents.</p><div class="tool-grid"><div><label for="loc0">Country</label><select id="loc0"></select></div><div><label for="loc1">State / region</label><select id="loc1"></select></div><div><label for="loc2">District</label><select id="loc2"></select></div></div></div>
+<div id="report-controls" hidden><label for="institution">Institution or report date</label><input id="institution" maxlength="55"></div>
+          <div class="map-toolbar"><div><h2>Layout preview</h2><p id="map-info" class="small">No map data loaded.</p></div><select id="format" aria-label="Export format"><option value="png">PNG</option><option value="jpg">JPEG</option><option value="svg">SVG</option><option value="pdf">PDF</option></select><select id="map-size" aria-label="Screen size"><option value="1">1800 × 1200</option><option value="2">3600 × 2400</option></select><button type="button" id="map-export" class="primary" disabled>Export map →</button></div>
+          <p id="dimensions" class="small"></p><div class="canvas-wrap"><canvas id="map-canvas" width="1800" height="1200" aria-label="Map layout preview"><p>Your browser does not support the map canvas.</p></canvas></div>
           <p id="map-status" role="status" class="status">Add a local layer, load the labelled synthetic sample, or open scene bounding boxes from the imagery finder.</p>
           <details class="map-note"><summary>Projection, sources and export notes</summary><p>Files stay in your browser. Map Studio converts supported GeoTIFF previews to WGS84 using nearest-neighbour sampling. The map uses WGS84 coordinates and a local equirectangular projection. Scale is approximate at the centre latitude. Check layer alignment and edit the source credit before export. PNG exports contain no spatial coordinates. Use the original layers in GIS for measurements.</p><a href="imagery.html">Discover candidate satellite scenes →</a> · <a href="https://www.naturalearthdata.com/">Natural Earth basemap ↗</a></details>
         </div>
