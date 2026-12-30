@@ -31,21 +31,21 @@ test("map projection centres bounds, north is up, and scale bar matches geometry
 });
 const root=path.resolve(__dirname,"../research"),html=fs.readFileSync(path.join(root,"map.html"),"utf8"),js=fs.readFileSync(path.join(root,"map-studio.js"),"utf8");
 test("map page contains the controls and independent defer scripts",()=>{
-  for(const m of js.matchAll(/\$\("([^"]+)"\)/g))assert.ok(html.includes('id="'+m[1]+'"'),m[1]);
+  for(const m of js.matchAll(/(?:\$|on)\(['"]([^'"]+)['"]/g))assert.ok(html.includes('id="'+m[1]+'"'),m[1]);
   assert.match(html,/src="map-core.js" defer/);assert.match(html,/src="map-studio.js" defer/);assert.match(html,/width="1800" height="1200"/);
   assert.doesNotMatch(html,/<form\b/);
 });
 function mockMap(storage=new Map()){
   const elements=new Map(),drawn=[];
   for(const m of html.matchAll(/\bid="([^"]+)"/g)){
-    elements.set(m[1],{value:"",textContent:"",disabled:false,checked:false,options:[],classList:{toggle(){}},handlers:{},
+    elements.set(m[1],{value:"",textContent:"",disabled:false,checked:false,options:[],classList:{toggle(){}},handlers:{},append(...children){this.options.push(...children);},
       addEventListener(k,h){this.handlers[k]=h;},replaceChildren(...options){this.options=options;this.value=options[0]?.value||"";}});
   }
   const initial={"map-title":"Map layout","map-source":"","map-colour":"#1b5689","map-background":"#eaf2f9","map-opacity":"40","map-stroke":"4","map-raster-opacity":"100"};
   for(const [id,v] of Object.entries(initial))elements.get(id).value=v;
   const ctx=new Proxy({measureText:s=>({width:String(s).length*14}),fillText:s=>drawn.push(s)},{get(target,p){return p in target?target[p]:()=>{};}});
   elements.get("map-canvas").getContext=()=>ctx;
-  const sandbox={GKVector:require("../research/vector-import.js"),GKMap:M,document:{getElementById:id=>elements.get(id)},sessionStorage:{getItem:k=>storage.get(k)||null,removeItem:k=>storage.delete(k)},Date,Map,Option:class{constructor(text,value){this.text=text;this.value=value;}}};
+  const sandbox={GKDesign:require("../research/map-design.js"),GKRender:require("../research/map-render.js"),GKVector:require("../research/vector-import.js"),GKMap:M,document:{getElementById:id=>elements.get(id),createElement:()=>({setAttribute(){},append(){},addEventListener(){}})},sessionStorage:{getItem:k=>storage.get(k)||null,removeItem:k=>storage.delete(k)},Date,Map,Option:class{constructor(text,value){this.text=text;this.value=value;}}};
   vm.runInNewContext(js,sandbox,{filename:"map-studio.js"});
   return {elements,drawn};
 }
@@ -75,7 +75,7 @@ test('large map export redraws at 3600 by 2400 and restores preview dimensions',
  assert.deepEqual(size,[3600,2400]);
  assert.deepEqual([canvas.width,canvas.height],[1800,1200]);
 });
-test('Add to map waits for a click, fits the selected layer and reports failed replacement beside the picker',async()=>{
+test('Add to map waits for a click, fits the selected layer and reports failed import beside the picker',async()=>{
  const {elements}=mockMap(),picker=elements.get('map-vector'),add=elements.get('map-vector-load');
  picker.files=[{name:'points.csv',size:40,text:async()=>'lon,lat\n7,9\n8,8'}];
  picker.handlers.change();
@@ -86,4 +86,62 @@ test('Add to map waits for a click, fits the selected layer and reports failed r
  picker.files=[{name:'bad.csv',size:5,text:async()=>'oops'}];picker.handlers.change();
  await add.handlers.click();assert.match(elements.get('vector-note').textContent,/CSV/);
  assert.equal(add.disabled,false);assert.equal(elements.get('map-export').disabled,false);
+});
+
+const D=require('../research/map-design.js');
+test('batch import separates polygon layers, assigns frames and keeps prior work if a file fails',async()=>{
+ const {elements,drawn}=mockMap(),get=id=>elements.get(id);
+ const layer=name=>({name,size:250,text:async()=>JSON.stringify(polygon)});
+ async function add(files){
+  get('map-vector').files=files;
+  get('map-vector').handlers.change();
+  await get('map-vector-load').handlers.click();
+ }
+ await add([layer('one.geojson'),layer('two.geojson')]);
+ assert.equal(get('layers').options.length,2);
+ await add([layer('three.geojson'),{name:'invalid.csv',size:4,text:async()=>'oops'}]);
+ assert.match(get('vector-note').textContent,/CSV/);
+ assert.equal(get('layers').options.length,2);
+ get('layout').value='compare';get('layout').handlers.change();
+ for(const letter of ['A','B'])assert.ok(drawn.some(t=>t.startsWith(letter+'   /')));
+ assert.equal(get('map-export').disabled,false);
+ get('visibility').handlers.click();assert.equal(get('map-export').disabled,true);
+ get('visibility').handlers.click();assert.equal(get('map-export').disabled,false);
+ get('layout').value='study';get('layout').handlers.change();
+ assert.ok(drawn.includes('Study area locator'));
+ get('remove').handlers.click();assert.equal(get('layers').options.length,1);
+});
+test('group matching shapefile parts separately from unrelated layers',()=>{
+ const files=['a.shp','b.shp','A.dbf','a.prj','b.shx','sites.csv'].map(name=>({name}));
+ assert.deepEqual(D.groups(files).map(g=>g.length),[3,2,1]);
+});
+test('legend edits retain feature mapping and graduated values handle missing observations',()=>{
+ const l=D.layer({features:[-5,0,5,null,0].map(v=>({...polygon,properties:{v}}))},'Change','sample',0);
+ l.mode='categories';l.field='v';
+ l.edits.set(1,{label:'Stable',color:'#ffffff'});
+ const result=D.classify(l);
+ assert.equal(result.entries[result.indexes[4]].label,'Stable');
+ assert.equal(result.entries[result.indexes[1]].color,'#ffffff');
+ l.mode='graduated';l.edits.clear();
+ assert.deepEqual(D.classify(l).indexes,[0,2,4,5,2]);
+ assert.equal(D.classify(l).entries[5].label,'No data');
+});
+test('polygon label remains outside the hole',()=>{
+ const ring=(a,b)=>[[a,a],[a,b],[b,b],[b,a],[a,a]];
+ const [x,y]=D.anchor({type:'Polygon',coordinates:[ring(0,10),ring(1,9)]});
+ assert.ok(x>0&&x<10&&y>0&&y<10&&(x<1||x>9||y<1||y>9));
+});
+test('Earth Engine handoff validates dates, location and inclusive end date',()=>{
+ const b=[7,8,8,9],s=D.earth(b,'2024-01-01','2024-02-29','infrared');
+ new vm.Script(s);
+ assert.match(s,/B8,B4,B3/);assert.match(s,/advance\(1, 'day'\)/);
+ assert.match(s,/Export.image.toDrive/);
+ assert.throws(()=>D.earth(b,'2023-02-29','2024-01-01'));
+ assert.throws(()=>D.earth([7,8,7,9],'2023-01-01','2024-01-01'));
+});
+test('bundled regional basemap decodes and includes Abuja',async()=>{
+ require('../research/map-atlas.js');
+ const atlas=await D.atlas(globalThis.GKAtlas);
+ assert.ok(atlas.places.some(p=>p[2]==='Abuja'));
+ assert.ok(atlas.groups.every(g=>g.length>0));
 });

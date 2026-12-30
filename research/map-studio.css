@@ -1,0 +1,46 @@
+.cartography .wrap{width:min(1550px,94%)}
+.cartography .page-intro{padding:24px 0}
+.cartography .page-intro h1{font-size:clamp(2rem,3vw,3rem)}
+.cartography .map-workbench{grid-template-columns:clamp(295px,25vw,370px) minmax(0,1fr)}
+.cartography .map-controls h2{margin-bottom:4px}
+.cartography .map-controls [hidden],.cartography #compare-options[hidden]{display:none}
+.cartography .map-detail{margin:0;padding:14px 0;border:0;border-top:1px solid var(--line)}
+.cartography summary{cursor:pointer;font-weight:650;color:var(--blue-deep)}
+.cartography .map-controls label,.cartography .map-preview label{display:block;font-size:.84rem;font-weight:650}
+.cartography .map-controls input:not([type=checkbox]),.cartography .map-controls select,.cartography .map-controls textarea,.layout-bar select,#compare-options input{width:100%;max-width:100%;min-width:0}
+.cartography .map-controls input[type=range]{min-height:24px}
+.cartography .map-controls button,.cartography .map-toolbar button,.layout-bar button{min-height:40px;padding:10px 13px}
+.cartography #layers{padding:3px;border-radius:6px;background:#f4f8fc;font-size:.88rem}
+#layers option{padding:7px;border-radius:3px;text-overflow:ellipsis;overflow:hidden}
+#layers option:checked{background:#164b76 linear-gradient(#164b76,#164b76);color:white}
+.layer-actions{display:grid;grid-template-columns:1fr 1fr auto auto;gap:5px;margin:6px 0 17px}
+.layer-actions button{background:#e9f2fa;color:var(--blue-deep);border:none;border-radius:4px;font-weight:650;font-size:.83rem}
+.layer-actions button:hover{background:#ccdfef}
+.layer-actions #remove{color:#8f3527}
+.cartography .map-controls .form-grid,.layout-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.layout-bar{grid-template-columns:repeat(2,minmax(0,1fr)) auto;padding:16px 20px;align-items:end;background:#f7fafd;border-bottom:1px solid var(--line)}
+.layout-bar select,#compare-options input{margin-top:6px}
+#compare-options{padding:14px 20px}
+#class-list>div{display:flex;align-items:center;gap:6px;margin:8px 0}
+#class-list input[type=color]{flex:0 0 46px}
+#class-list input[type=text]{font-size:.84rem}
+.cartography .map-toolbar{padding:14px 20px;gap:10px}
+.cartography .map-toolbar>div{flex:1 1 200px}
+.cartography .map-toolbar h2{font-size:1rem}
+.cartography .map-preview{position:sticky;top:8px}
+.cartography .canvas-wrap{background:#dfebf4}
+.cartography #map-canvas{max-height:65vh;object-fit:contain}
+.cartography .map-note{padding:12px 20px}
+.cartography .map-controls .secondary{margin-top:8px}
+@media(max-width:960px){
+ .cartography .map-workbench{grid-template-columns:1fr}
+ .cartography .map-preview{position:static}
+ .cartography .map-controls{max-height:50vh;overflow:auto}
+ .cartography .map-controls:focus-within{overscroll-behavior:auto}
+}
+@media(max-width:620px){
+ .layout-bar{grid-template-columns:minmax(0,1fr);padding:14px}
+ .cartography .map-switch{flex-wrap:nowrap;overflow-x:auto}
+ .cartography .map-switch a{flex:none}
+ .cartography .map-toolbar>div{flex-basis:100%}
+}

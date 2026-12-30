@@ -10,13 +10,18 @@
   <title>GeoKloud Map Studio | GeoKloud Consulting</title>
   <link rel="stylesheet" href="research.css">
   <script src="map-core.js" defer></script>
-  <script src="vector-import.js" defer></script><script src="georaster.js" defer></script><script src="map-studio.js" defer></script>
+  <script src="vector-import.js" defer></script><script src="georaster.js" defer></script>
+  <link rel="stylesheet" href="map-studio.css">
+  <script src="map-design.js" defer></script>
+  <script src="map-render.js" defer></script>
+  <script src="map-atlas.js" defer></script>
+  <script src="map-studio.js" defer></script>
 <link rel="stylesheet" href="suite.css">
   <script src="suite.js" defer></script>
   <script src="suite-ui.js" defer></script>
   <script src="brief-context.js" defer></script>
 </head>
-<body>
+<body class="cartography">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap header-inner">
@@ -33,40 +38,98 @@
     </div>
   </header>
   <main id="main">
-    <section class="page-intro"><div class="wrap"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="tools.html">Research tools</a><span aria-hidden="true">/</span><span aria-current="page">GeoKloud Map Studio</span></nav><h1>GeoKloud Map Studio</h1><p>Style your existing spatial results, add map elements and export a finished layout. All imported files stay in your browser.</p><a class="secondary" href="enquiry.html?quote=map">Commission a map series →</a></div></section>
+    <section class="page-intro"><div class="wrap"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="tools.html">Research tools</a><span aria-hidden="true">/</span><span aria-current="page">GeoKloud Map Studio</span></nav><h1>GeoKloud Map Studio</h1><p>Combine local layers, label features and export a map or a side-by-side comparison. Files stay in your browser.</p><a class="secondary" href="enquiry.html?quote=map">Commission a map series →</a></div></section>
     <section class="section studio tool-page"><div class="wrap">
       <nav class="map-switch" aria-label="Research tools"><a href="discovery.html">Research discovery</a><a href="planner.html">Research planner</a><a href="doi.html">Reference verification</a><a href="imagery.html">Satellite imagery finder</a><a href="similarity.html">Text comparison</a><a href="map.html" aria-current="page">GeoKloud Map Studio</a></nav>
       <div class="map-workbench">
         <aside class="map-controls" aria-label="Map editing controls">
-          <h2>Data &amp; styling</h2>
+          <h2>Layers</h2>
+          <p class="small">Top layers draw first in the list and last on the map. Up to 12 layers.</p>
+          <select id="layers" size="4" aria-label="Choose active layer"></select>
+          <div class="layer-actions">
+            <button id="raise" type="button" aria-label="Move layer up">↑</button>
+            <button id="lower" type="button" aria-label="Move layer down">↓</button>
+            <button id="visibility" type="button">Hide</button>
+            <button id="remove" type="button">Remove</button>
+          </div>
+          <details class="map-detail" id="imports" open><summary>Add layers</summary>
           <label for="map-vector">Shapefile, KML, CSV or GeoJSON</label><input id="map-vector" type="file" multiple accept=".geojson,.json,.kml,.csv,.zip,.shp,.shx,.dbf,.prj,.cpg">
           <button class="primary" type="button" disabled id="map-vector-load">Add to map</button>
-          <p id="vector-note" class="small" role="status">Choose one layer to add to the map frame.</p>
-          <p class="small">Shapefile ZIP or matching .shp, .dbf and .prj files together. Without .prj use WGS84. CSV needs longitude and latitude columns. Up to 16 MB, 500 features and 300,000 coordinates.</p>
-          <details class="map-detail" open><summary>Add a raster layer</summary>
+          <p id="vector-note" class="small" role="status">Select one or several datasets. Each becomes a separate layer.</p>
+          <p class="small">Shapefile ZIP or matching .shp, .dbf and .prj files together. Without .prj use WGS84. CSV needs longitude and latitude columns. Up to 16 MB, 500 features and 300,000 coordinates per dataset.</p>
+          <details class="map-detail"><summary>Add a raster layer</summary>
           <label for="map-raster">GeoTIFF, PNG or JPEG</label>
           <input id="map-raster" type="file" accept=".tif,.tiff,image/tiff,image/png,image/jpeg">
           <p class="small">North-up GeoTIFF · 64 MB, 20 megapixels. Reads WGS84, Web Mercator and WGS84 UTM. Displays band 1 or the first three bands as RGB.</p>
           <div id="manual-bounds" hidden><label for="map-raster-bounds">WGS84 bounds (west, south, east, north)</label><input id="map-raster-bounds" placeholder="7.25, 8.8, 7.65, 9.2" maxlength="100"><p class="small">PNG or JPEG · north-up WGS84, up to 15 MB and 20 megapixels.</p></div>
           <button type="button" id="map-raster-load" class="secondary" disabled>Add raster to map</button>
           <p role="status" id="raster-note" class="small">GeoTIFF bounds are read automatically.</p>
-          <label for="map-raster-opacity">Image opacity</label><input id="map-raster-opacity" type="range" min="0" max="100" value="100"><label for="map-raster-legend">Raster legend (optional)</label><textarea id="map-raster-legend" rows="3" maxlength="600" placeholder="#26875d | Vegetation"></textarea><p class="small">One colour and class per line, up to eight.</p></details>
-          <div class="actions small-actions"><button type="button" id="map-sample" class="secondary">Load sample</button><button type="button" id="map-clear" class="secondary">Clear map</button><a class="text-link" href="#map-preview">View layout ↓</a></div>
-          <hr>
-          <label for="map-title">Map title</label><input id="map-title" maxlength="95" value="Map layout">
-          <label for="map-source">Data source / attribution</label><input id="map-source" maxlength="180" placeholder="Dataset, provider and date">
-          <label for="map-field">Colour by attribute</label><select id="map-field"><option value="">Single colour</option></select>
-          <div class="form-grid"><div><label for="map-colour">Vector colour</label><input type="color" id="map-colour" value="#1b5689"></div><div><label for="map-background">Map background</label><input type="color" id="map-background" value="#eaf2f9"></div></div>
-          <label for="map-opacity">Polygon fill opacity</label><input type="range" id="map-opacity" min="0" max="100" value="40">
-          <label for="map-stroke">Line width</label><input id="map-stroke" type="range" min="1" max="10" value="4">
-          <label class="check-label"><input id="map-grid" type="checkbox" checked> Coordinate grid</label>
-          <p class="small">North-up layout and approximate local scale are added automatically. Review them before using the map in a report.</p>
+          </details></details>
+          <details id="symbols" class="map-detail"><summary>Symbology &amp; labels</summary>
+            <div id="no-layer">Choose a layer first.</div>
+            <div id="editor" hidden>
+              <label for="layer-name">Layer name</label><input id="layer-name" maxlength="65">
+              <label for="panel">Comparison frame</label><select id="panel"><option value="both">Both frames</option><option value="a">A · Left</option><option value="b">B · Right</option></select>
+              <div id="raster-style" hidden>
+          <label for="map-raster-opacity">Image opacity</label><input id="map-raster-opacity" type="range" min="0" max="100" value="100"><label for="map-raster-legend">Raster legend (optional)</label><textarea id="map-raster-legend" rows="3" maxlength="600" placeholder="#26875d | Vegetation"></textarea><p class="small">One colour and class per line, up to eight.</p>
+              </div>
+              <div id="vector-style">
+                <label for="mode">Renderer</label><select id="mode"><option value="single">Single symbol</option><option value="categories">Categorised · up to 8</option><option value="graduated">Graduated · 5 equal intervals</option></select>
+                <div id="classification" hidden>
+                  <label for="map-field">Colour by attribute</label><select id="map-field"></select>
+                  <label for="palette">Palette</label><select id="palette"><option value="coast">Coastal</option><option value="land">Land cover</option><option value="blues">Blues · sequential</option></select>
+                </div>
+                <div class="form-grid"><div><label for="map-colour">Fill / line</label><input type="color" id="map-colour" value="#186783"></div><div><label for="outline">Outline</label><input type="color" id="outline" value="#23435a"></div></div>
+                <label for="map-opacity">Fill opacity</label><input type="range" id="map-opacity" min="0" max="100" value="58">
+                <label for="map-stroke">Line / border width</label><input id="map-stroke" type="range" min="0" max="10" value="2">
+                <label for="dash">Stroke style</label><select id="dash"><option value="solid">Solid</option><option value="dash">Dashed</option><option value="dot">Dotted</option></select>
+                <label for="radius">Point size</label><input id="radius" type="range" min="3" max="22" value="8">
+                <label for="labels">Label from field</label><select id="labels"></select>
+                <div id="type-options" hidden><label for="font">Label size</label><input id="font" type="range" min="14" max="44">
+                  <label for="ink">Text colour</label><input id="ink" type="color"></div>
+                <p class="small">Overlapping labels are skipped. Higher layers take priority.</p>
+              </div>
+            </div>
+          </details>
+          <details class="map-detail"><summary>Legend</summary>
+            <label for="legend">Legend title</label><input id="legend" value="Legend" maxlength="60">
+            <label class="check-label"><input id="legend-show" type="checkbox"> Include selected layer</label>
+            <div id="class-list"></div>
+          </details>
+          <details class="map-detail" open><summary>Page &amp; basemap</summary>
+            <label for="map-title">Map title</label><input id="map-title" maxlength="95" value="Map layout">
+            <label for="map-source">Source credit</label><input id="map-source" maxlength="180" placeholder="Automatic from visible layers">
+            <label for="base">Basemap</label><select id="base"><option value="none">Plain background</option><option value="light">Natural Earth · Day</option><option value="night">Natural Earth · Night</option></select>
+            <label class="check-label"><input id="places" type="checkbox" checked> Place names</label>
+            <label for="map-background">Plain background</label><input type="color" id="map-background" value="#f0f6fa">
+            <label class="check-label"><input id="map-grid" type="checkbox"> Coordinate grid</label>
+            <p class="small">Natural Earth is generalised for regional context. For local detail add a georeferenced image below your vectors.</p>
+          </details>
+          <details class="map-detail"><summary>Earth Engine imagery</summary>
+            <p class="small">Create a Sentinel-2 display composite for the current layer extent. The script contains your bounds and dates. You choose when to run it in your authorised Earth Engine project.</p>
+            <label for="ee-start">Start date</label><input type="date" id="ee-start">
+            <label for="ee-end">End date</label><input type="date" id="ee-end">
+            <label for="ee-style">Composite</label><select id="ee-style"><option value="rgb">Natural colour</option><option value="infrared">False colour infrared</option></select>
+            <button id="ee-download" type="button" class="secondary">Download export script</button>
+            <p class="small" id="ee-status" role="status"></p>
+            <p class="small">Paste the script into the <a href="https://code.earthengine.google.com/" target="_blank" rel="noopener noreferrer">Earth Engine Code Editor ↗</a>. Run it, inspect coverage and start the Drive export under Tasks. Download the GeoTIFF and add it as a raster. Credit Copernicus Sentinel-2 and the dates. Earth Engine access, quotas and charges depend on your project.</p>
+          </details>
+          <button id="map-clear" class="secondary" type="button">Clear map</button>
         </aside>
         <div class="map-preview" id="map-preview">
+          <div class="layout-bar">
+            <div><label for="layout">Template</label><select id="layout"><option value="single">Thematic map</option><option value="study">Study area + locator</option><option value="compare">Side by side</option></select></div>
+            <div><label for="focus">Fit extent to</label><select id="focus"><option value="">All visible layers</option></select></div>
+            <button type="button" id="map-sample" class="secondary">Load sample</button>
+          </div>
+          <div id="compare-options" hidden>
+            <div class="form-grid"><div><label for="a">Left caption</label><input id="a" maxlength="50" placeholder="Layer name"></div><div><label for="b">Right caption</label><input id="b" maxlength="50" placeholder="Layer name"></div></div>
+            <p class="small">Choose a layer and set its frame in Symbology &amp; labels. Both panels share the same extent.</p>
+          </div>
           <div class="map-toolbar"><div><h2>Layout preview</h2><p id="map-info" class="small">No map data loaded.</p></div><label for="map-size">PNG size</label><select id="map-size"><option value="1">1800 × 1200</option><option value="2">3600 × 2400</option></select><button type="button" id="map-export" class="primary" disabled>Download PNG →</button></div>
           <div class="canvas-wrap"><canvas id="map-canvas" width="1800" height="1200" aria-label="Map layout preview"><p>Your browser does not support the map canvas.</p></canvas></div>
           <p id="map-status" role="status" class="status">Add a local layer, load the labelled synthetic sample, or open scene bounding boxes from the imagery finder.</p>
-          <div class="map-note"><strong>Scope</strong><p>Files stay in your browser. Map Studio converts supported GeoTIFF previews to WGS84 using nearest-neighbour sampling. Scale is approximate at the centre latitude. Check layer alignment and edit the source credit before export. PNG exports contain no spatial coordinates. Use the original layers in GIS for measurements.</p><a href="imagery.html">Discover candidate satellite scenes →</a></div>
+          <details class="map-note"><summary>Projection, sources and export notes</summary><p>Files stay in your browser. Map Studio converts supported GeoTIFF previews to WGS84 using nearest-neighbour sampling. Scale is approximate at the centre latitude. Check layer alignment and edit the source credit before export. PNG exports contain no spatial coordinates. Use the original layers in GIS for measurements.</p><a href="imagery.html">Discover candidate satellite scenes →</a> · <a href="https://www.naturalearthdata.com/">Natural Earth basemap ↗</a></details>
         </div>
       </div>
     </div></section>
