@@ -13,6 +13,13 @@ const datasets=[
  ['Radar','Copernicus Browser · Sentinel-1 GRD','https://browser.dataspace.copernicus.eu/','flood'],
  ['Hydrology','NIHSA river levels and hydrological data requests','https://nihsa.gov.ng/','rainfall flood']
 ];
+const mapServices={
+ 'map-review':['Expert map review','Geospatial intelligence','Map purpose, intended audience, publication requirements and concerns to check'],
+ 'map-design':['Professional map embellishment','Geospatial intelligence','Current layout, desired styling, page dimensions and final file formats'],
+ 'map-series':['Complete map series','Geospatial intelligence','Locations or dates, number of sheets, common scale and expected formats'],
+ 'map-brand':['Institutional map branding','Geospatial intelligence','Institution, brand guidelines, logo placement and intended publication'],
+ 'map-analysis':['Geospatial analysis support','Geospatial intelligence','Research question, available data, methods tried and desired results'],
+};
 const services={
  imagery:['Spatial data preparation','Geospatial intelligence','Study boundary, dates, sensors, file format and required resolution'],
  map:['Publication map design','Geospatial intelligence','Number of maps, available layers, intended use, page size and format'],
@@ -54,6 +61,6 @@ function script(...args){
  const workflows=typeof module==='object'?require('./workflows.js'):root.GKWorkflows;
  return workflows.script(...args);
 }
-const data={script,series,units,services,datasets,checkCitations,rainfall};
+const data={script,series,units,services,mapServices,datasets,checkCitations,rainfall};
 if(typeof module==='object')module.exports=data;else root.GKSuite=data;
 })(globalThis);

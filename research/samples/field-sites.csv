@@ -1,0 +1,5 @@
+site_id,longitude,latitude,site_type,condition,visit_date,notes
+DEMO-01,7.4031,9.0625,Water point,Working,2025-02-03,Synthetic example
+DEMO-02,7.4418,9.1154,Clinic,Needs repair,2025-02-04,Synthetic example
+DEMO-03,7.5022,9.0787,School,Working,2025-02-04,Synthetic example
+DEMO-04,7.5181,9.0427,Water point,Not assessed,2025-02-05,Synthetic example

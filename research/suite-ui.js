@@ -19,8 +19,9 @@ function showData(parent,kind){
 }
 if($('service-request')){
  const service=new URLSearchParams(location.search).get('quote');
- if(Object.hasOwn(S.services,service)){
-   const [name,area,scope]=S.services[service];
+ const menu=Object.hasOwn(S.mapServices,service)?S.mapServices:S.services;
+ if(Object.hasOwn(menu,service)){
+   const [name,area,scope]=menu[service];
    $('service-request').textContent='Quote request · '+name;
    $('enquiry-service').value=area;
    if(!$('project').value)$('project').value='Please quote for '+name.toLowerCase()+'.\n\n'+scope+': \n\nPreferred deadline: \nBudget range (optional): ';

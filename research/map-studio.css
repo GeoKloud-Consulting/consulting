@@ -64,3 +64,11 @@
 #records-table th{position:sticky;top:0;color:white;background:#143e62}
 #checks{padding-left:20px}
 @media(min-width:961px){.cartography .map-preview{max-height:calc(100vh - 20px);overflow:auto}}
+.map-support{position:relative;max-width:100%}
+.map-support summary{padding:11px 12px;background:#eff6fc;border-radius:4px;font-size:.86rem}
+.map-support[open]{flex:1 1 100%;border:1px solid var(--line);border-radius:5px}
+.map-support div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:4px 18px;padding:12px 16px}
+.map-support p{grid-column:1/-1;color:var(--muted);font-size:.85rem}
+.map-support a{font-size:.87rem;font-weight:650;padding:8px 0;text-decoration:none}
+.map-support a:after{content:' ↗';color:var(--blue)}
+.map-support a:hover{text-decoration:underline}

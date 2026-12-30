@@ -99,3 +99,11 @@ test('quality flags count suppressed labels and missing numeric data',()=>{
  O.svg({measureText:()=>({width:35})},O.paper('screen','landscape',300,0,0,0),c=>{result=R(c,[l],{layout:'single',background:'#fff'});});
  assert.equal(result.metrics.missing,1);assert.equal(result.metrics.conflicts,2);
 });
+test('the free Digital Store sample reopens as an editable study area',async()=>{
+ const {els:e}=editor();
+ e['project-file'].files=[new Blob([fs.readFileSync(path.join(root,'samples/study-area.project.json'))])];
+ await e['project-file'].fire('change');
+ assert.equal(e.layout.value,'study',e['map-status'].textContent);
+ assert.equal(e.layers.options.length,1);
+ assert.equal(e.mode.value,'categories');
+});

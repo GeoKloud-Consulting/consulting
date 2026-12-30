@@ -220,7 +220,7 @@ let draft;
 // One-use, same-tab transfer. No project contents travel in the URL or to a server.
 try {
   const raw=sessionStorage.getItem(HANDOFF_KEY);
-  if(raw){
+  if(raw&&!new URLSearchParams(location.search).has("quote")){
     sessionStorage.removeItem(HANDOFF_KEY);
     const transfer=JSON.parse(raw);
     if(transfer && typeof transfer.project==="string" && typeof transfer.expires==="number" && Date.now()<=transfer.expires && transfer.expires<=Date.now()+300000){
