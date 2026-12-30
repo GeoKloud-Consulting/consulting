@@ -9,7 +9,7 @@ try{
  record=JSON.parse(sessionStorage.getItem(id));
  sessionStorage.removeItem(id);
 }catch{return;}
-if(!record||!record.input||!(record.expires>Date.now())||!location.pathname.endsWith('/'+record.tool+'.html'))return;
+if(!record||!record.input||!(record.expires>Date.now())||location.pathname !== '/research/'+record.tool+'/')return;
 const {input,query,tool,metric,refs,year}=record;
 const $=id=>document.getElementById(id);
 function fill(id,value){
@@ -27,7 +27,7 @@ panel.append(head,note);
 document.querySelector('main .page-intro')?.after(panel);
 if(record.copilot){
  const back=document.createElement('a');
- back.href='copilot.html';back.textContent='← Return to Copilot';
+ back.href='/research/copilot/';back.textContent='← Return to Copilot';
  panel.append(back);
  if(tool==='planner'){
   for(const [id,key] of Object.entries({'research-focus':'focus',question:'question','study-area':'area','study-period':'period','plan-box':'bbox',deliverable:'deliverable'}))fill(id,input[key]);

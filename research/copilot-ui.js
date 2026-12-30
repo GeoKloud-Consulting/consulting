@@ -46,7 +46,7 @@ function run(command){
  try{
   const input=read();
   if(command&&C.commands[command][0]&&!input.question&&!input.area&&!input.period&&!input.focus){
-   location.assign(C.commands[command][0]+'.html'+(command==='review-map'?'#quality':''));
+   location.assign('/research/'+ C.commands[command][0]+'/'+(command==='review-map'?'#quality':''));
    return;
   }
   if(!$('details').reportValidity())return;
@@ -63,7 +63,7 @@ function run(command){
   const record=C.handoff(project,command);
   const id='gk-brief-'+crypto.randomUUID();
   sessionStorage.setItem(id,JSON.stringify(record));
-  location.assign(record.tool+'.html#'+id);
+  location.assign('/research/'+ record.tool+'/#'+id);
  }catch(e){message(e.message);}
 }
 for(const [id,d] of Object.entries(GKWorkflows.catalogue)){

@@ -9,7 +9,7 @@ const datasets=[
  ['Land cover','ESA WorldCover 2020 and 2021','https://esa-worldcover.org/en/data-access','land-cover vegetation'],
  ['Surface water','JRC Global Surface Water historical layers','https://global-surface-water.appspot.com/download','flood land-cover'],
  ['Flood impacts','Nigeria flood impact records by year','https://geodiscovery.uwm.edu/catalog/hdx-4cc05f0e-e794-4541-8e99-2073ace1f237','flood'],
- ['Vegetation','Sentinel-2 surface reflectance bands','imagery.html#imagery-form','vegetation land-cover flood'],
+ ['Vegetation','Sentinel-2 surface reflectance bands','/research/imagery/#imagery-form','vegetation land-cover flood'],
  ['Radar','Copernicus Browser · Sentinel-1 GRD','https://browser.dataspace.copernicus.eu/','flood'],
  ['Hydrology','NIHSA river levels and hydrological data requests','https://nihsa.gov.ng/','rainfall flood']
 ];

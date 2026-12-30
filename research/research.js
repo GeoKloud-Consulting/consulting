@@ -64,7 +64,7 @@ $("plan-enquiry").addEventListener("click",()=>{
   const project=("Please review this research design and its validation requirements.\n"+plan.title+"\n"+plan.summary+"\n"+(plan.matched||[]).join(", ")).slice(0,1600);
   try {
     sessionStorage.setItem(HANDOFF_KEY,JSON.stringify({project,expires:Date.now()+300000}));
-    location.assign("enquiry.html");
+    location.assign("/research/enquiry/");
   }catch{
     status("plan","This browser blocked the private transfer. Download or copy the brief, then open Discuss a project.",true);
   }
@@ -182,7 +182,7 @@ $("imagery-map").addEventListener("click",()=>{
   if(!imagery?.scenes.some(s=>s.bbox))return;
   try{
     sessionStorage.setItem("gkResearch.map.v1",JSON.stringify({scenes:imagery.scenes.filter(s=>s.bbox).map(({id,date,cloud,bbox})=>({id,date,cloud,bbox})),expires:Date.now()+300000}));
-    location.assign("map.html");
+    location.assign("/research/map/");
   }catch{status("imagery","Private map transfer is unavailable in this browser. Download the scene list.",true);}
 });
 

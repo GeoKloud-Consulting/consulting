@@ -97,7 +97,7 @@ if($('discover')){
   for(const [label,title,url] of datasets){
    const row=element('div','');row.append(element('strong',label),link(title+' ↗',url));$('related').append(row);
   }
-  if(!datasets.length)$('related').append(...methods.sources.map(text=>element('p',text)),link('Browse the Data Hub','imagery.html'));
+  if(!datasets.length)$('related').append(...methods.sources.map(text=>element('p',text)),link('Browse the Data Hub','/research/imagery/'));
   $('results-note').textContent='Searching Crossref…';$('search').disabled=true;
   const records=[];
   try{

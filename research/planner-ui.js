@@ -130,7 +130,7 @@ function transfer(tool){
    }
   }
   sessionStorage.setItem(id,JSON.stringify({input,tool,query:b.query,refs:b.refs,metric:$('brief-metric').value,year:b.last,expires:now+1800000}));
-  location.assign(tool+'.html#'+id);
+  location.assign('/research/'+ tool+'/#'+id);
  }catch{$('brief-status').textContent='Private transfer unavailable. Download the brief and open the tool from Research tools.';}
 }
 $('plan-script').onclick=()=>transfer('scripts');
