@@ -85,6 +85,17 @@ $("imagery-form").addEventListener("input",()=>{
 function externalLink(label,url){const a=node("a",label);a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.referrerPolicy="no-referrer";return a;}
 function formatAssetSize(bytes){return bytes>=1048576?(bytes/1048576).toFixed(1)+" MB":bytes>=1024?(bytes/1024).toFixed(1)+" KB":bytes+" B";}
 $("imagery-example").addEventListener("click",()=>{$("collection").value="sentinel-2-l2a";$("bbox").value="7.25, 8.8, 7.65, 9.2";$("start-date").value="2025-01-01";$("end-date").value="2025-02-28";$("cloud").value="30";adaptFilters();});
+// Match the two Yola search windows in study.js. Visitors run the search themselves.
+const study=new URLSearchParams(location.search).get("study");
+if(study==="yola-feb" || study==="yola-sep"){
+  const february=study==="yola-feb";
+  $("collection").value="sentinel-2-l2a";
+  $("bbox").value="12.25, 9.1, 12.65, 9.45";
+  $("start-date").value=february?"2026-02-01":"2026-09-01";
+  $("end-date").value=february?"2026-02-28":"2026-09-30";
+  $("cloud").value="40";
+  adaptFilters();
+}
 $("imagery-form").addEventListener("submit",async e=>{
   e.preventDefault();const ticket=++revision,input=values(e.currentTarget);$("imagery-submit").disabled=true;imagery=null;show("imagery",false);status("imagery","Searching Earth Search…");
   try{

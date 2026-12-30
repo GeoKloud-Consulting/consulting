@@ -1,10 +1,10 @@
 const {test}=require("node:test"),assert=require("node:assert/strict");
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,"../research"),html=fs.readFileSync(path.join(root,"index.html"),"utf8"),css=fs.readFileSync(path.join(root,"overview.css"),"utf8"),js=fs.readFileSync(path.join(root,"overview-deck.js"),"utf8");
-test("overview uses five navigable snap destinations and progressive mobile fallback",()=>{
+test("overview uses six navigable snap destinations and progressive mobile fallback",()=>{
   assert.match(html,/<html[^>]*class="overview-deck"/);
   const ids=Array.from(html.matchAll(/<(?:section|div|footer)[^>]*id="([^"]+)"[^>]*\bdata-slide(?:\s|>)/g),m=>m[1]);
-  assert.deepEqual(ids,["overview-intro","studio","capabilities","ecosystem","research-footer"]);
+  assert.deepEqual(ids,["overview-intro","capabilities","studio","featured","ecosystem","research-footer"]);
   for(const id of ids)assert.match(html,new RegExp('href="#'+id+'" data-slide-link'));
   assert.match(html,/src="overview-deck.js" defer/);
   assert.match(css,/min-width: 980px\) and \(min-height: 650px\) and \(prefers-reduced-motion: no-preference\)/);
@@ -15,14 +15,14 @@ test("overview uses five navigable snap destinations and progressive mobile fall
   }
 });
 function simulate({enabled=true,oversized=false}={}){
-  const handlers={},mediaHandlers={},properties=new Map(),links=[],calls=[],heights=[oversized?910:718,718,718,718,250];
+  const handlers={},mediaHandlers={},properties=new Map(),links=[],calls=[],heights=[oversized?910:718,718,718,718,718,718];
   let t=0,frame;
-  const ids=["overview-intro","studio","capabilities","ecosystem","research-footer"];
+  const ids=["overview-intro","capabilities","studio","featured","ecosystem","research-footer"];
   let top=82;const slides=ids.map((id,i)=>{
     const start=top;top+=heights[i];
     const attrs=new Map();attrs.set("href","#"+id);
     links.push({getAttribute:k=>attrs.get(k),setAttribute:(k,v)=>attrs.set(k,v),removeAttribute:k=>attrs.delete(k)});
-    return {id,hasAttribute:k=>k==="data-slide-edge"&&i===4,getBoundingClientRect:()=>({top:start-window.scrollY,height:heights[i]})};
+    return {id,hasAttribute:k=>k==="data-slide-edge"&&i===5,getBoundingClientRect:()=>({top:start-window.scrollY,height:heights[i]})};
   });
   const root={scrollHeight:top,clientHeight:800,style:{setProperty:(k,v)=>properties.set(k,v),removeProperty:k=>properties.delete(k)}};
   const mode={matches:enabled,addEventListener:(n,fn)=>mediaHandlers[n]=fn};
@@ -63,4 +63,13 @@ test("tall slides and nested scroll areas remain scrollable without skipping con
   const e=simulate();const nested={clientHeight:100,scrollHeight:450,scrollTop:0,getBoundingClientRect:()=>({}),parentElement:null};
   assert.equal(e.wheel(100,{target:nested}),false);assert.equal(e.calls.length,0);
   assert.equal(e.wheel(100,{target:{closest:()=>({})}}),false);
+});
+test("each Overview destination is reachable by wheel in both directions",()=>{
+  const e=simulate();e.flush();
+  for(const i of [1,2,3,4,5,4,3,2,1,0]){
+    e.wheel(i*718>e.window.scrollY?110:-110,{dt:900});
+    e.handlers.scroll.fn();e.flush();
+    assert.equal(e.window.scrollY,i*718);
+    assert.equal(e.links[i].getAttribute("aria-current"),"location");
+  }
 });

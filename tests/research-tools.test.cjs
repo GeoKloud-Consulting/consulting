@@ -215,3 +215,15 @@ test('the four main links lead to active pages and project delivery lives in Cap
   assert.match(pages.imagery,/Earth Search/);
   assert.match(pages.doi,/DataCite/);
 });
+test("Overview opens matching Yola study areas for the two Sentinel-2 periods",()=>{
+  const overview=fs.readFileSync(path.join(__dirname,"../research/index.html"),"utf8");
+  for(const [slug,start,end] of [["feb","2026-02-01","2026-02-28"],["sep","2026-09-01","2026-09-30"]]){
+    const search="?study=yola-"+slug;
+    assert.ok(overview.includes('href="imagery.html'+search+'#imagery-form"'));
+    const {elements}=simulatePage("imagery",{search});
+    assert.deepEqual(["collection","bbox","start-date","end-date","cloud"].map(id=>elements.get(id).value),
+      ["sentinel-2-l2a","12.25, 9.1, 12.65, 9.45",start,end,"40"]);
+  }
+  const box=search=>simulatePage("imagery",{search}).elements.get("bbox").value;
+  assert.equal(box("?study=unknown"),box(""));
+});
