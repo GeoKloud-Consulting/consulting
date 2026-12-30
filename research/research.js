@@ -179,6 +179,14 @@ $("similarity-download").addEventListener("click",()=>{if(similarity)save("geokl
 }
 
 if($('enquiry-form')){
+const service=new URLSearchParams(location.search).get("service");
+const areas=new Map([
+  ["spatial","Geospatial intelligence"],
+  ["evidence","Scientific research"],
+  ["policy","Proposal and policy intelligence"],
+  ["project-delivery","Project delivery"]
+]);
+if(areas.has(service))$("enquiry-service").value=areas.get(service);
 let draft;
 // One-use, same-tab transfer. No project contents travel in the URL or to a server.
 try {

@@ -37,7 +37,7 @@ test("text overlap is directional, normalised, bounded and does not double count
 
 const path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,"../research");
-const pageNames=["index","capabilities","tools","planner","doi","imagery","similarity","discovery","environment","integrity","scripts","enquiry","map"];
+const pageNames=["index","capabilities","geospatial-analysis","research-design-review","policy-programme-design","project-delivery","tools","planner","doi","imagery","similarity","discovery","environment","integrity","scripts","enquiry","map"];
 const pages=Object.fromEntries(pageNames.map(name=>[name,fs.readFileSync(path.join(root,name+".html"),"utf8")]));
 const js=fs.readFileSync(path.join(root,"research.js"),"utf8");
 const ids=html=>Array.from(html.matchAll(/\bid="([^"]+)"/g),m=>m[1]);
@@ -201,16 +201,14 @@ test('research footers link to the three official social channels under the emai
   }
 });
 
-test('the four main links lead to active pages and project delivery lives in Capabilities',()=>{
+test('main navigation stays consistent and retired bookmarks lead to project delivery',()=>{
   for(const [name,html] of Object.entries(pages)){
     const nav=html.match(/<nav aria-label="Research centre navigation">([\s\S]*?)<\/nav>/)[1];
     assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),['./','capabilities.html','tools.html','enquiry.html'],name);
     assert.doesNotMatch(html,/href="approach\.html|Methods &amp; sources/i,name);
   }
-  assert.match(fs.readFileSync(path.join(root,'approach.html'),'utf8'),/url=capabilities.html#project-delivery/);
-  assert.match(pages.index,/href="capabilities.html#project-delivery"/);
-  assert.match(pages.capabilities,/id="project-delivery"/);
-  assert.equal(pages.capabilities.match(/<ol class="process">([\s\S]*?)<\/ol>/)[1].match(/<li>/g).length,4);
+  assert.match(fs.readFileSync(path.join(root,'approach.html'),'utf8'),/url=project-delivery\.html/);
+  assert.equal(pages["project-delivery"].match(/<ol class="process">([\s\S]*?)<\/ol>/)[1].match(/<li>/g).length,4);
   assert.match(pages.map,/nearest-neighbour/);
   assert.match(pages.imagery,/Earth Search/);
   assert.match(pages.doi,/DataCite/);
@@ -226,4 +224,24 @@ test("Overview opens matching Yola study areas for the two Sentinel-2 periods",(
   }
   const box=search=>simulatePage("imagery",{search}).elements.get("bbox").value;
   assert.equal(box("?study=unknown"),box(""));
+});
+test("Overview and directory have four separate destinations with matching consultation requests",()=>{
+  const section=pages.index.split('<section id="capabilities"')[1].split('</section>')[0];
+  const directory=pages.capabilities.split('id="capabilities"')[1].split('</section>')[0];
+  const services=[
+    ['geospatial-analysis','spatial','Geospatial intelligence'],
+    ['research-design-review','evidence','Scientific research'],
+    ['policy-programme-design','policy','Proposal and policy intelligence'],
+    ['project-delivery','project-delivery','Project delivery']
+  ];
+  for(const html of [section,directory]){
+    assert.deepEqual([...html.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),services.map(([page])=>page+'.html'));
+  }
+  for(const [page,service,area] of services){
+    const search='?service='+service;
+    assert.ok(pages[page].includes('href="enquiry.html'+search+'"'));
+    assert.ok(pages[page].includes('rel="canonical" href="https://geokloudconsulting.com/research/'+page+'.html"'));
+    assert.ok(pages.enquiry.includes('<option>'+area+'</option>'));
+    assert.equal(simulatePage('enquiry',{search}).elements.get('enquiry-service').value,area);
+  }
 });

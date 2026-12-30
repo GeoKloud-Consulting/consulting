@@ -111,7 +111,11 @@ p{overflow-wrap:anywhere}
 .capability:nth-last-child(-n+2){border-bottom:none}
 .service-type{font-size:.77rem;color:var(--blue);font-weight:650}
 .capability p{color:var(--muted);max-width:570px}
-.capability a{color:var(--blue);font-weight:700;margin-top:auto;font-size:.9rem}
+.capability{position:relative}
+.capability h2 a{color:var(--navy);text-decoration:none}
+.capability h2 a::after{content:"";position:absolute;inset:0}
+.capability h2 span{color:var(--blue)}
+.capability:is(:hover,:focus-within,:target) h2 a{color:var(--blue);text-decoration:underline}
 .capabilities.section{padding-block:clamp(30px,4vw,56px)}
 .capability h2{font-size:clamp(1.3rem,2.1vw,1.8rem)}
 .capability p strong{color:var(--navy)}
@@ -312,3 +316,18 @@ form>button[type=submit]{justify-self:start;margin-top:6px}
 #vector-note{overflow-wrap:anywhere;font-weight:600;color:#155880}
 #vector-note.error{color:#9b3020}
 #map-preview{scroll-margin-top:6rem}
+
+/* Consulting service pages */
+.service-detail .page-intro h1{overflow-wrap:anywhere}
+.service-study{display:grid;grid-template-columns:1.35fr 1fr;align-items:start;gap:clamp(32px,6vw,90px);padding-block:clamp(36px,5vw,76px)}
+.service-study aside{padding:clamp(22px,3vw,40px);background:var(--light);border-top:3px solid var(--blue)}
+.service-study h2,.service-study h3{margin-bottom:12px}
+.service-study p:not(.section-kicker){line-height:1.7;color:var(--muted);max-width:65ch}
+.service-study p:not(.section-kicker)+h3{margin-top:26px}
+.service-resources{display:flex;flex-wrap:wrap;gap:16px 32px;padding-block:28px;border-top:1px solid var(--line);font-weight:600}
+.service-detail .consult-cta p,.capabilities~.consult-cta p{max-width:68ch}
+.service-detail .consult-cta a{flex:none}
+@media(max-width:800px){
+  .service-study{grid-template-columns:1fr}
+  .service-resources{flex-direction:column}
+}

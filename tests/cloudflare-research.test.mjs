@@ -53,6 +53,6 @@ test('retired approach bookmarks redirect to project delivery',async()=>{
  for(const path of ['approach','approach/','approach.html']){
   const response=await api.fetch(new Request(origin+'/research/'+path),{});
   assert.equal(response.status,301);
-  assert.equal(response.headers.get('location'),origin+'/research/capabilities.html#project-delivery');
+  assert.equal(response.headers.get('location'),origin+'/research/project-delivery.html');
  }
 });
