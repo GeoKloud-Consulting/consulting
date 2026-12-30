@@ -17,7 +17,7 @@ function render(ctx,layers,o,atlas){
  const layout=o.layout||'single',compare=layout==='compare',study=layout==='study';
  const publication=layout==='publication'||o.publication;
  const top=publication?45:167;
- const main={x:55,y:top,width:1260,height:(publication?1057:1017)-top};
+ const main={x:55,y:top,width:1260,height:1060-top};
  rect(0,0,1800,1200,'white');
  if(!publication){
   rect(0,0,1800,134,navy);
@@ -193,11 +193,14 @@ function render(ctx,layers,o,atlas){
  text(bar.label+'  ·  approximate',x+90,968,21,290,muted);
  text('Map by GeoKloud Consulting',x+90,1001,21,290,blue,true);
  text('Research & Intelligence Centre',x+90,1026,19,290,muted);
- const footer=publication?40:0;
- line(55,1057+footer,1745,1057+footer,'#cfdae4');
- text('Source: '+(o.source||visible.map(l=>l.source).join(' · ')),55,1098+footer,24,1690,navy,true);
  const scenes=visible.some(l=>l.scenes),sample=visible.some(l=>l.sample);
- text((scenes?'Catalogue bounds, not satellite pixels. ':'')+(sample?'Synthetic demonstration. ':'')+'WGS84 · Local equirectangular · Scale at frame centre'+(showBase?' · Natural Earth 1:50m, generalised':''),55,1140+footer,21,1690,muted);
+ const source=o.source||[...new Set(visible.map(l=>l.source))].join(' · ');
+ const credits=[source];
+ if(sample&&!source.includes('Synthetic demonstration'))credits.push('Synthetic demonstration');
+ if(scenes)credits.push('Catalogue bounds, not satellite pixels');
+ if(showBase)credits.push('Natural Earth 1:50m, generalised');
+ line(55,1100,1745,1100,'#cfdae4');
+ text('Source: '+credits.join(' · '),55,1156,24,1690,navy,true);
  return {bounds,features:visible.reduce((n,l)=>n+(l.data.features?.length||0),0),scenes};
 }
 if(typeof module==='object')module.exports=render;else root.GKRender=render;

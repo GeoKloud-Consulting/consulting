@@ -182,7 +182,7 @@ test('publication figures preserve credits, remove the title banner and restore 
   assert.equal(get('title-controls').hidden,true);
   assert.equal(get('map-export').disabled,false);
   assert.doesNotMatch(drawn.join(' '),/Original title|MAP STUDIO|Map layout/i);
-  assert.match(drawn.join(' '),/Source:.*WGS84/);
+  assert.match(drawn.join(' '),/Source: Synthetic demonstration/);
   assert.ok(drawn.includes('Legend'));
   if(type==='study')assert.ok(drawn.includes('Study area locator'));
   if(type==='compare')assert.ok(drawn.some(t=>t.startsWith('A   /')));
@@ -201,6 +201,8 @@ test('each template draws a single GeoKloud credit below the scale and above the
   get('layout').value=type;get('layout').handlers.change();
   const find=re=>calls.find(([t])=>re.test(t));
   assert.ok(!find(/MAP STUDIO|^THEMATIC MAP$|^STUDY AREA$|^COMPARISON$/));
+  assert.ok(!find(/WGS84|Local equirectangular|Scale at frame centre/));
+  assert.equal(calls.filter(([t])=>t.includes('Synthetic demonstration')).length,1);
   const [,x,y]=find(/approximate/);
   const [,cx,cy]=find(/^Map by GeoKloud Consulting$/);
   const [,dx,dy]=find(/^Research & Intelligence Centre$/);
