@@ -18,6 +18,11 @@ function draw(){
  for(const key of ['layout','focus','a','b','legend','base'])options[key]=value(key);
  for(const key of ['title','source','background'])options[key]=value('map-'+key);
  options.grid=$('map-grid').checked;options.places=$('places').checked;
+ const multi=options.layout==='study'||options.layout==='compare';
+ $('caption-options').hidden=!multi;
+ options.publication=options.layout==='publication'||(multi&&$('caption-only').checked);
+ $('title-controls').hidden=options.publication;
+ $('caption-hint').hidden=!options.publication;
  $('compare-options').hidden=options.layout!=='compare';
  $('map-background').disabled=options.base!=='none'&&!!atlas;
  try{
@@ -124,7 +129,7 @@ for(const [id,delta] of [['raise',-1],['lower',1]])on(id,'click',()=>{
  if(i<0||!layers[i+delta])return;
  layers.splice(i,1);layers.splice(i+delta,0,current);stack();draw();
 });
-for(const id of ['a','b','focus','map-title','map-source','legend','base','places','map-grid','map-background'])on(id,'input',draw);
+for(const id of ['caption-only','a','b','focus','map-title','map-source','legend','base','places','map-grid','map-background'])on(id,'input',draw);
 function assignFrames(){
  const visible=layers.filter(l=>l.visible);
  if(value('layout')==='compare'&&visible.length>=2&&visible.every(l=>l.panel==='both')){
@@ -229,7 +234,7 @@ on('map-clear','click',()=>{
  picker.value='';add.disabled=true;prompt('Choose one or more layers.');
  rasterPick.value='';prepareRaster();
  for(const id of ['a','b','map-source'])$(id).value='';
- $('map-title').value='Map layout';$('layout').value='single';$('legend').value='Legend';$('base').value='none';
+ $('caption-only').checked=false; $('map-title').value='Map layout';$('layout').value='single';$('legend').value='Legend';$('base').value='none';
  $('imports').open=true;$('symbols').open=false;$('ee-status').textContent='';
  select(null);draw();
 });

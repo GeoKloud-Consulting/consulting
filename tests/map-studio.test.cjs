@@ -168,3 +168,26 @@ test('Map Studio accepts the upper feature limit and distinguishes malformed col
  assert.equal(M.normalizeGeoJSON(fc,true).features.length,10000);
  assert.throws(()=>M.normalizeGeoJSON({type:'FeatureCollection'},true),/features array/);
 });
+
+test('publication figures preserve credits, remove branding and restore the original title',()=>{
+ const {elements,drawn}=mockMap(),get=id=>elements.get(id);
+ get('map-sample').handlers.click();
+ get('map-title').value='Original title';
+ function change(layout){
+  drawn.length=0;get('layout').value=layout;get('layout').handlers.change();
+ }
+ for(const type of ['publication','study','compare']){
+  get('caption-only').checked=type!=='publication';
+  change(type);
+  assert.equal(get('title-controls').hidden,true);
+  assert.equal(get('map-export').disabled,false);
+  assert.doesNotMatch(drawn.join(' '),/Original title|GeoKloud Consulting|Map layout/i);
+  assert.match(drawn.join(' '),/Source:.*WGS84/);
+  assert.ok(drawn.includes('Legend'));
+  if(type==='study')assert.ok(drawn.includes('Study area locator'));
+  if(type==='compare')assert.ok(drawn.some(t=>t.startsWith('A   /')));
+ }
+ change('single');
+ assert.equal(get('title-controls').hidden,false);
+ assert.ok(drawn.includes('Original title'));
+});

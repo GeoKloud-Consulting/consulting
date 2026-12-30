@@ -97,7 +97,7 @@
             <div id="class-list"></div>
           </details>
           <details class="map-detail" open><summary>Page &amp; basemap</summary>
-            <label for="map-title">Map title</label><input id="map-title" maxlength="95" value="Map layout">
+            <div id="title-controls"><label for="map-title">Map title</label><input id="map-title" maxlength="95" value="Map layout"></div>
             <label for="map-source">Source credit</label><input id="map-source" maxlength="180" placeholder="Automatic from visible layers">
             <label for="base">Basemap</label><select id="base"><option value="none">Plain background</option><option value="light">Natural Earth · Day</option><option value="night">Natural Earth · Night</option></select>
             <label class="check-label"><input id="places" type="checkbox" checked> Place names</label>
@@ -118,9 +118,13 @@
         </aside>
         <div class="map-preview" id="map-preview">
           <div class="layout-bar">
-            <div><label for="layout">Template</label><select id="layout"><option value="single">Thematic map</option><option value="study">Study area + locator</option><option value="compare">Side by side</option></select></div>
+            <div><label for="layout">Template</label><select id="layout"><option value="single">Thematic map</option><option value="publication">Publication · no title</option><option value="study">Study area + locator</option><option value="compare">Side by side</option></select></div>
             <div><label for="focus">Fit extent to</label><select id="focus"><option value="">All visible layers</option></select></div>
             <button type="button" id="map-sample" class="secondary">Load sample</button>
+          </div>
+          <div style="padding:10px 20px">
+            <div id="caption-options" hidden><label class="check-label"><input type="checkbox" id="caption-only"> Publication style · omit title and branding</label></div>
+            <p class="small" id="caption-hint" hidden>Add the figure number and caption in your document. Include the location, study period and what the colours represent. Check label readability at the final printed size.</p>
           </div>
           <div id="compare-options" hidden>
             <div class="form-grid"><div><label for="a">Left caption</label><input id="a" maxlength="50" placeholder="Layer name"></div><div><label for="b">Right caption</label><input id="b" maxlength="50" placeholder="Layer name"></div></div>

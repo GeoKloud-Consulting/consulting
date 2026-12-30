@@ -14,12 +14,17 @@ function render(ctx,layers,o,atlas){
   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.strokeStyle=c;ctx.lineWidth=width;ctx.stroke();
  }
  function box(p,c){ctx.strokeStyle=c;ctx.lineWidth=2;ctx.strokeRect(p.x,p.y,p.width,p.height);}
- const main={x:55,y:167,width:1260,height:850};
- rect(0,0,1800,1200,'white');rect(0,0,1800,134,navy);
- text('GEOKLOUD CONSULTING   /   MAP STUDIO',56,45,22,990,'#98d6ff',true);
- text(title,55,107,50,1675,'white',true);
  const layout=o.layout||'single',compare=layout==='compare',study=layout==='study';
- text(compare?'COMPARISON':study?'STUDY AREA':'THEMATIC MAP',1480,45,20,260,'#98d6ff',true);
+ const publication=layout==='publication'||o.publication;
+ const top=publication?45:167;
+ const main={x:55,y:top,width:1260,height:(publication?1057:1017)-top};
+ rect(0,0,1800,1200,'white');
+ if(!publication){
+  rect(0,0,1800,134,navy);
+  text('GEOKLOUD CONSULTING   /   MAP STUDIO',56,45,22,990,'#98d6ff',true);
+  text(title,55,107,50,1675,'white',true);
+  text(compare?'COMPARISON':study?'STUDY AREA':'THEMATIC MAP',1480,45,20,260,'#98d6ff',true);
+ }
  if(!visible.length){
   rect(main.x,main.y,main.width,main.height,'#eef4fa');
   text('Add a layer or load the sample map',122,565,42,1100,blue,true);
@@ -141,24 +146,24 @@ function render(ctx,layers,o,atlas){
  let factor;
  if(compare){
   for(const [i,side] of ['a','b'].entries()){
-   const p={x:55+i*642,y:225,width:618,height:792};
+   const p={x:55+i*642,y:top+58,width:618,height:main.height-58};
    const stack=visible.filter(l=>l.panel==='both'||l.panel===side);
    if(!stack.length)throw Error('Assign at least one visible layer to each comparison frame.');
-   text(side.toUpperCase()+'   /   '+(o[side]||stack[0].name),p.x,201,28,614,navy,true);
+   text(side.toUpperCase()+'   /   '+(o[side]||stack[0].name),p.x,top+34,28,614,navy,true);
    factor=frame(p,bounds,stack).factor;
   }
  }else factor=frame(main,bounds,visible).factor;
  const x=1355,w=388;
- let y=201;
+ let y=top+34;
  if(study){
-  const p={x,y:167,width:w,height:235};
+  const p={x,y:top,width:w,height:235};
   const [west,s,e,n]=bounds,cx=(west+e)/2,cy=(s+n)/2;
   const dx=Math.min(85,Math.max(5,(e-west)*2)),dy=Math.min(75,Math.max(4,(n-s)*2));
   const area=M.unionBounds(extent,[Math.max(-180,cx-dx),Math.max(-85,cy-dy),Math.min(180,cx+dx),Math.min(85,cy+dy)]);
   const t=frame(p,area,showBase?[]:visible,true);
   const [u,v]=t.project([west,n]),[r,q]=t.project([e,s]);
   const mark={x:(u+r)/2-Math.max(7,(r-u)/2),y:(v+q)/2-Math.max(7,(q-v)/2),width:Math.max(14,r-u),height:Math.max(14,q-v)};
-  box(mark,'#ec552f');text('Study area locator',x,435,21,w,muted,true);y=494;
+  box(mark,'#ec552f');text('Study area locator',x,top+268,21,w,muted,true);y=top+327;
  }
  text(o.legend||'Legend',x,y,30,w,navy,true);y+=20;
  const listed=visible.filter(l=>l.legend);
@@ -188,11 +193,12 @@ function render(ctx,layers,o,atlas){
  const end=x+90+bar.pixels;
  line(x+90,964,end,964,navy,5);for(const a of [x+90,end])line(a,954,a,974,navy,3);
  text(bar.label+'  ·  approximate',x+90,1003,21,290,muted);
- line(55,1057,1745,1057,'#cfdae4');
- text('Source: '+(o.source||visible.map(l=>l.source).join(' · ')),55,1098,24,1690,navy,true);
+ const footer=publication?40:0;
+ line(55,1057+footer,1745,1057+footer,'#cfdae4');
+ text('Source: '+(o.source||visible.map(l=>l.source).join(' · ')),55,1098+footer,24,1690,navy,true);
  const scenes=visible.some(l=>l.scenes),sample=visible.some(l=>l.sample);
- text((scenes?'Catalogue bounds, not satellite pixels. ':'')+(sample?'Synthetic demonstration. ':'')+'WGS84 · Local equirectangular · Scale at frame centre'+(showBase?' · Natural Earth 1:50m, generalised':''),55,1140,21,1690,muted);
- text('GeoKloud Consulting    /    Research & Intelligence Centre',55,1178,20,1690,blue,true);
+ text((scenes?'Catalogue bounds, not satellite pixels. ':'')+(sample?'Synthetic demonstration. ':'')+'WGS84 · Local equirectangular · Scale at frame centre'+(showBase?' · Natural Earth 1:50m, generalised':''),55,1140+footer,21,1690,muted);
+ if(!publication)text('GeoKloud Consulting    /    Research & Intelligence Centre',55,1178,20,1690,blue,true);
  return {bounds,features:visible.reduce((n,l)=>n+(l.data.features?.length||0),0),scenes};
 }
 if(typeof module==='object')module.exports=render;else root.GKRender=render;
