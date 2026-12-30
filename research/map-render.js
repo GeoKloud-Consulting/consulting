@@ -191,14 +191,15 @@ function render(ctx,layers,o,atlas){
  text('N',x+13,940,24,50,navy,true);
  ctx.beginPath();ctx.moveTo(x+22,949);ctx.lineTo(x+3,1009);ctx.lineTo(x+22,996);ctx.lineTo(x+41,1009);ctx.closePath();ctx.fillStyle=navy;ctx.fill();
  const end=x+90+bar.pixels;
- line(x+90,964,end,964,navy,5);for(const a of [x+90,end])line(a,954,a,974,navy,3);
- text(bar.label+'  ·  approximate',x+90,1003,21,290,muted);
+ line(x+90,932,end,932,navy,5);for(const a of [x+90,end])line(a,922,a,942,navy,3);
+ text(bar.label+'  ·  approximate',x+90,968,21,290,muted);
+ text('Map by GeoKloud Consulting',x+90,1001,21,290,blue,true);
+ text('Research & Intelligence Centre',x+90,1026,19,290,muted);
  const footer=publication?40:0;
  line(55,1057+footer,1745,1057+footer,'#cfdae4');
  text('Source: '+(o.source||visible.map(l=>l.source).join(' · ')),55,1098+footer,24,1690,navy,true);
  const scenes=visible.some(l=>l.scenes),sample=visible.some(l=>l.sample);
  text((scenes?'Catalogue bounds, not satellite pixels. ':'')+(sample?'Synthetic demonstration. ':'')+'WGS84 · Local equirectangular · Scale at frame centre'+(showBase?' · Natural Earth 1:50m, generalised':''),55,1140+footer,21,1690,muted);
- if(!publication)text('GeoKloud Consulting    /    Research & Intelligence Centre',55,1178,20,1690,blue,true);
  return {bounds,features:visible.reduce((n,l)=>n+(l.data.features?.length||0),0),scenes};
 }
 if(typeof module==='object')module.exports=render;else root.GKRender=render;

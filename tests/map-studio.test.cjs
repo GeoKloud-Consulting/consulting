@@ -169,7 +169,7 @@ test('Map Studio accepts the upper feature limit and distinguishes malformed col
  assert.throws(()=>M.normalizeGeoJSON({type:'FeatureCollection'},true),/features array/);
 });
 
-test('publication figures preserve credits, remove branding and restore the original title',()=>{
+test('publication figures preserve credits, remove the title banner and restore the original title',()=>{
  const {elements,drawn}=mockMap(),get=id=>elements.get(id);
  get('map-sample').handlers.click();
  get('map-title').value='Original title';
@@ -181,7 +181,7 @@ test('publication figures preserve credits, remove branding and restore the orig
   change(type);
   assert.equal(get('title-controls').hidden,true);
   assert.equal(get('map-export').disabled,false);
-  assert.doesNotMatch(drawn.join(' '),/Original title|GeoKloud Consulting|Map layout/i);
+  assert.doesNotMatch(drawn.join(' '),/Original title|MAP STUDIO|Map layout/i);
   assert.match(drawn.join(' '),/Source:.*WGS84/);
   assert.ok(drawn.includes('Legend'));
   if(type==='study')assert.ok(drawn.includes('Study area locator'));
@@ -190,4 +190,21 @@ test('publication figures preserve credits, remove branding and restore the orig
  change('single');
  assert.equal(get('title-controls').hidden,false);
  assert.ok(drawn.includes('Original title'));
+});
+
+test('each template draws a single GeoKloud credit below the scale and above the source footer',()=>{
+ const {elements}=mockMap(),get=id=>elements.get(id),calls=[];
+ get('map-canvas').getContext().fillText=(...args)=>calls.push(args);
+ get('map-sample').handlers.click();
+ for(const type of ['single','study','compare','publication']){
+  calls.length=0;
+  get('layout').value=type;get('layout').handlers.change();
+  const find=re=>calls.find(([t])=>re.test(t));
+  const [,x,y]=find(/approximate/);
+  const [,cx,cy]=find(/^Map by GeoKloud Consulting$/);
+  const [,dx,dy]=find(/^Research & Intelligence Centre$/);
+  assert.equal(cx,x);assert.equal(dx,x);
+  assert.ok(y<cy&&cy<dy&&dy<find(/^Source:/)[2]);
+  assert.equal(calls.filter(([t])=>t.includes('Research & Intelligence Centre')).length,1);
+ }
 });
