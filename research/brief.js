@@ -3,6 +3,15 @@
 const core=typeof module==='object'?require('./core.js'):root.GKResearch;
 // Objective, question, calculation, inference conditions and suitable software.
 const guides={
+ 'Urban hydrology':['Estimate storm runoff and drainage capacity by subcatchment','Where do drains surcharge, and how do peak flows change under alternative storms?',
+ 'Runoff coefficient = event direct runoff volume (m³) / [catchment rainfall depth (m) × contributing area (m²)]. Compare like storms and separate baseflow.',
+ 'Check observed and simulated event volumes, peak flow bias and timing errors on withheld storms. Test infiltration and blockage assumptions.','QGIS for catchments and EPA SWMM for urban runoff and drainage routing'],
+ 'Flood hazard assessment':['Map inundation depth and extent for specified scenarios','Which locations experience the greatest depth or velocity?',
+ 'Where the surface is hydraulically connected, depth = max(0, water surface elevation − ground elevation). Use the same vertical datum.',
+ 'Report depth error at surveyed points and overlap of observed and simulated footprints. A rainfall return period does not automatically give the flood return period.','Use surveyed hazard maps or a suitable hydraulic model such as HEC-RAS 2D for overland flow'],
+ 'Flood risk assessment':['Estimate scenario consequences and identify priority areas','How do likelihood, exposure, vulnerability and coping capacity affect priorities?',
+ 'For direct asset damage, scenario loss = sum of exposed asset values × their respective damage fractions. With a defensible full loss curve, expected annual damage is the area under loss versus annual exceedance probability.',
+ 'Compare modelled consequences with independent damage reports. Test uncertainty in damage curves, event frequencies and asset values. Report non-monetary impacts separately.','QGIS for risk mapping and R for scenario loss and uncertainty analysis'],
  'Network accessibility':['Estimate travel times from origins to services','Which communities fall outside the chosen travel-time threshold?',
  'Path time = sum of edge lengths divided by their respective speeds, plus transfer delays.',
  'Report median and upper-percentile journey times. Compare route estimates with observed trips by transport mode.','QGIS network analysis or Python with NetworkX'],
@@ -151,8 +160,40 @@ function build(input,plan){
  const limitations=['Treat this as a proposed research design. Confirm sources, dates, sampling requirements and analysis choices with the research team.', 'Check permissions, licences and the representativeness of each source. Record missing years, exclusions and changes in definitions.',
  'Agree on consent, access controls and retention before collecting personal information. Aggregate sensitive locations and suppress identifiable results.'];
  if(plan.tags.includes('optical'))limitations.push('Different sensors, cloud cover and mixed pixels can create apparent change. Report valid coverage by date and preserve the coarsest effective resolution.');
- const flow=['Define scope and outcomes','Acquire and check evidence',...(names.length?names:['Apply the proposed workflow']),'Validate and quantify limitations','Interpret and report findings'];
+ let flow=['Define scope and outcomes','Acquire and check evidence',...(names.length?names:['Apply the proposed workflow']),'Validate and quantify limitations','Interpret and report findings'];
  const procedures=[];
+ const urban=names.includes('Urban hydrology'),risk=names.includes('Flood risk assessment');
+ let diagram;
+ if(urban||risk){
+  const hazard=[],impacts=[],finish=[];
+  if(urban){
+   hazard.push('Delineate catchments and drains','Select rainfall and storm scenarios');
+   if(names.includes('Land-cover classification'))hazard.push(names.includes('Change detection')?'Compare impervious cover over time':'Estimate connected impervious area');
+   hazard.push('Model runoff and route drainage','Test flows against separate storms');
+   procedures.push('Use measured pipe and channel geometry and a common elevation datum. Check the network for disconnected links. Represent runoff entering each inlet and downstream controls. A surcharged node alone does not define the flooded area.');
+  }else{
+   hazard.push('Select documented flood scenarios','Check likelihood and map resolution');
+   if(names.includes('Land-cover classification'))hazard.push(names.includes('Change detection')?'Map land-cover change':'Map relevant land-cover classes');
+  }
+  if(names.includes('Radar change detection'))hazard.push('Compare matched radar scenes');
+  if(names.includes('Flood hazard assessment')){
+   hazard.push('Map flood depth and extent','Validate against observed flooding');
+  }
+  if(names.includes('Exposure analysis')){
+   impacts.push('Locate people and assets','Check dates and remove duplicates');
+   if(risk)impacts.push('Assess vulnerability and capacity','Check local impact records');
+   finish.push('Overlay hazard zones with people and assets');
+  }
+  if(risk){
+   finish.push('Estimate consequences by scenario','Assess risk using likelihood and vulnerability','Test uncertainty and rank mitigation priorities');
+   procedures.push('If modelling is infeasible, use documented hazard layers with compatible dates and probability definitions. If these are also unavailable, limit the study to screening and document the missing inputs.');
+  }else finish.push('Compare drainage scenarios and uncertainty');
+  if(names.includes('Surface temperature analysis'))finish.push('Report temperature changes separately');
+  const title=urban?(risk?'Urban hydrology and flood risk':'Urban hydrology'):'Flood risk assessment';
+  diagram={title,scope:input.area+' · '+input.period,hazard,impacts,finish};
+  flow=[title+' · '+diagram.scope,'Define flood sources and scenarios',...hazard.map(t=>'Hydrology and hazard · '+t),...impacts.map(t=>'Exposure and vulnerability · '+t),...finish];
+ }
+
  if(names.includes('Land-cover classification')){
   procedures.push('Write a class key with examples for ambiguous boundaries. Split reference sites into training and independent validation sets before tuning. Keep all pixels from one site in one partition.');
   procedures.push('Use the same feature definitions across dates. For Landsat 5/7 use red, NIR and SWIR1 bands 3, 4 and 5. For Landsat 8/9 use 4, 5 and 6. Inspect overlap years for sensor differences.');
@@ -167,8 +208,8 @@ function build(input,plan){
   if(names.includes('Vegetation monitoring')||names.includes('Spectral indices'))available.push('NDVI');
   if(names.includes('Land-cover classification')||names.includes('Spectral indices'))available.push('NDBI');
  }
- if(/rainfall|precipitation|drought/i.test(input.question+' '+input.focus)&&(!last||last>=1981))available.push('rainfall');
- return {procedures,objectives,formulas,stats,software,data,limitations,flow,available,first,last,refs:[],query:(input.focus+' '+input.area).slice(0,200)};
+ if((urban||/rainfall|precipitation|drought/i.test(input.question+' '+input.focus))&&(!last||last>=1981))available.push('rainfall');
+ return {diagram,procedures,objectives,formulas,stats,software,data,limitations,flow,available,first,last,refs:[],query:(input.focus+' '+input.area).slice(0,200)};
 }
 async function search(query,signal,request=fetch){
  const url=new URL('https://api.crossref.org/works');

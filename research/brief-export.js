@@ -1,7 +1,57 @@
 (function(root){
 'use strict';
 const zip=(typeof module==='object'?require('./study-export.js'):root.StudyExport).zip;
-function chart(canvas,flow){
+// Show physical modelling and impact evidence in parallel before the spatial overlay.
+function floodChart(canvas,d){
+ const split=d.impacts.length>0,count=Math.max(d.hazard.length,d.impacts.length);
+ const start=390,end=start+count*130-30,merge=end+90;
+ canvas.width=1400;canvas.height=merge+d.finish.length*122+22;
+ const c=canvas.getContext('2d');
+ const navy='#071b35',blue='#164f80',teal='#096477',line='#3586ac';
+ function rect(x,y,w,h,colour){c.fillStyle=colour;c.fillRect(x,y,w,h);}
+ function label(text,x,y,width,size,colour,bold=true){
+  c.fillStyle=colour;c.font=(bold?'bold ':'')+size+'px Arial';c.textAlign='center';
+  c.fillText(text,x,y,width);
+ }
+ function arrow(x,y,to){
+  rect(x-3,y,6,to-y-11,line);
+  c.fillStyle=line;c.beginPath();c.moveTo(x-12,to-15);c.lineTo(x+12,to-15);c.lineTo(x,to);c.fill();
+ }
+ function bar(text,y,colour){
+  rect(62,y,1276,88,colour);label(text,700,y+56,1210,36,'white');
+ }
+ rect(0,0,canvas.width,canvas.height,'#f3f8fc');
+ label('GEOKLOUD CONSULTING     /     PROPOSED WORKFLOW',700,47,1230,25,blue);
+ label(d.title,700,114,1250,54,navy);
+ const scope=d.scope.length>88?d.scope.slice(0,85)+'…':d.scope;
+ label(scope,700,163,1250,30,blue,false);
+ bar('Define flood sources, study boundaries and scenarios',196,navy);
+ const xs=split?[370,1030]:[700];
+ rect(697,284,6,31,line);
+ if(split)rect(370,310,660,5,line);
+ for(const [index,x] of xs.entries()){
+  const nodes=index?d.impacts:d.hazard,colour=index?teal:blue,width=split?616:1276;
+  label(index?'PEOPLE AND ASSETS':'HYDROLOGY AND HAZARD',x,362,width,25,colour);
+  const gap=(end-start-100)/(nodes.length-1);
+  nodes.forEach((text,i)=>{
+   const y=start+i*gap;
+   rect(x-width/2,y,width,100,'white');rect(x-width/2,y,8,100,colour);
+   label(text,x,y+61,width-42,32,colour);
+   if(i+1<nodes.length)arrow(x,y+100,y+gap);
+  });
+  rect(x-3,end,6,42,line);
+ }
+ if(split)rect(370,end+37,660,5,line);
+ arrow(700,end+38,merge);
+ d.finish.forEach((text,i)=>{
+  const y=merge+i*122;
+  bar(text,y,i===d.finish.length-1?navy:blue);
+  if(i+1<d.finish.length)arrow(700,y+88,y+122);
+ });
+ return canvas;
+}
+function chart(canvas,flow,diagram){
+ if(diagram)return floodChart(canvas,diagram);
  canvas.width=1200;canvas.height=120+flow.length*130;
  const ctx=canvas.getContext('2d');
  ctx.fillStyle='#f2f7fc';ctx.fillRect(0,0,canvas.width,canvas.height);

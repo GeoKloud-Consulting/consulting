@@ -38,12 +38,15 @@ function render(input,plan){
  }));
  $('brief-query').value=b.query;
  $('plan-flow').setAttribute('aria-label',b.flow.join(' → '));
- E.chart($('plan-flow'),b.flow);
+ E.chart($('plan-flow'),b.flow,b.diagram);
  const names={'land-cover':'Dominant land cover · Dynamic World',flood:'Candidate surface water · optical imagery',rainfall:'Rainfall · CHIRPS',NDVI:'NDVI · Sentinel-2',NDBI:'NDBI · Sentinel-2'};
  $('brief-metric').replaceChildren(...b.available.map(id=>new Option(names[id],id)));
  $('brief-metric').disabled=$('plan-script').disabled=!b.available.length;
  $('brief-support').textContent=b.available.length?'Generate one supported workflow at a time. The generator opens with the latest study year where possible. Select a short event window for flooding.':'No compatible geospatial script was identified for this topic and period.';
  if(!b.available.length)$('brief-metric').append(new Option('No matching workflow',''));
+ if(b.diagram){
+  $('brief-support').textContent+=' The available scripts cover individual inputs only. Neither optical water detection nor daily rainfall calculates urban flood risk.';
+ }
  $('plan-layout').classList.add('ready');
  toggleAll(false);
  $('plan-result').querySelector('details').open=true;

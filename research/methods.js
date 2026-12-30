@@ -18,9 +18,12 @@ const areas={
  'land-cover':'Land-cover change',flood:'Flood extent and exposure',buildings:'Building and infrastructure mapping',
  vegetation:'Vegetation and agricultural monitoring',literature:'Literature and evidence review',proposal:'Proposal and policy research'
 };
-const suggestions=[...Object.values(areas),'Rainfall variability','Drought and climate adaptation','Urban heat islands','Watershed management','Habitat suitability','Coastal erosion','Transport accessibility','Public health','Agriculture','Economics','Social sciences','Climate variability','Education','Food security','Energy access','Environmental economics','Social policy','Disaster resilience','Gender and inclusion'];
+const suggestions=[...Object.values(areas),'Urban hydrology and flood risk assessment','Rainfall variability','Drought and climate adaptation','Urban heat islands','Watershed management','Habitat suitability','Coastal erosion','Transport accessibility','Public health','Agriculture','Economics','Social sciences','Climate variability','Education','Food security','Energy access','Environmental economics','Social policy','Disaster resilience','Gender and inclusion'];
 // Each approach supplies its own evidence, procedure, validity check and dataset tags.
 const presets=[
+ ['Urban hydrology','Surveyed ground levels, drainage network and outfall levels, infiltration measurements, impervious fractions, sub-hourly rainfall and observed flow hydrographs','Delineate contributing subcatchments beyond administrative limits. Check culverts, drain dimensions, inverts and flow directions in the field. Route event runoff through the drainage network and test blockage and downstream water-level scenarios.','Calibrate against observed storms, then test separate events for runoff volume, peak discharge and peak timing. Check mass balance and time-step sensitivity.','rainfall hydrology'],
+ ['Flood hazard assessment','Terrain and channel surveys, dated high-water marks, flood outlines and design-event probabilities or documented hazard maps','Identify the flood mechanism. Obtain or model depths, extent and velocities by scenario. State the probability basis for each scenario and keep observed events separate from design events.','Compare independent flood outlines and measured depths with model outputs. Report depth error and sensitivity to terrain, roughness and boundary conditions.','flood'],
+ ['Flood risk assessment','Local damage and disruption records, vulnerability curves by asset type, coping capacity and documented hazard likelihoods','Link exposed assets and people to local vulnerability evidence. Estimate consequences for each scenario and compare priorities across likelihoods. If probabilities or damage data are unavailable, report scenario impacts or qualitative priorities with evidence gaps.','Test classifications against independent impact records. Vary vulnerability assumptions and hazard inputs, and flag locations whose ranking changes.','population flood'],
  ['Radar change detection','Matched Sentinel-1 scenes and permanent water masks','Align pre-event and event scenes by orbit and polarisation. Compare backscatter and exclude radar shadow and persistent water.','Test thresholds against independent event observations.','flood'],
  ['Exposure analysis','Dated hazard footprints and geocoded population or asset data','Harmonise dates and geometry. Intersect footprints with assets and summarise exposed counts by zone.','Check duplicates and boundary effects. Keep exposure separate from confirmed losses.','flood population'],
  ['Vegetation monitoring','Seasonal reflectance composites and field plots','Mask clouds and compare vegetation indices for matched seasons.','Check sensitivity to rainfall, phenology and mixed pixels.','vegetation'],
@@ -52,6 +55,9 @@ const presets=[
 ];
 // Recognise multiple concepts in a single description. Keep the original method text for handoff.
 const rules=[
+ ['Urban hydrology',/\b(urban hydrolog\w*|urban drainage|urban runoff|storm ?water|rainfall runoff|pluvial flood\w*|swmm)\b/],
+ ['Flood hazard assessment',/\b(flood hazard|flood inundation|hydraulic modell?ing|hec ras)\b/],
+ ['Flood risk assessment',/\bflood(?:ing)? risk\b|\brisk (?:of|from) (?:urban )?flood(?:s|ing)?\b/],
  ['Spectral indices',/\b(ndvi|ndbi|spectral ind(?:ex|ices))\b/],
  ['Land-cover classification',/\b(land (?:use|cover)|lulc|built up|urban (?:growth|expansion|sprawl)|deforestation|ndbi)\b/],
  ['Vegetation monitoring',/\b(vegetation|ndvi|crop monitoring|greenness)\b/],
@@ -106,6 +112,12 @@ function design(input){
  if(selected.has('Radar change detection')&&!selected.has('Land-cover classification')&&!selected.has('Spectral indices')){
   selected.delete('Remote sensing');
  }
+ // Hazard, exposure and vulnerability are separate requirements. A risk study can reuse existing hazard maps.
+ const risk=selected.has('Flood risk assessment'),urban=selected.has('Urban hydrology');
+ if(risk){
+  selected.add('Flood hazard assessment');
+  selected.add('Exposure analysis');
+ }
  const base=id?core.makePlan({...input,focus:id}):null;
  const summary=base?.summary||['Objective: '+input.question,'Scope: '+input.area,'Period: '+input.period,'Output: '+input.deliverable].join('\n');
  const years=(input.period.match(/\b(?:18|19|20)\d{2}\b/g)||[]).map(Number);
@@ -117,6 +129,19 @@ function design(input){
  const optical=land||selected.has('Shoreline change')||selected.has('Remote sensing')||selected.has('Spectral indices')||selected.has('Vegetation monitoring')||selected.has('Surface temperature analysis');
  if(id==='literature'||(!selected.size&&!base))tags.add('literature');
  if(selected.has('Climate variability')&&/\b(rainfall|precipitation|drought)\b/i.test(context))tags.add('rainfall');
+ if(urban||risk){
+  steps.push('Identify the flood sources affecting '+input.area+' and define the reporting units, storm durations and scenarios. Distinguish local rainfall and drainage overload from river flooding and possible backwater effects.');
+  notes.push('Confirm whether the study covers surface runoff, river flooding or both. Check the availability of local storm and drainage records before choosing a model.');
+ }
+ if(urban){
+  sources.push('Local intensity–duration–frequency curves and storm time series at a time step short enough to resolve the catchment response. Daily rainfall grids alone cannot resolve short urban storms.');
+  outputs.push('Subcatchment and drainage maps, storm inputs, outlet hydrographs and a calibration and independent validation report.');
+ }
+ if(selected.has('Flood hazard assessment'))outputs.push('Flood depth and extent maps for each scenario with uncertainty, units and probability assumptions.');
+ if(risk){
+  notes.push('Exposure alone cannot establish risk. Without credible event probabilities, keep scenario consequences separate and omit annualised losses.');
+  outputs.push('A flood risk register by zone linking likelihood, exposed people and assets, vulnerability, consequences and mitigation priorities.');
+ }
  if(selected.size)notes.push('Suggested methods · '+[...selected].join(' · ')+'. Keep the ones that fit your question.');
  if(unknown.length)notes.push('Needs a protocol · '+unknown.join(', ')+'. Confirm the inputs, procedure and acceptance criteria with a specialist.');
  if(!selected.size&&!base)notes.push('General plan only. Add a specific method or describe what you will measure to get more targeted guidance.');
@@ -151,7 +176,7 @@ function design(input){
  if(selected.has('Exposure analysis'))outputs.push('Exposure counts by zone and event date, with coverage gaps and the source of each hazard footprint.');
  if(selected.has('Surface temperature analysis'))outputs.push('Temperature differences in °C for comparable groups, with observation dates and valid pixel counts.');
  // Apply processing dependencies even when the user lists methods in another order.
- const order=['Remote sensing','Spectral indices','Vegetation monitoring','Land-cover classification','Change detection','Radar change detection','Surface temperature analysis','Exposure analysis'];
+ const order=['Remote sensing','Spectral indices','Vegetation monitoring','Land-cover classification','Change detection','Radar change detection','Surface temperature analysis','Watershed analysis','Urban hydrology','Flood hazard assessment','Exposure analysis','Flood risk assessment'];
  const ordered=[...new Set([...order.filter(n=>selected.has(n)),...selected])];
  for(const name of ordered){
   const [,source,step,check,topic]=byName.get(name);
@@ -160,6 +185,7 @@ function design(input){
   checks.push(check);
   topic.split(' ').filter(Boolean).forEach(tag=>tags.add(tag));
  }
+ if(urban&&land)steps.push('Estimate connected impervious area from the mapped classes and field checks. Rerun the same storm and drainage conditions for each land-cover scenario to isolate the effect of development.');
  if(land&&change&&selected.has('Surface temperature analysis')){
   steps.push('Compare temperature changes on land converted to built-up use with changes on nearby stable vegetation and stable built-up sites. Match baseline conditions and report the difference in changes with uncertainty.');
  }

@@ -76,3 +76,29 @@ test('every supported method has a specific objective and interpretation guide',
   assert.ok(result.formulas.length&&result.stats.length&&result.software.length,name);
  }
 });
+
+test('urban hydrology and flood risk connect two evidence paths and keep land change conditional',()=>{
+ const focus='Urban Hydrology, Flood Risk Assessment & Geospatial Intelligence';
+ for(const question of ['Map flood risk','Investigate land use change and flood risk']){
+  const study={...input,focus,question},p=M.design(study),d=B.build(study,p);
+  const methods=p.matched;
+  assert.ok(methods.includes('Urban hydrology'));
+  assert.ok(methods.indexOf('Flood hazard assessment')>methods.indexOf('Urban hydrology'));
+  assert.ok(methods.indexOf('Flood risk assessment')>methods.indexOf('Exposure analysis'));
+  assert.equal(methods.includes('Land-cover classification'),question.includes('land use'));
+  assert.equal(d.diagram.hazard.some(t=>t.includes('impervious')),question.includes('land use'));
+  assert.match(d.diagram.hazard.join(' '),/runoff.*depth.*observed flooding/);
+  assert.match(d.diagram.impacts.join(' '),/vulnerability/);
+  assert.match(d.diagram.finish.join(' '),/likelihood.*mitigation/);
+  assert.match(p.sources.join(' '),/sub-hourly/);
+  assert.match(p.checks.join(' '),/separate events/);
+  assert.match(B.sections(p,d)[6][1].join(' '),/risk using likelihood/);
+ }
+});
+test('exposure, reviews and general flood risk do not automatically require urban drainage modelling',()=>{
+ for(const focus of ['Flood extent and exposure','Systematic review of urban hydrology','Flood risk assessment']){
+  const study={...input,focus,question:'Compare two regions'},p=M.design(study);
+  assert.ok(!p.matched.includes('Urban hydrology'));
+  assert.equal(p.matched.includes('Flood risk assessment'),focus==='Flood risk assessment');
+ }
+});
